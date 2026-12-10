@@ -87,37 +87,44 @@
 
 </x-box.content>
 
-@once
-    @push('scripts')
-        <script>
-            document.addEventListener("DOMContentLoaded", function () {
+{{-- Toggle do painel: desative via config('select-components.datatable.filters_toggle_script')
+     quando a aplicação já tem um controlador global (dois handlers abrem e fecham no mesmo clique). --}}
+@if(\Select\Components\Support\AssetSupport::config('datatable.filters_toggle_script'))
+    @php
+        $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+    @endphp
+    @once
+        @push('scripts')
+            <script @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif>
+                document.addEventListener("DOMContentLoaded", function () {
 
-                const urlParams = new URLSearchParams(window.location.search);
-                const toggleBtn = document.getElementById('{{ $ButtonToggleId }}');
-                const filterSection = document.getElementById('{{ $DivFilterId }}');              
-                const toggleBtnIcon = toggleBtn?.querySelector('i');
-                const hasActiveFilters = Array.from(urlParams.keys()).some(k => k !== 'page' && urlParams.get(k) !== '');
-                
-                if (toggleBtn && filterSection) {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const toggleBtn = document.getElementById('{{ $ButtonToggleId }}');
+                    const filterSection = document.getElementById('{{ $DivFilterId }}');
+                    const toggleBtnIcon = toggleBtn?.querySelector('i');
+                    const hasActiveFilters = Array.from(urlParams.keys()).some(k => k !== 'page' && urlParams.get(k) !== '');
 
-                    if (hasActiveFilters) {
-                        filterSection.style.display = 'block';
-                        toggleBtn.classList.replace('btn-outline-primary', 'btn-primary');
-                    }
+                    if (toggleBtn && filterSection) {
 
-                    toggleBtn.addEventListener('click', function () {
-                        const isVisible = filterSection.style.display !== 'none';
-                        filterSection.style.display = isVisible ? 'none' : 'block';
-
-                        toggleBtn.classList.toggle('btn-outline-primary', isVisible);
-                        toggleBtn.classList.toggle('btn-primary', !isVisible);
-
-                        if (!isVisible && typeof feather !== 'undefined') {
-                            feather.replace();
+                        if (hasActiveFilters) {
+                            filterSection.style.display = 'block';
+                            toggleBtn.classList.replace('btn-outline-primary', 'btn-primary');
                         }
-                    });
-                }
-            });
-        </script>
-    @endpush
-@endonce
+
+                        toggleBtn.addEventListener('click', function () {
+                            const isVisible = filterSection.style.display !== 'none';
+                            filterSection.style.display = isVisible ? 'none' : 'block';
+
+                            toggleBtn.classList.toggle('btn-outline-primary', isVisible);
+                            toggleBtn.classList.toggle('btn-primary', !isVisible);
+
+                            if (!isVisible && typeof feather !== 'undefined') {
+                                feather.replace();
+                            }
+                        });
+                    }
+                });
+            </script>
+        @endpush
+    @endonce
+@endif

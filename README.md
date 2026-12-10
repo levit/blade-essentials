@@ -31,18 +31,18 @@ Adicione o pacote ao projeto via [Composer](https://getcomposer.org/):
 composer require softtan/blade-essentials
 ```
 
-O provider `Select\Essentials\SelectEssentialsServiceProvider` é descoberto automaticamente pelo Laravel. Não é necessário registrá-lo manualmente em aplicações com package discovery habilitado.
+O provider `Select\Components\SelectComponentsServiceProvider` é descoberto automaticamente pelo Laravel. Não é necessário registrá-lo manualmente em aplicações com package discovery habilitado.
 
 Para publicar a configuração:
 
 ```bash
-php artisan vendor:publish --tag=select-essentials-config
+php artisan vendor:publish --tag=select-components-config
 ```
 
 Para publicar as views e personalizá-las na aplicação:
 
 ```bash
-php artisan vendor:publish --tag=select-essentials-views
+php artisan vendor:publish --tag=select-components-views
 ```
 
 ---
@@ -155,23 +155,53 @@ Views de componentes podem adicionar dependências às stacks Blade `styles` e `
 
 O componente de mapas usa Leaflet e OpenStreetMap. A tabela interativa carrega Simple-DataTables quando `jsDatatable` está habilitado. O componente de ícones suporta Bootstrap Icons, Feather, Font Awesome, Material Icons, Ionicons, Remix Icon e Heroicons. Informe `library` ou use um prefixo reconhecido no nome do ícone (por exemplo, `bi-search`) para escolher a biblioteca explicitamente.
 
-O arquivo `config/select-essentials.php` contém as opções:
-
-```php
-return [
-    'default_icon_library' => env('SELECT_COMPONENTS_ICON_LIB', 'bootstrap'),
-    'enable_interactive_email_suggestion' => true,
-];
-```
-
-Na implementação atual, esses dois valores ainda não controlam os componentes: ícones sem biblioteca/prefixo usam Feather, e a sugestão de e-mail é controlada pelo atributo `enableSuggestion` do `<x-field.email>` (habilitado por padrão).
-
-O pacote também registra a publicação `select-essentials-assets`; consulte a versão instalada do pacote para saber quais arquivos de assets ela disponibiliza (a distribuição pode não incluir arquivos CSS/JS próprios).
+O arquivo `config/select-components.php` contém as opções abaixo. Ao publicá-lo, mantenha só as chaves que mudam: uma chave ausente usa o padrão do pacote, mesmo dentro de `assets` (o `mergeConfigFrom` do Laravel só mescla o primeiro nível, e o pacote completa os níveis internos).
 
 | Opção | Padrão | Descrição |
 | --- | --- | --- |
 | `default_icon_library` | `bootstrap` | Opção declarada no arquivo; não altera atualmente o fallback de ícones, que é Feather. |
 | `enable_interactive_email_suggestion` | `true` | Opção declarada no arquivo; use `enableSuggestion` no campo de e-mail para controlar as sugestões. |
+| `csp.view_share_key` | `cspNonce` | Variável compartilhada com o Blade (`View::share`) que contém o nonce do CSP. |
+| `csp.request_attribute` | `csp_nonce` | Atributo da requisição consultado quando a variável compartilhada estiver vazia. |
+| `csp.container_binding` | `csp-nonce` | Binding do container consultado em seguida. O último recurso é `Vite::cspNonce()`. |
+| `assets.*` | CDNs | URLs de Flatpickr, Simple-DataTables, EasyMDE e KaTeX. |
+| `assets.icons.<lib>` | padrão do `IconeEnum` | Sobrescreve `css`/`js` de uma biblioteca de ícones (chave = `value` do enum). |
+| `datatable.filters_toggle_script` | `true` | Emite o script inline que alterna o painel de filtros do `<x-datatable.filters>`. |
+
+### Content Security Policy
+
+Todo `<script>`/`<style>` emitido pelos componentes recebe o nonce da requisição, resolvido pelas chaves `csp.*` acima. Sem nonce disponível, o atributo não é emitido. O `<x-misc.image>` com `fallbackText` não usa `onerror` inline: marca a imagem com `data-has-fallback="true"` e registra um handler único (com nonce).
+
+### Assets internalizados (sem CDN)
+
+Cada entrada de `assets` aceita URL absoluta, caminho relativo (resolvido com `asset()`) ou `['url' => ..., 'integrity' => ...]`. `null` ou `''` desativa a carga, útil quando o layout já importa a biblioteca. Exemplo para servir os arquivos de `public/vendor`:
+
+```php
+'assets' => [
+    'flatpickr' => [
+        'css' => 'vendor/flatpickr/flatpickr.min.css',
+        'js' => 'vendor/flatpickr/flatpickr.min.js',
+        'locale_pt' => 'vendor/flatpickr/l10n/pt.js',
+    ],
+    'simple_datatables' => [
+        'css' => 'vendor/simple-datatables/style.css',
+        'js' => 'vendor/simple-datatables/simple-datatables.js',
+    ],
+    'icons' => [
+        'feather' => ['js' => null],      // o layout já carrega o feather.min.js
+        'bootstrap' => ['css' => null],   // o layout já carrega o bootstrap-icons.css
+        'fontawesome' => ['css' => null, 'js' => 'vendor/font-awesome/js/all.min.js'],
+    ],
+],
+```
+
+O SRI do `IconeEnum` só é aplicado ao asset padrão da biblioteca; em uma sobrescrita, informe `integrity` se quiser mantê-lo.
+
+### Filtros com controlador global
+
+Se a aplicação já controla o toggle do painel de filtros (`#toggleFilterBtnId` / `#filterSectionId`) em um script global, defina `'datatable' => ['filters_toggle_script' => false]`. Com os dois handlers ativos, o painel abre e fecha no mesmo clique.
+
+O pacote também registra a publicação `select-components-assets`; consulte a versão instalada do pacote para saber quais arquivos de assets ela disponibiliza (a distribuição pode não incluir arquivos CSS/JS próprios).
 
 ---
 

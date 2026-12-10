@@ -1,3 +1,7 @@
+@php
+    $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+@endphp
+
 <div class="container-fluid my-2">
     <div class="row">
         <div class="col-12">
@@ -69,7 +73,7 @@
 </div>
 
 @push('scripts')
-<script>
+<script @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif>
     document.addEventListener('DOMContentLoaded', function() {
         const timeoutMs = {{ (int)($timeoutMs ?? 7000) }};
         const autoDismissAlerts = document.querySelectorAll('.alert-dismissible.auto-dismiss');

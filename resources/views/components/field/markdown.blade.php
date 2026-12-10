@@ -1,10 +1,22 @@
+@php
+    $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+    $mdStyles = array_merge(
+        \Select\Components\Support\AssetSupport::list('easymde.css'),
+        \Select\Components\Support\AssetSupport::list('easymde.icon_css'),
+        \Select\Components\Support\AssetSupport::list('katex.css'),
+    );
+    $mdScripts = array_merge(
+        \Select\Components\Support\AssetSupport::list('easymde.js'),
+        \Select\Components\Support\AssetSupport::list('katex.js'),
+        \Select\Components\Support\AssetSupport::list('katex.auto_render'),
+    );
+@endphp
 @push('styles')
     @once
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css" integrity="sha384-ZoLYv3S+AsZX+zhbN1D1+WPpc8f+DmLfxfgw+qn0Nq8wJPOYQQXEW5ZrRhcGozlG" crossorigin="anonymous">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
-        <style>
+        @foreach($mdStyles as $asset)
+            <link rel="stylesheet" href="{{ $asset['url'] }}" @if($asset['integrity']) integrity="{{ $asset['integrity'] }}" crossorigin="anonymous" @endif>
+        @endforeach
+        <style @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif>
             .EasyMDEContainer .CodeMirror {
                 font-family: var(--bs-font-monospace, monospace);
                 font-size: 0.95rem;
@@ -203,11 +215,11 @@
 
 @push('scripts')
     @once
-        <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js" integrity="sha384-mTM6vzy+/UiHrMBClNGViM9qEv0/26iCGqpJKhSzdnjrxbKjO3vkT62ujXQ8B5iv" crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+        @foreach($mdScripts as $asset)
+            <script @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif src="{{ $asset['url'] }}" @if($asset['integrity']) integrity="{{ $asset['integrity'] }}" crossorigin="anonymous" @endif></script>
+        @endforeach
     @endonce
-    <script>
+    <script @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif>
         document.addEventListener('DOMContentLoaded', function () {
             const textarea = document.getElementById('{{ $id }}');
             if (!textarea || textarea.dataset.easymdeInitialized) {
