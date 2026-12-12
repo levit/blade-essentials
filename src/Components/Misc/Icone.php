@@ -6,6 +6,7 @@ namespace Select\Components\Components\Misc;
 
 use Select\Components\Enums\ComponentIdPrefixEnum;
 use Select\Components\Enums\IconeEnum;
+use Select\Components\Support\AssetSupport;
 use Select\Components\Support\StringSupport;
 use BackedEnum;
 use Illuminate\Contracts\View\View;
@@ -38,6 +39,16 @@ class Icone extends Component
      * Caminho do arquivo JS da biblioteca (se houver).
      */
     public ?string $jsFile;
+
+    /**
+     * Hash SRI do arquivo CSS (null quando o asset não é o padrão do CDN).
+     */
+    public ?string $cssIntegrity;
+
+    /**
+     * Hash SRI do arquivo JS (null quando o asset não é o padrão do CDN).
+     */
+    public ?string $jsIntegrity;
 
     /**
      * Classes CSS completas resolvidas.
@@ -77,8 +88,8 @@ class Icone extends Component
         $this->enumLib = IconeEnum::resolveLibrary($rawIcon, $this->library);
         $this->hasIcon = ! empty(trim($rawIcon));
         $this->iconName = IconeEnum::getNameWithoutPrefix($rawIcon);
-        $this->cssFile = $this->enumLib->cssFile();
-        $this->jsFile = $this->enumLib->jsFile();
+        ['url' => $this->cssFile, 'integrity' => $this->cssIntegrity] = AssetSupport::icon($this->enumLib, 'css');
+        ['url' => $this->jsFile, 'integrity' => $this->jsIntegrity] = AssetSupport::icon($this->enumLib, 'js');
 
         $hasExplicitName = StringSupport::hasValue($this->name);
         $resolvedName = $this->name ?? StringSupport::nameRandom();

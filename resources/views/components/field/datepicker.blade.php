@@ -11,8 +11,10 @@
 --}}
 
 @php
-    $cspNonceValue = $cspNonce ?? (request()->attributes->has('csp_nonce') ? request()->attributes->get('csp_nonce') : (app()->bound('view') && app('view')->shared('cspNonce') ? app('view')->shared('cspNonce') : null));
-    $nonceAttr = !empty($cspNonceValue) ? 'nonce="' . e($cspNonceValue) . '"' : '';
+    $cspNonceValue = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+    $flatpickrCss = \Select\Components\Support\AssetSupport::url('flatpickr.css');
+    $flatpickrJs = \Select\Components\Support\AssetSupport::url('flatpickr.js');
+    $flatpickrLocalePt = \Select\Components\Support\AssetSupport::url('flatpickr.locale_pt');
 @endphp
 
 <x-misc.label :for="$id" :label="$label" :required="$isRequired" :labelClass="$labelClass" />
@@ -125,14 +127,20 @@
 
 @once
     @push('styles')
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" {!! $nonceAttr !!}>
+        @if($flatpickrCss)
+            <link rel="stylesheet" href="{{ $flatpickrCss }}" @if(!empty($cspNonceValue))nonce="{{ $cspNonceValue }}"@endif>
+        @endif
     @endpush
 
     @push('scripts')
-        <script src="https://cdn.jsdelivr.net/npm/flatpickr" {!! $nonceAttr !!}></script>
-        <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js" {!! $nonceAttr !!}></script>
+        @if($flatpickrJs)
+            <script src="{{ $flatpickrJs }}" @if(!empty($cspNonceValue))nonce="{{ $cspNonceValue }}"@endif></script>
+        @endif
+        @if($flatpickrLocalePt)
+            <script src="{{ $flatpickrLocalePt }}" @if(!empty($cspNonceValue))nonce="{{ $cspNonceValue }}"@endif></script>
+        @endif
         
-        <script {!! $nonceAttr !!}>
+        <script @if(!empty($cspNonceValue))nonce="{{ $cspNonceValue }}"@endif>
             (function() {
                 // Localização em Português autônoma (garante funcionamento mesmo se o pt.js externo falhar)
                 const ptLocaleInline = {
@@ -164,6 +172,26 @@
                         return digits.substring(0, 2) + '/' + digits.substring(2);
                     }
                     return digits.substring(0, 2) + '/' + digits.substring(2, 4) + '/' + digits.substring(4, 8);
+                }
+
+                // Calcula a posição ideal do cursor após aplicar a máscara baseando-se na contagem de dígitos
+                function getCursorPositionAfterMask(raw, formatted, rawPos) {
+                    const digitsBefore = raw.slice(0, rawPos).replace(/\D/g, '').length;
+                    if (digitsBefore === 0) {
+                        return 0;
+                    }
+
+                    let count = 0;
+                    for (let i = 0; i < formatted.length; i++) {
+                        if (/\d/.test(formatted.charAt(i))) {
+                            count++;
+                            if (count === digitsBefore) {
+                                return i + 1;
+                            }
+                        }
+                    }
+
+                    return formatted.length;
                 }
 
                 function initDatepickers() {
@@ -198,10 +226,7 @@
                             if (raw !== formatted) {
                                 const pos = input.selectionEnd || 0;
                                 input.value = formatted;
-                                let newPos = pos;
-                                if ((pos === 2 || pos === 5) && formatted.length > pos && formatted.charAt(pos) === '/') {
-                                    newPos = pos + 1;
-                                }
+                                const newPos = getCursorPositionAfterMask(raw, formatted, pos);
                                 input.setSelectionRange(newPos, newPos);
                             }
 

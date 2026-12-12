@@ -26,6 +26,7 @@
     $bodyClass = $bodyClass ?? ($component->bodyClass ?? '');
     $style = $style ?? ($component->style ?? '');
     $class = $class ?? ($component->class ?? '');
+    $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
 @endphp
 
 @if($renderRow)
@@ -95,7 +96,7 @@
 
 @once
     @push('styles')
-        <style>
+        <style @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif>
             .box-collapse-btn.collapsed .collapse-icon-expanded {
                 display: none !important;
             }

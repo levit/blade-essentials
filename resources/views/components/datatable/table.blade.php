@@ -13,6 +13,7 @@
     $defaultOptions = $defaultOptions ?? [];
     $datatableOptions = $datatableOptions ?? [];
     $class = $class ?? '';
+    $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
 @endphp
 
 @if($card)
@@ -89,13 +90,21 @@
 @if($jsDatatable)
 {{-- Scripts do DataTable --}}
 @once
-    @push('styles')
-        <link href="https://cdn.jsdelivr.net/npm/simple-datatables@10/dist/style.min.css" rel="stylesheet" crossorigin="anonymous" />
-    @endpush
+    @php
+        $dtCss = \Select\Components\Support\AssetSupport::url('simple_datatables.css');
+        $dtJs = \Select\Components\Support\AssetSupport::url('simple_datatables.js');
+    @endphp
+    @if($dtCss)
+        @push('styles')
+            <link href="{{ $dtCss }}" rel="stylesheet" />
+        @endpush
+    @endif
 
     @push('scripts')
-        <script src="https://cdn.jsdelivr.net/npm/simple-datatables@10" type="text/javascript" crossorigin="anonymous"></script>
-        <script>
+        @if($dtJs)
+            <script @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif src="{{ $dtJs }}" type="text/javascript"></script>
+        @endif
+        <script @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif>
             document.addEventListener("DOMContentLoaded", function () {
                 const dataTable = document.getElementById('{{ $id }}');
                 if (dataTable) {
