@@ -17,6 +17,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Scripts do pacote (resources/js)
+    |--------------------------------------------------------------------------
+    |
+    | mode 'route': o pacote entrega os arquivos por uma rota própria, fora do
+    | grupo 'web' (sem sessão), com cache imutável e versão pelo hash do conteúdo.
+    | Não exige publicar nada.
+    | mode 'published': servidos de public/vendor/blade-essentials/js pelo
+    | servidor web. Publique (e republique a cada atualização do pacote) com:
+    |   php artisan vendor:publish --tag=blade-essentials-assets --force
+    |
+    */
+    'scripts' => [
+        'mode' => env('BLADE_ESSENTIALS_SCRIPTS_MODE', 'route'),
+        'route_prefix' => 'blade-essentials/js',
+        'middleware' => [],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Inferência de campos obrigatórios (required)
     |--------------------------------------------------------------------------
     |

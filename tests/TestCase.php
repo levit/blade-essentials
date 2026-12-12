@@ -46,16 +46,22 @@ abstract class TestCase extends OrchestraTestCase
     }
 
     /**
-     * Garante que o HTML contém o script do componente com os trechos esperados.
+     * Garante que o HTML referencia o script do pacote (com versão) e que o arquivo
+     * contém os trechos esperados.
      *
      * @param  list<string>  $needles
      */
     protected function assertRendersScript(string $html, string $name, array $needles = []): void
     {
-        $this->assertStringContainsString('<script', $html, "O HTML deveria conter o script de '{$name}'.");
+        $this->assertMatchesRegularExpression(
+            '#<script[^>]*\ssrc="[^"]*/blade-essentials/js/' . preg_quote($name, '#') . '\.js\?v=[a-f0-9]{12}"#',
+            $html,
+            "O HTML deveria carregar o script '{$name}.js' do pacote."
+        );
 
+        $source = (string) file_get_contents(dirname(__DIR__) . '/resources/js/' . $name . '.js');
         foreach ($needles as $needle) {
-            $this->assertStringContainsString($needle, $html, "O script de '{$name}' deveria conter '{$needle}'.");
+            $this->assertStringContainsString($needle, $source, "'{$name}.js' deveria conter '{$needle}'.");
         }
     }
 

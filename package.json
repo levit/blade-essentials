@@ -1,0 +1,13 @@
+{
+    "name": "softtan-blade-essentials-js-tests",
+    "private": true,
+    "description": "Testes de comportamento dos scripts de resources/js (não é distribuído).",
+    "type": "module",
+    "scripts": {
+        "test": "node --test \"tests/js/**/*.test.js\"",
+        "lint": "node --check resources/js/*.js"
+    },
+    "devDependencies": {
+        "jsdom": "^25.0.0"
+    }
+}

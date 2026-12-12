@@ -21,7 +21,7 @@ Container principal da tabela. Pode ser utilizado em modo simples ou com pagina�
 
 | Atributo | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `headers` | `array\|Collection` | `[]` | Definição das colunas (array com `'label'`, `'width'`, `'align'`, `'sortable'`). |
+| `headers` | `array\|Collection` | `[]` | Definição das colunas (array com `'label'`, `'html'`, `'width'`, `'align'`, `'sortable'`). Veja [HTML no cabeçalho](#html-no-cabeçalho). |
 | `items` | `mixed` | `null` | Coleção de itens ou instância de `LengthAwarePaginator` do Laravel. |
 | `jsDatatable` | `bool` | `true` | Ativa a biblioteca interativa Simple-DataTables (ordenação, busca no cliente). |
 | `card` | `bool` | `true` | Envolve a tabela em um container estilo `.card`. |
@@ -30,6 +30,12 @@ Container principal da tabela. Pode ser utilizado em modo simples ou com pagina�
 | `emptyMessage` | `string` | `'Nenhum registro encontrado.'` | Mensagem caso `items` esteja vazio. |
 | `class` | `string` | `''` | Classes CSS aplicadas à tag `<table>`. |
 | `responsiveClass` | `string` | `'d-inline-block w-100 table-responsive'` | Classes do wrapper responsivo da tabela. |
+
+#### HTML no cabeçalho
+
+`'label'` é sempre escapado. Para marcação no cabeçalho, prefira um `Htmlable` (`new HtmlString(...)`, `str(...)->toHtmlString()`) em `'label'` ou como o próprio item de `headers`.
+
+> ⚠️ `'html'` é impresso **sem escape** (`{!! !!}`). Use apenas com conteúdo fixo do código, nunca com texto vindo do usuário ou do banco: isso abre brecha para XSS.
 
 ---
 

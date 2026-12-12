@@ -44,7 +44,7 @@ Coluna responsiva do grid com controle detalhado para cada breakpoint do Bootstr
 
 ## `<x-box.content>`
 
-Card corporativo completo (`.card`). Inclui cabeçalho customizável, ícones, ações laterais (botões adicionais no cabeçalho) e **funcionalidade de colapso/recolhimento** integrada.
+Card completo (`.card`). Inclui cabeçalho customizável, ícones, ações laterais (botões adicionais no cabeçalho) e **funcionalidade de colapso/recolhimento** integrada.
 
 ### Atributos
 

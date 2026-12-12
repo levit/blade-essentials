@@ -44,7 +44,16 @@ Campos que utilizam notação de matriz/array no HTML, como `nameField="contatos
 - `$errors->first('contatos.0.telefone')`
 
 ### 2. Inferência de Validação Automática (`model` e `form`)
-Ao informar `:model="$usuario"` ou `:form="$formRequest"`, o componente consulta o serviço `FormSupport` para inspecionar se o atributo possui a regra `required`. Se positivo, o asterisco vermelho no label e o atributo HTML `required` são adicionados automaticamente, sem necessidade de definir `:required="true"` manualmente.
+Ao informar `:model="$usuario"` ou `:form="$formRequest"`, o componente consulta o `RequiredFieldResolver` (também acessível pela fachada `FormSupport`) para inspecionar se o atributo possui a regra `required`. Se positivo, o asterisco vermelho no label e o atributo HTML `required` são adicionados automaticamente, sem necessidade de definir `:required="true"` manualmente.
+
+`:form` aceita uma instância de `FormRequest`, o nome da classe (`:form="\App\Http\Requests\ClienteRequest::class"`), um `FormBuilder` ou o próprio array de regras. `:model` aceita a instância ou o nome da classe do Model. A resolução segue estas regras:
+
+- Campos em array casam com chaves curinga (`contatos[0][email]` usa as regras de `contatos.*.email`).
+- `nullable` ou `sometimes` tornam o campo opcional no frontend, mesmo com `required`.
+- Regras condicionais em string (`required_if`, `required_with`...) não marcam o campo; `Rule::requiredIf()` é avaliada no momento da renderização.
+- Sem regra para o campo, o schema da tabela do Model decide (`NOT NULL` sem `DEFAULT`, fora das colunas de sistema). O resultado fica em cache por 24h; use `FormSupport::clearSchemaCache()` após migrations. As colunas ignoradas ficam em `required.ignored_columns`.
+- As regras de cada FormRequest são calculadas uma vez por requisição, mesmo com dezenas de campos.
+- A ordem das fontes é configurável em `required.sources`, e você pode adicionar fontes próprias (veja [Arquitetura](../arquitetura.md#adicionando-uma-fonte-de-required)).
 
 ### 3. Modo `onlyView` e `disabled` com Preservação de Valor
 Campos nativos HTML que possuem o atributo `disabled` **não** são enviados nas requisições HTTP pelo navegador. Para resolver isso de forma transparente, o `BaseFieldComponent` injeta automaticamente:

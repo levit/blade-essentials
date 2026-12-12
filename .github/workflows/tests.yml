@@ -37,6 +37,28 @@ jobs:
       - name: Static analysis (PHPStan)
         run: composer analyse -- --error-format=github
 
+  javascript:
+    name: JavaScript (sintaxe + jsdom)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check syntax
+        run: npm run lint
+
+      - name: Execute tests
+        run: npm test
+
   test:
     runs-on: ubuntu-24.04
     strategy:

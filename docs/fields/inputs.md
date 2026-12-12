@@ -126,6 +126,13 @@ Editor rico de Markdown com interface em abas (Escrever, Pré-visualização e G
 />
 ```
 
+### Segurança e integração
+
+- O HTML do preview é sanitizado com o **DOMPurify** (`assets.dompurify`). Se você desativar esse asset, o componente aplica um filtro interno mais simples, que remove `<script>`, `<iframe>`, handlers `on*` e URLs `javascript:`/`data:`. Mantenha o DOMPurify sempre que o conteúdo puder vir de outra pessoa.
+- Sem o KaTeX carregado, as fórmulas aparecem como texto escapado.
+- Em modo `readonly`/`disabled`, o editor abre direto no preview, sem barra de ferramentas.
+- A instância do EasyMDE fica em `textarea.easyMDE`. Para editores inseridos depois do carregamento (ex.: modal via AJAX), chame `window.BladeEssentials.markdown.init(elemento)`.
+
 ---
 
 ## `<x-field.tags>`

@@ -6,7 +6,10 @@ namespace Softtan\BladeEssentials;
 
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Softtan\BladeEssentials\Http\Controllers\ScriptController;
+use Softtan\BladeEssentials\Support\Assets\ScriptRegistry;
 use Softtan\BladeEssentials\Support\AssetSupport;
 use Softtan\BladeEssentials\Support\Csp\NonceResolver;
 use Softtan\BladeEssentials\Support\Forms\FormContext;
@@ -107,6 +110,12 @@ class BladeEssentialsServiceProvider extends ServiceProvider
             (array) AssetSupport::config('csp'),
         ));
 
+        $this->app->scoped(ScriptRegistry::class, static fn (Application $app): ScriptRegistry => new ScriptRegistry(
+            dirname(__DIR__) . '/resources/js',
+            $app->make(NonceResolver::class),
+            (string) AssetSupport::config('scripts.mode'),
+        ));
+
         // Formulários: estado e memoização por requisição ('scoped' é renovado pelo Octane e pelas filas).
         $this->app->scoped(FormContext::class);
         $this->app->scoped(ValidationRulesSource::class);
@@ -152,7 +161,19 @@ class BladeEssentialsServiceProvider extends ServiceProvider
         Blade::directive('essentialsNonce', static fn (string $expression): string => '<?php echo \\' . AssetSupport::class
             . '::nonceAttribute(' . ($expression !== '' ? $expression : 'null') . '); ?>');
 
-        // 5. Publicações via vendor:publish
+        // 5. @essentialsScript('nome'): <script src> de um arquivo de resources/js, com nonce e versão.
+        Blade::directive('essentialsScript', static fn (string $expression): string => '<?php echo app(\\' . ScriptRegistry::class
+            . '::class)->tag(' . $expression . '); ?>');
+
+        // 6. Rota que entrega os scripts do pacote (modo 'route'), fora do grupo 'web': sem sessão/cookies.
+        if (AssetSupport::config('scripts.mode') === 'route' && ! $this->app->routesAreCached()) {
+            Route::get(trim((string) AssetSupport::config('scripts.route_prefix'), '/') . '/{file}', ScriptController::class)
+                ->where('file', '[a-z0-9-]+\\.js')
+                ->middleware((array) AssetSupport::config('scripts.middleware'))
+                ->name('blade-essentials.script');
+        }
+
+        // 7. Publicações via vendor:publish
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__ . '/../config/blade-essentials.php' => config_path('blade-essentials.php'),
@@ -162,6 +183,11 @@ class BladeEssentialsServiceProvider extends ServiceProvider
                 __DIR__ . '/../resources/views/components' => resource_path('views/vendor/blade-essentials'),
                 __DIR__ . '/../resources/views/layouts' => resource_path('views/vendor/blade-essentials/layouts'),
             ], 'blade-essentials-views');
+
+            // Para scripts.mode = 'published' (servidos pelo servidor web, sem passar pelo PHP).
+            $this->publishes([
+                __DIR__ . '/../resources/js' => public_path(ScriptRegistry::PUBLISHED_PATH),
+            ], 'blade-essentials-assets');
         }
     }
 }

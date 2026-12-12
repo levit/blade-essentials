@@ -1,11 +1,11 @@
 # 🧩 Blade Essentials
 
-[![PHP Version](https://img.shields.io/badge/PHP-%5E8.3-777bb4.svg?style=flat-square&logo=php)](https://www.php.net/)
-[![Laravel](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-ff2d20.svg?style=flat-square&logo=laravel)](https://laravel.com/)
+[![PHP Version](https://img.shields.io/badge/PHP-%5E8.6-777bb4.svg?style=flat-square&logo=php)](https://www.php.net/)
+[![Laravel](https://img.shields.io/badge/Laravel-13-ff2d20.svg?style=flat-square&logo=laravel)](https://laravel.com/)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-lightgrey.svg?style=flat-square)](composer.json)
 [![Tests](https://img.shields.io/badge/tests-PHPUnit-blue.svg?style=flat-square)](phpunit.xml)
 
-**Blade Essentials** é uma biblioteca corporativa de componentes Blade para aplicações Laravel. O pacote reúne campos de formulário, elementos de interface, tabelas e componentes de layout para reutilizar padrões visuais e comportamentais.
+**Blade Essentials** é uma biblioteca de componentes Blade para aplicações Laravel. O pacote reúne campos de formulário, elementos de interface, tabelas e componentes de layout para reutilizar padrões visuais e comportamentais.
 
 Os componentes integram-se às views Blade e podem ser personalizados por meio das views publicáveis e da configuração do pacote.
 
@@ -15,8 +15,8 @@ Os componentes integram-se às views Blade e podem ser personalizados por meio d
 
 ## 📋 Requisitos
 
-- **PHP:** `>=8.3`
-- **Framework:** Laravel 11, 12 ou 13
+- **PHP:** `^8.6`
+- **Framework:** Laravel 13 (o Laravel 12 não é compatível com o PHP 8.6)
 - **CSS e JavaScript:** Bootstrap 5 para as classes e comportamentos de interface usados pelos componentes
 
 Alguns componentes também dependem de bibliotecas específicas, como Leaflet para mapas e Simple-DataTables para a tabela interativa. Consulte [Assets e configuração](#-assets-e-configuração).
@@ -44,6 +44,27 @@ Para publicar as views e personalizá-las na aplicação:
 ```bash
 php artisan vendor:publish --tag=blade-essentials-views
 ```
+
+As views publicadas ficam em `resources/views/vendor/blade-essentials` (ex.: `field/input.blade.php`) e têm precedência sobre as do pacote. Para renderizar uma view do pacote diretamente, use o namespace: `view('blade-essentials::field.input')`.
+
+### Atualizando a partir de `select-components`
+
+Esta versão alinha todos os identificadores ao nome do pacote. Ajuste a aplicação assim:
+
+| Antes | Agora |
+| --- | --- |
+| Namespace `Select\Components\...` | `Softtan\BladeEssentials\...` |
+| `Select\Components\SelectComponentsServiceProvider` | `Softtan\BladeEssentials\BladeEssentialsServiceProvider` |
+| `config/select-components.php` / `config('select-components.*')` | `config/blade-essentials.php` / `config('blade-essentials.*')` |
+| `SELECT_COMPONENTS_ICON_LIB` | `BLADE_ESSENTIALS_ICON_LIB` |
+| `view('components.field.input')` | `view('blade-essentials::field.input')` |
+| Tags `select-components-config` / `-views` | `blade-essentials-config` / `-views` |
+| Tag `select-components-assets` | `blade-essentials-assets`: agora publica os scripts de `resources/js` (só para `scripts.mode = 'published'`) |
+| Views publicadas em `views/vendor/select-components/components/...` | `views/vendor/blade-essentials/...` (sem a pasta `components`) |
+
+Os scripts dos componentes saíram das views e passaram para arquivos JS servidos pelo pacote (veja [Scripts do pacote](#scripts-do-pacote)). Se você publicou views antigas com scripts inline, publique-as de novo ou remova as cópias.
+
+O `<x-window.crud>` deixou de achar o `layouts.app` da aplicação por acaso: agora usa `config('blade-essentials.layout')` (padrão `layouts.app`) e, se a view não existir, o layout mínimo do pacote.
 
 ---
 
@@ -164,13 +185,53 @@ O arquivo `config/blade-essentials.php` contém as opções abaixo. Ao publicá-
 | `csp.view_share_key` | `cspNonce` | Variável compartilhada com o Blade (`View::share`) que contém o nonce do CSP. |
 | `csp.request_attribute` | `csp_nonce` | Atributo da requisição consultado quando a variável compartilhada estiver vazia. |
 | `csp.container_binding` | `csp-nonce` | Binding do container consultado em seguida. O último recurso é `Vite::cspNonce()`. |
-| `assets.*` | CDNs | URLs de Flatpickr, Simple-DataTables, EasyMDE e KaTeX. |
+| `layout` | `layouts.app` | Layout estendido pelo `<x-window.crud>`. Sem essa view na aplicação, usa `blade-essentials::layouts.app`. |
+| `scripts.mode` | `route` | Como os scripts do pacote chegam ao navegador: `route` (rota do pacote, sem publicar) ou `published` (arquivos em `public/`). Env: `BLADE_ESSENTIALS_SCRIPTS_MODE`. |
+| `scripts.route_prefix` | `blade-essentials/js` | Prefixo da rota dos scripts no modo `route`. |
+| `scripts.middleware` | `[]` | Middlewares da rota dos scripts. Fica fora do grupo `web` (sem sessão nem cookies). |
+| `required.sources` | regras de validação, schema | Fontes consultadas em ordem para inferir `required`. Veja [Arquitetura](docs/arquitetura.md#adicionando-uma-fonte-de-required). |
+| `required.ignored_columns` | `id`, timestamps... | Colunas nunca inferidas como obrigatórias pelo schema do banco. |
+| `security.allowed_url_schemes` | `http`, `https`, `mailto`, `tel`, `sms` | Esquemas aceitos em `href` de `<x-misc.link>` e `<x-field.button>`; os demais viram `#`. |
+| `assets.*` | CDNs | URLs de Flatpickr, Leaflet (CSS, JS, imagens e tiles), Simple-DataTables, EasyMDE, DOMPurify e KaTeX. |
 | `assets.icons.<lib>` | padrão do `IconeEnum` | Sobrescreve `css`/`js` de uma biblioteca de ícones (chave = `value` do enum). |
 | `datatable.filters_toggle_script` | `true` | Emite o script inline que alterna o painel de filtros do `<x-datatable.filters>`. |
 
 ### Content Security Policy
 
-Todo `<script>`/`<style>` emitido pelos componentes recebe o nonce da requisição, resolvido pelas chaves `csp.*` acima. Sem nonce disponível, o atributo não é emitido. O `<x-misc.image>` com `fallbackText` não usa `onerror` inline: marca a imagem com `data-has-fallback="true"` e registra um handler único (com nonce).
+Todo `<script>`, `<style>` e `<link>` emitido pelos componentes recebe o nonce da requisição, resolvido pelas chaves `csp.*` acima. Sem nonce disponível, o atributo não é emitido. Nenhum componente usa handlers inline (`onclick`, `onchange`, `onerror`): `<x-misc.image>`, `<x-field.file>` e `<x-maps>` registram listeners em scripts com nonce, a partir de atributos `data-*`.
+
+Em views próprias, use a diretiva `@essentialsNonce` para aplicar o mesmo nonce:
+
+```blade
+<script @essentialsNonce>
+    // ...
+</script>
+
+{{-- ou com um nonce explícito --}}
+<script @essentialsNonce($meuNonce)></script>
+```
+
+### Scripts do pacote
+
+Máscaras, buscas, mapa, editor markdown e demais comportamentos ficam em arquivos JavaScript (`resources/js`), não em código inline. Cada arquivo entra uma única vez por página (`@once`), com o nonce do CSP, e o navegador o guarda em cache. A URL leva a versão do arquivo (`?v=<hash do conteúdo>`): ao atualizar o pacote, o cache é renovado automaticamente.
+
+- **Modo `route` (padrão):** o pacote entrega os arquivos em `/blade-essentials/js/<nome>.js`, com `Cache-Control: immutable` de 1 ano, `ETag` (responde `304`) e `X-Content-Type-Options: nosniff`. A rota não inicia sessão e só serve arquivos do catálogo do pacote. Nada precisa ser publicado.
+- **Modo `published`:** para servir os arquivos direto pelo servidor web, sem passar pelo PHP. Defina `BLADE_ESSENTIALS_SCRIPTS_MODE=published` e publique os arquivos de novo a cada atualização do pacote:
+
+```bash
+php artisan vendor:publish --tag=blade-essentials-assets --force
+```
+
+Em views próprias, carregue um script do pacote com `@essentialsScript('nome')`. Componentes inseridos depois do carregamento (ex.: HTML de modal via AJAX) podem ser inicializados com `window.BladeEssentials.maps.init(elemento)`, `window.BladeEssentials.markdown.init(elemento)` e `window.initDynamicSelects()`.
+
+### Segurança
+
+- **CSP:** todo `<script>`, `<style>` e `<link>` recebe o nonce, e nenhum componente usa handlers inline.
+- **Links:** `href` de `<x-misc.link>` e `<x-field.button>` só aceita os esquemas de `security.allowed_url_schemes`. `javascript:`, `data:`, `vbscript:` e variações com espaços ou tabs viram `#`.
+- **Markdown:** o preview é sanitizado com DOMPurify (ou, sem ele, por um filtro interno). Fórmulas são escapadas quando o KaTeX não está disponível.
+- **Mapa:** os dados de endereço exibidos no popup e na barra de status são escapados.
+- **Selects dependentes:** placeholders são inseridos como texto, e uma nova seleção cancela a requisição anterior.
+- **Valores em JavaScript:** quando a view precisa passar dados ao script, usa `@js()`/JSON em atributos `data-*`, nunca `{{ }}` dentro de `<script>`.
 
 ### Assets internalizados (sem CDN)
 
@@ -201,8 +262,6 @@ O SRI do `IconeEnum` só é aplicado ao asset padrão da biblioteca; em uma sobr
 
 Se a aplicação já controla o toggle do painel de filtros (`#toggleFilterBtnId` / `#filterSectionId`) em um script global, defina `'datatable' => ['filters_toggle_script' => false]`. Com os dois handlers ativos, o painel abre e fecha no mesmo clique.
 
-O pacote também registra a publicação `blade-essentials-assets`; consulte a versão instalada do pacote para saber quais arquivos de assets ela disponibiliza (a distribuição pode não incluir arquivos CSS/JS próprios).
-
 ---
 
 ## 🧪 Executando os Testes
@@ -211,8 +270,17 @@ Instale as dependências de desenvolvimento e execute a suíte PHPUnit:
 
 ```bash
 composer install
-composer test
+composer test           # PHPUnit
+composer analyse        # PHPStan (Larastan, nível 5)
+composer format         # Pint (PSR-12) — use format:check para só verificar
+composer check          # format:check + analyse + test (o mesmo que o CI roda)
+
+npm install
+npm test                # comportamento dos scripts (jsdom): sanitização, escape, placeholders
+npm run lint            # sintaxe de resources/js
 ```
+
+A organização interna (serviços, princípios SOLID/GRASP e pontos de extensão) está em [docs/arquitetura.md](docs/arquitetura.md).
 
 ---
 
@@ -220,4 +288,4 @@ composer test
 
 Este pacote é distribuído sob licença proprietária (`proprietary`).
 
-© Select.
+© SoftTAN Sistemas.
