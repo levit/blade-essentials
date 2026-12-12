@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\Support\Str;
 use Illuminate\View\Component;
+use Illuminate\View\ComponentAttributeBag;
 
 /**
  * Classe Base Abstrata para Componentes de Formulário (Namespace Field).
@@ -57,6 +58,11 @@ abstract class BaseFieldComponent extends Component
      * Classes CSS resolvidas para o input.
      */
     public string $classes = '';
+
+    /**
+     * Id do elemento que exibe a mensagem de erro (referenciado por aria-describedby).
+     */
+    public string $errorId = '';
 
     /**
      * Construtor da classe base de formulário.
@@ -132,6 +138,7 @@ abstract class BaseFieldComponent extends Component
         $this->value = $this->resolvedValue;
 
         // Resolução de erros de validação
+        $this->errorId = $this->resolveErrorId();
         $this->resolveErrors($resolvedRawName);
 
         // Classes resolvidas
@@ -147,7 +154,56 @@ abstract class BaseFieldComponent extends Component
     }
 
     /**
+     * Id do bloco de mensagem de erro. Componentes que já exibem um bloco de
+     * feedback próprio (ex.: validação no navegador) podem reaproveitá-lo.
+     */
+    protected function resolveErrorId(): string
+    {
+        return "{$this->id}_error";
+    }
+
+    /**
+     * Atributos de acessibilidade do elemento de entrada.
+     *
+     * Com erro, marca o campo como inválido e o associa à mensagem, para que
+     * leitores de tela anunciem o problema ao focar o campo. Elementos que não
+     * são campos nativos (botões, contêineres) recebem também aria-required.
+     *
+     * Uso na view: {{ $ariaAttributes() }} dentro da tag do campo.
+     *
+     * @param bool $nativeControl Se o elemento é um campo nativo (input, select, textarea).
+     * @param string|null $helpId Id do texto de ajuda exibido junto ao campo, se houver.
+     */
+    public function ariaAttributes(bool $nativeControl = true, ?string $helpId = null): ComponentAttributeBag
+    {
+        $attributes = [];
+        $describedBy = [];
+
+        if ($helpId !== null && $helpId !== '') {
+            $describedBy[] = $helpId;
+        }
+
+        if ($this->hasError && $this->showError) {
+            $attributes['aria-invalid'] = 'true';
+            $describedBy[] = $this->errorId;
+        }
+
+        if ($describedBy !== []) {
+            $attributes['aria-describedby'] = implode(' ', $describedBy);
+        }
+
+        if (!$nativeControl && $this->isRequired) {
+            $attributes['aria-required'] = 'true';
+        }
+
+        return new ComponentAttributeBag($attributes);
+    }
+
+    /**
      * Resolve e detecta se existem erros de validação associados ao campo.
+     *
+     * Procura pelo nome original, pela forma em dot-notation e, em campos de
+     * lista (nome terminado em []), pelos erros dos itens (ex.: perfis.0).
      */
     protected function resolveErrors(string $resolvedRawName): void
     {
@@ -169,6 +225,9 @@ abstract class BaseFieldComponent extends Component
             } elseif ($this->dotName !== '' && $errorBag->has($this->dotName)) {
                 $this->hasError = true;
                 $this->errorMessage = $errorBag->first($this->dotName);
+            } elseif ($this->dotName !== '' && str_ends_with($resolvedRawName, '[]') && $errorBag->has("{$this->dotName}.*")) {
+                $this->hasError = true;
+                $this->errorMessage = $errorBag->first("{$this->dotName}.*");
             }
         }
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Field;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -95,7 +96,7 @@ class CpfCnpj extends BaseFieldComponent
         [$this->placeholder, $this->maxlength] = match($resolvedTipo) {
             'cpf'   => ['000.000.000-00', 14],
             'cnpj'  => ['00.000.000/0000-00', 18],
-            default => ['CPF ou CNPJ', 18],
+            default => [I18n::get('components.cpf_cnpj.placeholder'), 18],
         };
     }
 
@@ -113,5 +114,14 @@ class CpfCnpj extends BaseFieldComponent
     public function render(): View
     {
         return view('blade-essentials::field.cpf-cnpj');
+    }
+
+    /**
+     * Reaproveita o bloco de feedback que a validação no navegador também usa,
+     * para que servidor e navegador escrevam a mensagem no mesmo lugar.
+     */
+    protected function resolveErrorId(): string
+    {
+        return "{$this->id}_feedback";
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Field;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Softtan\BladeEssentials\Support\StringSupport;
 use BackedEnum;
@@ -119,11 +120,11 @@ class Select extends BaseFieldComponent
         public ?string $wrapperClass = null,
         public ?string $size = null,
         public mixed $selected = null,
-        public ?string $placeholder = 'Selecione uma opção',
+        public ?string $placeholder = I18n::AUTO,
         public ?string $apiUrl = null,
         public ?string $urlParam = null,
         public mixed $options = [],
-        public string $emptyMessage = 'Nenhum item disponível',
+        public string $emptyMessage = I18n::AUTO,
         public ?string $dependsOn = null,
         public ?string $targetUpdate = null,
         public bool $loadOnInit = true,
@@ -136,6 +137,10 @@ class Select extends BaseFieldComponent
         bool $disabled = false,
         bool $onlyView = false,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->placeholder = I18n::auto($this->placeholder, 'components.select.placeholder');
+        $this->emptyMessage = (string) I18n::auto($this->emptyMessage, 'components.select.empty');
+
         parent::__construct(
             nameField: $nameField,
             name: $name,

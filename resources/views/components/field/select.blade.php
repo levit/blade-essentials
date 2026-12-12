@@ -1,7 +1,3 @@
-@php
-    $attributes ??= new \Illuminate\View\ComponentAttributeBag;
-@endphp
-
 @if($wrapperClass)
     <div class="{{ $wrapperClass }}">
 @endif
@@ -16,6 +12,7 @@
         id="{{ $id }}"
         value="{{ $displayValue }}"
         readonly
+        {{ $ariaAttributes() }}
         {{ $attributes->merge(['class' => $readonlyClass]) }}
     />
 
@@ -23,11 +20,7 @@
         <input type="hidden" name="{{ $resolvedName }}" value="{{ $hiddenValue }}">
     @endif
 
-    @if(($hasError ?? false) || (isset($errors) && $cleanName && $errors->has($cleanName)))
-        <div class="invalid-feedback">
-            {{ $errorMessage ?: $errors->first($cleanName) }}
-        </div>
-    @endif
+    @include('blade-essentials::field.partials.error')
 @else
     @if(!empty($label))
         <x-misc.label :for="$id" :label="$label" :required="$required" :labelClass="$labelClass" />
@@ -56,7 +49,7 @@
         @disabled($isDisabled)
         @readonly($readonly)
         @if($isHtmlSize) size="{{ $size }}" @endif
-        
+        {{ $ariaAttributes() }}
         {{ $attributes->merge(['class' => $classes]) }}>
 
         @if($placeholder)
@@ -73,11 +66,7 @@
         {{ $slot }}
     </select>
 
-    @if(($hasError ?? false) || (isset($errors) && $cleanName && $errors->has($cleanName)))
-        <div class="invalid-feedback">
-            {{ $errorMessage ?: $errors->first($cleanName) }}
-        </div>
-    @endif
+    @include('blade-essentials::field.partials.error')
 @endif
 
 @if($wrapperClass)

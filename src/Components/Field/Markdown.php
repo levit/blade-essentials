@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Field;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -44,7 +45,7 @@ class Markdown extends BaseFieldComponent
         ?string $label = '',
         string $labelClass = 'small mb-1 fw-bold',
         string $inputClass = '',
-        public ?string $placeholder = 'Digite o texto em markdown ou insira fórmulas matemáticas...',
+        public ?string $placeholder = I18n::AUTO,
         public int|string $rows = 12,
         bool $useOldValue = true,
         mixed $value = null,
@@ -59,6 +60,9 @@ class Markdown extends BaseFieldComponent
         public bool $showMathBadge = false,
         public string $height = '300px',
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->placeholder = I18n::auto($this->placeholder, 'components.markdown.placeholder');
+
         parent::__construct(
             nameField: $nameField,
             name: $name,
@@ -75,6 +79,10 @@ class Markdown extends BaseFieldComponent
             disabled: $disabled,
             onlyView: $onlyView,
         );
+
+        // Nome padrão para quando o campo é usado sem name (o id continua único).
+        $this->nameField ??= 'markdown';
+        $this->name = $this->nameField;
 
         $this->isReadOnlyOrDisabled = $this->readonly || $this->disabled;
     }

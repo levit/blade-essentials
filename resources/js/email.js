@@ -1,5 +1,23 @@
 /*! Blade Essentials · email.js · componente <x-field.email> */
+// Textos no idioma configurado, vindos do atributo data-be-i18n da tag <script>.
+(function (script) {
+    const root = (window.BladeEssentials = window.BladeEssentials || {});
+    root.i18n = root.i18n || {};
+    try {
+        root.i18n['email'] = JSON.parse((script && script.dataset.beI18n) || '{}');
+    } catch (e) {
+        root.i18n['email'] = {};
+    }
+})(document.currentScript);
 document.addEventListener('DOMContentLoaded', function() {
+    // Texto traduzido; {nome} em 'vars' é substituído. Sem tradução, usa o padrão em português.
+    function t(key, fallback, vars) {
+        const texts = (window.BladeEssentials.i18n || {})['email'] || {};
+        let text = typeof texts[key] === 'string' ? texts[key] : fallback;
+        Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
+        return text;
+    }
+
     const emailRegex =
         /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
@@ -155,45 +173,45 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         if (valor.includes(' ')) {
-            return { valido: false, erro: 'O e-mail não pode conter espaços.' };
+            return { valido: false, erro: t('spaces', 'O e-mail não pode conter espaços.') };
         }
 
         if (!valor.includes('@')) {
-            return { valido: false, erro: "O endereço de e-mail deve conter o caractere '@'." };
+            return { valido: false, erro: t('missing_at', 'O endereço de e-mail deve conter o caractere \'@\'.') };
         }
 
         const partes = valor.split('@');
         if (partes.length > 2) {
-            return { valido: false, erro: "O e-mail deve conter apenas um caractere '@'." };
+            return { valido: false, erro: t('multiple_at', 'O e-mail deve conter apenas um caractere \'@\'.') };
         }
 
         const usuario = partes[0];
         const dominio = (partes[1] || '').toLowerCase();
 
         if (usuario === '') {
-            return { valido: false, erro: "Informe o nome de usuário antes do '@'." };
+            return { valido: false, erro: t('missing_user', 'Informe o nome de usuário antes do \'@\'.') };
         }
 
         if (dominio === '') {
-            return { valido: false, erro: "Informe o domínio após o '@' (ex: gmail.com)." };
+            return { valido: false, erro: t('missing_domain', 'Informe o domínio após o \'@\' (ex: gmail.com).') };
         }
 
         if (valor.includes('..')) {
-            return { valido: false, erro: 'O e-mail não pode conter pontos consecutivos (..).' };
+            return { valido: false, erro: t('consecutive_dots', 'O e-mail não pode conter pontos consecutivos (..).') };
         }
 
         if (dominio.startsWith('.') || dominio.endsWith('.')) {
-            return { valido: false, erro: 'O domínio não pode iniciar ou terminar com ponto.' };
+            return { valido: false, erro: t('domain_dot_edge', 'O domínio não pode iniciar ou terminar com ponto.') };
         }
 
         if (!dominio.includes('.')) {
-            return { valido: false, erro: 'O domínio deve possuir uma extensão (ex: .com ou .com.br).' };
+            return { valido: false, erro: t('domain_no_tld', 'O domínio deve possuir uma extensão (ex: .com ou .com.br).') };
         }
 
         if (dominiosTypos[dominio]) {
             return {
                 valido: false,
-                erro: `O domínio '${dominio}' parece incorreto. Você quis dizer '${dominiosTypos[dominio]}' ?`,
+                erro: t('domain_typo', "O domínio '{domain}' parece incorreto. Você quis dizer '{suggestion}' ?", { domain: dominio, suggestion: dominiosTypos[dominio] }),
                 sugestao: usuario + '@' + dominiosTypos[dominio]
             };
         }
@@ -204,13 +222,13 @@ document.addEventListener('DOMContentLoaded', function() {
         if (tldTypos[tld]) {
             return {
                 valido: false,
-                erro: `A extensão '.${tld}' é inválida. Você quis dizer '.${tldTypos[tld]}' ?`,
+                erro: t('tld_typo', "A extensão '.{tld}' é inválida. Você quis dizer '.{suggestion}' ?", { tld: tld, suggestion: tldTypos[tld] }),
                 sugestao: obterSugestao(valor)
             };
         }
 
         if (tld.length < 2) {
-            return { valido: false, erro: `A extensão '.${tld}' é muito curta e inválida.` };
+            return { valido: false, erro: t('tld_short', "A extensão '.{tld}' é muito curta e inválida.", { tld: tld }) };
         }
 
         const passesRegex = emailRegex.test(valor);
@@ -221,6 +239,28 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         return { valido: true, sugestao: obterSugestao(valor) };
+    }
+
+    /**
+     * Mantém o estado de acessibilidade em sincronia com a validação visual:
+     * marca o campo como inválido e o associa ao bloco de mensagem.
+     */
+    function sincronizarAria(input, feedbackEl, invalido) {
+        if (invalido) {
+            input.setAttribute('aria-invalid', 'true');
+            if (feedbackEl && feedbackEl.id) {
+                const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+                if (!ids.includes(feedbackEl.id)) ids.push(feedbackEl.id);
+                input.setAttribute('aria-describedby', ids.join(' '));
+            }
+            return;
+        }
+        input.removeAttribute('aria-invalid');
+        if (feedbackEl && feedbackEl.id) {
+            const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== feedbackEl.id);
+            if (ids.length) input.setAttribute('aria-describedby', ids.join(' '));
+            else input.removeAttribute('aria-describedby');
+        }
     }
 
     function validarEmailInput(input, forcarValidacao = false) {
@@ -240,6 +280,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (forcarValidacao && !analise.valido) {
                 input.classList.add('is-invalid');
                 input.classList.remove('is-valid');
+                sincronizarAria(input, feedbackEl, true);
                 if (feedbackEl) {
                     feedbackEl.textContent = analise.erro;
                     feedbackEl.classList.add('d-block');
@@ -249,6 +290,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             input.classList.remove('is-invalid', 'is-valid');
+            sincronizarAria(input, feedbackEl, false);
             if (feedbackEl) {
                 feedbackEl.textContent = '';
                 feedbackEl.classList.remove('d-block');
@@ -260,6 +302,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!analise.valido) {
             input.classList.add('is-invalid');
             input.classList.remove('is-valid');
+            sincronizarAria(input, feedbackEl, true);
             if (feedbackEl) {
                 feedbackEl.textContent = analise.erro;
                 feedbackEl.classList.add('d-block');
@@ -282,6 +325,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Válido
         input.classList.remove('is-invalid');
         input.classList.add('is-valid');
+        sincronizarAria(input, feedbackEl, false);
         if (feedbackEl) {
             feedbackEl.textContent = '';
             feedbackEl.classList.remove('d-block');

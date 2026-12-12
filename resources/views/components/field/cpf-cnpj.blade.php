@@ -27,16 +27,11 @@
     @required($isRequired)
     @readonly($readonly)
     @disabled($disabled)
+    {{ $ariaAttributes() }}
     {{ $attributes->merge(['class' => $classes]) }}
 />
 
-<div id="{{ $id }}_feedback" class="invalid-feedback" data-feedback-for="{{ $id }}">
-    @if($hasError)
-        {{ $errorMessage }}
-    @elseif(isset($errors) && ($errors->has($nameField) || ($dotName && $errors->has($dotName))))
-        {{ $errors->first($nameField) ?: $errors->first($dotName) }}
-    @endif
-</div>
+<div id="{{ $errorId }}" class="invalid-feedback @if ($hasError) d-block @endif" data-feedback-for="{{ $id }}" aria-live="polite">@if ($hasError){{ $errorMessage }}@endif</div>
 
 @once
     @push('scripts')

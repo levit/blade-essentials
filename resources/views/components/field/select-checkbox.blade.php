@@ -1,7 +1,3 @@
-@php
-    $attributes ??= new \Illuminate\View\ComponentAttributeBag;
-@endphp
-
 <div class="dropdown select-checkbox-dropdown"
      id="dropdown_wrapper_{{ $id }}"
      data-select-checkbox="true"
@@ -21,6 +17,7 @@
         data-bs-toggle="dropdown"
         data-bs-auto-close="outside"
         aria-expanded="false"
+        {{ $ariaAttributes(nativeControl: false) }}
         @disabled($isDisabled)
     >
         <span class="dropdown-selected-text text-truncate pe-2">{{ $initialText }}</span>
@@ -61,6 +58,7 @@
                     :value="$optValStr"
                     :checked="$isItemChecked"
                     :disabled="$isDisabled"
+                    :showError="false"
                     checkboxClass="form-check-input select-checkbox-item"
                     wrapperClass="form-check mb-0"
                     labelClass="form-check-label w-100 cursor-pointer small"
@@ -75,11 +73,7 @@
         @endforeach
     @endif
 
-    @if(($hasError ?? false) || (isset($errors) && ($errors->has($cleanName) || $errors->has($arrayNameField))))
-        <div class="invalid-feedback d-block">
-            {{ $errorMessage ?: ($errors->first($cleanName) ?: $errors->first($arrayNameField)) }}
-        </div>
-    @endif
+    @include('blade-essentials::field.partials.error')
 </div>
 
 @once

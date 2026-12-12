@@ -1,5 +1,23 @@
 /*! Blade Essentials · cpf-cnpj.js · componente <x-field.cpf-cnpj> */
+// Textos no idioma configurado, vindos do atributo data-be-i18n da tag <script>.
+(function (script) {
+    const root = (window.BladeEssentials = window.BladeEssentials || {});
+    root.i18n = root.i18n || {};
+    try {
+        root.i18n['cpf-cnpj'] = JSON.parse((script && script.dataset.beI18n) || '{}');
+    } catch (e) {
+        root.i18n['cpf-cnpj'] = {};
+    }
+})(document.currentScript);
 document.addEventListener('DOMContentLoaded', function() {
+    // Texto traduzido; {nome} em 'vars' é substituído. Sem tradução, usa o padrão em português.
+    function t(key, fallback, vars) {
+        const texts = (window.BladeEssentials.i18n || {})['cpf-cnpj'] || {};
+        let text = typeof texts[key] === 'string' ? texts[key] : fallback;
+        Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
+        return text;
+    }
+
     function validarCpf(cpf) {
         const digits = (cpf || '').replace(/\D/g, '');
         if (digits.length !== 11 || /^(\d)\1{10}$/.test(digits)) return false;
@@ -46,20 +64,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (type === 'cpf') {
             if (digits.length !== 11) {
-                return { valid: false, message: 'O CPF deve conter 11 dígitos.' };
+                return { valid: false, message: t('cpf_length', 'O CPF deve conter 11 dígitos.') };
             }
             if (!validarCpf(digits)) {
-                return { valid: false, message: 'O CPF informado é inválido.' };
+                return { valid: false, message: t('cpf_invalid', 'O CPF informado é inválido.') };
             }
             return { valid: true, message: '' };
         }
 
         if (type === 'cnpj') {
             if (digits.length !== 14) {
-                return { valid: false, message: 'O CNPJ deve conter 14 dígitos.' };
+                return { valid: false, message: t('cnpj_length', 'O CNPJ deve conter 14 dígitos.') };
             }
             if (!validarCnpj(digits)) {
-                return { valid: false, message: 'O CNPJ informado é inválido.' };
+                return { valid: false, message: t('cnpj_invalid', 'O CNPJ informado é inválido.') };
             }
             return { valid: true, message: '' };
         }
@@ -67,18 +85,18 @@ document.addEventListener('DOMContentLoaded', function() {
         // type === 'both'
         if (digits.length <= 11) {
             if (digits.length !== 11) {
-                return { valid: false, message: 'CPF incompleto.' };
+                return { valid: false, message: t('cpf_incomplete', 'CPF incompleto.') };
             }
             if (!validarCpf(digits)) {
-                return { valid: false, message: 'O CPF informado é inválido.' };
+                return { valid: false, message: t('cpf_invalid', 'O CPF informado é inválido.') };
             }
             return { valid: true, message: '' };
         } else {
             if (digits.length !== 14) {
-                return { valid: false, message: 'O CNPJ deve conter 14 dígitos.' };
+                return { valid: false, message: t('cnpj_length', 'O CNPJ deve conter 14 dígitos.') };
             }
             if (!validarCnpj(digits)) {
-                return { valid: false, message: 'O CNPJ informado é inválido.' };
+                return { valid: false, message: t('cnpj_invalid', 'O CNPJ informado é inválido.') };
             }
             return { valid: true, message: '' };
         }
@@ -125,17 +143,24 @@ document.addEventListener('DOMContentLoaded', function() {
         input.classList.remove('is-valid');
         input.setCustomValidity(mensagem);
         const feedback = getFeedbackElement(input);
+        input.setAttribute('aria-invalid', 'true');
         if (feedback) {
             feedback.textContent = mensagem;
+            if (feedback.id) input.setAttribute('aria-describedby', feedback.id);
         }
     }
 
     function marcarValido(input) {
         input.classList.remove('is-invalid');
         input.setCustomValidity('');
+        input.removeAttribute('aria-invalid');
         const feedback = getFeedbackElement(input);
         if (feedback) {
             feedback.textContent = '';
+            feedback.classList.remove('d-block');
+            if (feedback.id && input.getAttribute('aria-describedby') === feedback.id) {
+                input.removeAttribute('aria-describedby');
+            }
         }
     }
 
@@ -153,7 +178,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (evento === 'input' && digits.length < maxDigits) {
             input.classList.remove('is-invalid');
-            input.setCustomValidity('Documento incompleto');
+            input.setCustomValidity(t('incomplete', 'Documento incompleto'));
             const feedback = getFeedbackElement(input);
             if (feedback) feedback.textContent = '';
             return false;

@@ -63,6 +63,10 @@ class Url extends BaseFieldComponent
             disabled: $disabled,
             onlyView: $onlyView,
         );
+
+        // Nome padrão para quando o campo é usado sem name (o id continua único).
+        $this->nameField ??= 'url';
+        $this->name = $this->nameField;
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Field;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -36,7 +37,7 @@ class UserAgent extends BaseFieldComponent
         ?string $nameField = 'user_agent',
         ?string $name = null,
         ?string $id = null,
-        ?string $label = 'Navegador / Cliente (User-Agent)',
+        ?string $label = I18n::AUTO,
         string $labelClass = 'small mb-1',
         string $inputClass = '',
         bool $useOldValue = true,
@@ -53,7 +54,7 @@ class UserAgent extends BaseFieldComponent
             nameField: $nameField,
             name: $name,
             id: $id,
-            label: $label,
+            label: I18n::auto($label, 'components.user_agent.label'),
             labelClass: $labelClass,
             inputClass: $inputClass,
             useOldValue: $useOldValue,

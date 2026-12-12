@@ -18,6 +18,7 @@
         value="{{ $value }}"
         @checked($isChecked)
         @disabled($isDisabled)
+        {{ $ariaAttributes() }}
         {{ $attributes->merge(['class' => $inputClasses]) }}
     />
 
@@ -28,13 +29,5 @@
 
     <x-misc.label :for="$id" :label="$label" :required="$isRequired" :labelClass="$labelClass">{{ $slot }}</x-misc.label>
 
-    @if($hasError)
-        <div class="invalid-feedback d-block">
-            {{ $errorMessage }}
-        </div>
-    @elseif(isset($errors) && $nameField && ($errors->has($nameField) || ($dotName && $errors->has($dotName))))
-        <div class="invalid-feedback d-block">
-            {{ $errors->first($nameField) ?: $errors->first($dotName) }}
-        </div>
-    @endif
+    @include('blade-essentials::field.partials.error')
 </div>

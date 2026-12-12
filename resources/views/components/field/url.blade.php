@@ -8,21 +8,6 @@
  */
 --}}
 
-@php
-    $attributes ??= new \Illuminate\View\ComponentAttributeBag;
-    $id ??= 'input_' . \Illuminate\Support\Str::slug($nameField ?? ($name ?? 'url'), '_') . '_id';
-    $nameField = $nameField ?? ($name ?? 'url');
-    $label ??= '';
-    $labelClass ??= 'small mb-1';
-    $resolvedValue ??= ($value ?? null);
-    $isRequired ??= ($required ?? false);
-    $readonly ??= false;
-    $disabled ??= false;
-    $hasError ??= false;
-    $errorMessage ??= null;
-    $classes ??= ($inputClass ?? 'form-control');
-@endphp
-
 <x-misc.label :for="$id" :label="$label" :required="$isRequired" :labelClass="$labelClass" />
 
 @if($disabled && $resolvedValue)
@@ -38,11 +23,8 @@
     @readonly($readonly)
     @disabled($disabled)    
     @required($isRequired)
+    {{ $ariaAttributes() }}
     {{ $attributes }}
 />
 
-@if($hasError)
-    <div class="invalid-feedback d-block">
-        {{ $errorMessage }}
-    </div>
-@endif
+@include('blade-essentials::field.partials.error')

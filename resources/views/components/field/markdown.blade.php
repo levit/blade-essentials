@@ -1,3 +1,4 @@
+@use('Softtan\BladeEssentials\Support\I18n')
 @php
     $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
     $mdStyles = array_merge(
@@ -153,26 +154,6 @@
     @endonce
 @endpush
 
-@php
-    $attributes ??= new \Illuminate\View\ComponentAttributeBag;
-    $id ??= 'markdown_' . \Illuminate\Support\Str::slug($nameField ?? ($name ?? 'markdown'), '_') . '_id';
-    $nameField = $nameField ?? ($name ?? 'markdown');
-    $label ??= '';
-    $labelClass ??= 'small mb-1 fw-bold';
-    $rows ??= 12;
-    $placeholder ??= 'Digite o texto em markdown ou insira fórmulas matemáticas...';
-    $resolvedValue ??= ($value ?? '');
-    $isRequired ??= ($required ?? false);
-    $disabled ??= false;
-    $readonly ??= false;
-    $isReadOnlyOrDisabled ??= ($readonly || $disabled);
-    $showMdBadge ??= false;
-    $showMathBadge ??= false;
-    $helpText ??= '';
-    $hasError ??= false;
-    $errorMessage ??= null;
-@endphp
-
 <div class="mb-3">
     @if ($label)
         <div class="d-flex justify-content-between align-items-center mb-1">
@@ -184,7 +165,7 @@
                     </x-misc.badge>
                 @endif
                 @if ($showMathBadge)
-                    <x-misc.badge color="light" class="text-primary border font-monospace small" title="Fórmulas matemáticas com KaTeX / LaTeX">
+                    <x-misc.badge color="light" class="text-primary border font-monospace small" :title="I18n::get('components.markdown.math_badge_title')">
                         <x-misc.icone icon="bi-calculator" class="me-1" />LaTeX/KaTeX
                     </x-misc.badge>
                 @endif
@@ -202,18 +183,17 @@
         @disabled($disabled)
         @readonly($readonly)
         class="form-control {{ $hasError ? 'is-invalid' : '' }}"
+        {{ $ariaAttributes(helpId: ($helpText && !$isReadOnlyOrDisabled) ? $id.'_help' : null) }}
         {{ $attributes }}
     >{{ $resolvedValue }}</textarea>
 
     @if ($helpText && !$isReadOnlyOrDisabled)
-        <div class="form-text text-muted small mt-1">
+        <div id="{{ $id }}_help" class="form-text text-muted small mt-1">
             <x-misc.icone icon="bi-info-circle" class="me-1" />{{ $helpText }}
         </div>
     @endif
 
-    @if($hasError)
-        <div class="invalid-feedback d-block">{{ $errorMessage }}</div>
-    @endif
+    @include('blade-essentials::field.partials.error')
 </div>
 
 @push('scripts')

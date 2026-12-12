@@ -7,34 +7,7 @@
  */
 --}}
 
-@php
-    $attributes ??= new \Illuminate\View\ComponentAttributeBag;
-    $id ??= 'tags_' . \Illuminate\Support\Str::slug($nameField ?? ($name ?? 'tags'), '_') . '_id';
-    $nameField = $nameField ?? ($name ?? 'tags');
-    $label ??= null;
-    $labelClass ??= 'small mb-1';
-    $placeholder ??= 'Digite uma palavra-chave e tecle vírgula (,) ou ponto e vírgula (;)...';
-    $helpText ??= 'Digite e pressione vírgula (,) ou ponto e vírgula (;) para separar as palavras-chave.';
-    $maxTags ??= null;
-    $isRequired ??= ($required ?? false);
-    $isDisabled ??= ($disabled ?? ($readonly ?? false));
-
-    if (!isset($tagsList)) {
-        $rawVal = $value ?? null;
-        if (is_array($rawVal)) {
-            $tList = $rawVal;
-        } elseif (is_string($rawVal) && trim($rawVal) !== '') {
-            $tList = preg_split('/[,;]+/', $rawVal, -1, PREG_SPLIT_NO_EMPTY) ?: [];
-        } else {
-            $tList = [];
-        }
-        $tagsList = array_values(array_unique(array_map('trim', $tList)));
-    }
-    $initialValueString ??= implode(', ', $tagsList);
-    $hasError ??= false;
-    $errorMessage ??= null;
-@endphp
-
+@use('Softtan\BladeEssentials\Support\I18n')
 <x-misc.label :for="$id . '_input'" :label="$label" :required="$isRequired" :labelClass="$labelClass" />
 
 <div class="tags-field-wrapper" id="{{ $id }}_wrapper" {{ $attributes }}>
@@ -52,7 +25,7 @@
                 <span class="badge bg-primary text-white d-inline-flex align-items-center gap-1 px-2 py-1 fs-7 fw-semibold shadow-none me-1 mb-1" data-tag-value="{{ $tag }}">
                     <span>{{ $tag }}</span>
                     @if (!$isDisabled)
-                        <button type="button" class="btn-close btn-close-white p-0 ms-1 btn-remove-tag" style="font-size: 0.55rem; cursor: pointer;" aria-label="Remover"></button>
+                        <button type="button" class="btn-close btn-close-white p-0 ms-1 btn-remove-tag" style="font-size: 0.55rem; cursor: pointer;" aria-label="{{ I18n::get('components.common.remove') }}"></button>
                     @endif
                 </span>
             @endforeach
@@ -67,9 +40,10 @@
                    placeholder="{{ empty($tagsList) ? $placeholder : '' }}"
                    data-placeholder="{{ $placeholder }}"
                    autocomplete="off"
+                   {{ $ariaAttributes(helpId: $helpText ? $id.'_help' : null) }}
                    @if($isRequired && empty($tagsList)) required @endif />
         @elseif (empty($tagsList))
-            <span class="text-muted small fst-italic">Nenhuma palavra-chave informada.</span>
+            <span class="text-muted small fst-italic">{{ I18n::get('components.tags.empty') }}</span>
         @endif
     </div>
 
@@ -81,14 +55,12 @@
            @if($isRequired) required @endif />
 
     @if ($helpText && !$isDisabled)
-        <div class="form-text text-muted small mt-1">
+        <div id="{{ $id }}_help" class="form-text text-muted small mt-1">
             <x-misc.icone icon="bi-info-circle" class="me-1" />{{ $helpText }}
         </div>
     @endif
 
-    @if($hasError)
-        <div class="invalid-feedback d-block">{{ $errorMessage }}</div>
-    @endif
+    @include('blade-essentials::field.partials.error')
 </div>
 
 @once
@@ -96,4 +68,3 @@
     @essentialsScript('tags')
     @endpush
 @endonce
-

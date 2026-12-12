@@ -28,6 +28,7 @@
     @required($isRequired)
     @readonly($readonly)
     @disabled($disabled)
+    {{ $ariaAttributes() }}
     {{ $attributes->merge(['class' => $classes]) }}
 />
 
@@ -37,15 +38,7 @@
     <span class="cep-warning-message"></span>
 </div>
 
-@if($hasError)
-    <div class="invalid-feedback d-block">
-        {{ $errorMessage }}
-    </div>
-@elseif(isset($errors) && ($errors->has($nameField) || ($dotName && $errors->has($dotName))))
-    <div class="invalid-feedback d-block">
-        {{ $errors->first($nameField) ?: $errors->first($dotName) }}
-    </div>
-@endif
+@include('blade-essentials::field.partials.error')
 
 @once
     @push('scripts')

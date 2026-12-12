@@ -10,11 +10,11 @@
  */
 --}}
 
+@use('Softtan\BladeEssentials\Support\I18n')
 @php
     $cspNonceValue = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
     $flatpickrCss = \Softtan\BladeEssentials\Support\AssetSupport::url('flatpickr.css');
     $flatpickrJs = \Softtan\BladeEssentials\Support\AssetSupport::url('flatpickr.js');
-    $flatpickrLocalePt = \Softtan\BladeEssentials\Support\AssetSupport::url('flatpickr.locale_pt');
 @endphp
 
 <x-misc.label :for="$id" :label="$label" :required="$isRequired" :labelClass="$labelClass" />
@@ -30,8 +30,8 @@
                 type="button"
                 class="{{ $buttonClass }} datepicker-toggle"
                 data-datepicker-toggle="#{{ $id }}"
-                title="Abrir calendário"
-                aria-label="Abrir calendário"
+                title="{{ I18n::get('components.datepicker.open') }}"
+                aria-label="{{ I18n::get('components.datepicker.open') }}"
                 tabindex="-1"
                 @disabled($disabled || $readonly)
             >
@@ -55,6 +55,7 @@
             @required($isRequired)
             @readonly($readonly)
             @disabled($disabled)
+            {{ $ariaAttributes() }}
             {{ $attributes->merge(['class' => $classes]) }}
         />
 
@@ -74,8 +75,8 @@
                 type="button"
                 class="{{ $buttonClass }} datepicker-toggle"
                 data-datepicker-toggle="#{{ $id }}"
-                title="Abrir calendário"
-                aria-label="Abrir calendário"
+                title="{{ I18n::get('components.datepicker.open') }}"
+                aria-label="{{ I18n::get('components.datepicker.open') }}"
                 tabindex="-1"
                 @disabled($disabled || $readonly)
             >
@@ -100,6 +101,7 @@
         @required($isRequired)
         @readonly($readonly)
         @disabled($disabled)
+        {{ $ariaAttributes() }}
         {{ $attributes->merge(['class' => $classes]) }}
     />
 
@@ -115,15 +117,7 @@
     />
 @endif
 
-@if($hasError)
-    <div class="invalid-feedback d-block">
-        {{ $errorMessage }}
-    </div>
-@elseif(isset($errors) && ($errors->has($nameField) || ($dotName && $errors->has($dotName))))
-    <div class="invalid-feedback d-block">
-        {{ $errors->first($nameField) ?: $errors->first($dotName) }}
-    </div>
-@endif
+@include('blade-essentials::field.partials.error')
 
 @once
     @push('styles')
@@ -135,9 +129,6 @@
     @push('scripts')
         @if($flatpickrJs)
             <script src="{{ $flatpickrJs }}" @if(!empty($cspNonceValue))nonce="{{ $cspNonceValue }}"@endif></script>
-        @endif
-        @if($flatpickrLocalePt)
-            <script src="{{ $flatpickrLocalePt }}" @if(!empty($cspNonceValue))nonce="{{ $cspNonceValue }}"@endif></script>
         @endif
         
         @essentialsScript('datepicker')

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Field;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -37,7 +38,7 @@ class Ip extends BaseFieldComponent
         ?string $nameField = 'ip_address',
         ?string $name = null,
         ?string $id = null,
-        ?string $label = 'Endereço IP de Origem',
+        ?string $label = I18n::AUTO,
         string $labelClass = 'small mb-1',
         string $inputClass = '',
         bool $useOldValue = true,
@@ -55,7 +56,7 @@ class Ip extends BaseFieldComponent
             nameField: $nameField,
             name: $name,
             id: $id,
-            label: $label,
+            label: I18n::auto($label, 'components.ip.label'),
             labelClass: $labelClass,
             inputClass: $inputClass,
             useOldValue: $useOldValue,
@@ -73,11 +74,11 @@ class Ip extends BaseFieldComponent
         $isEmpty = empty($resolvedIp) || $resolvedIp === '-';
 
         if ($isEmpty) {
-            $this->displayIp = 'N/A';
+            $this->displayIp = I18n::get('components.ip.empty');
             $this->isLocal = false;
             $this->isPrivate = false;
             $this->icon = 'bi-hdd-network';
-            $this->title = 'Endereço IP não informado';
+            $this->title = I18n::get('components.ip.empty_title');
             $this->geoUrl = null;
         } else {
             $this->displayIp = $resolvedIp;
@@ -89,15 +90,15 @@ class Ip extends BaseFieldComponent
 
             if ($this->isLocal) {
                 $this->icon = 'bi-server';
-                $this->title = "Endereço Local / Servidor ({$resolvedIp})";
+                $this->title = I18n::get('components.ip.local', ['ip' => $resolvedIp]);
                 $this->geoUrl = null;
             } elseif ($this->isPrivate) {
                 $this->icon = 'bi-router';
-                $this->title = "IP de Rede Privada / Local ({$resolvedIp})";
+                $this->title = I18n::get('components.ip.private', ['ip' => $resolvedIp]);
                 $this->geoUrl = null;
             } else {
                 $this->icon = 'bi-geo-alt-fill';
-                $this->title = "IP Público ({$resolvedIp}) - Consultar geolocalização no ipinfo.io";
+                $this->title = I18n::get('components.ip.public', ['ip' => $resolvedIp]);
                 $this->geoUrl = match (strtolower($this->provider)) {
                     'ip-api' => "https://ip-api.com/#{$resolvedIp}",
                     'ipapi'  => "https://ipapi.co/{$resolvedIp}/",

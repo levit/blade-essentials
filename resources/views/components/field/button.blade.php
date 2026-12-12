@@ -1,5 +1,4 @@
 @php
-    $attributes ??= new \Illuminate\View\ComponentAttributeBag;
 
     $baseAttrs = [
         'id' => $id,

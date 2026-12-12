@@ -13,29 +13,7 @@
  */
 --}}
 
-@php
-    $attributes ??= new \Illuminate\View\ComponentAttributeBag;
-    $id ??= 'file_' . \Illuminate\Support\Str::slug($nameField ?? ($name ?? 'file'), '_') . '_id';
-    $nameField = $nameField ?? ($name ?? 'file');
-    $label ??= '';
-    $labelClass ??= 'small mb-1 fw-semibold text-dark';
-    $isRequired ??= ($required ?? false);
-    $isDisabled ??= ($disabled ?? ($readonly ?? false));
-    $accept ??= 'image/png,image/jpeg,image/webp,image/svg+xml';
-    $visibleButtons ??= true;
-    $allowRemove ??= true;
-    $hasFile ??= false;
-    $showFileName ??= true;
-    $buttonIcon ??= 'upload';
-    $buttonText ??= 'Selecionar arquivo';
-    $removeIcon ??= 'trash';
-    $removeText ??= 'Remover arquivo';
-    $maxSize ??= '5';
-    $targetPreviewId ??= $nameField;
-    $hasError ??= false;
-    $errorMessage ??= null;
-@endphp
-
+@use('Softtan\BladeEssentials\Support\I18n')
 <div {{ $attributes->merge(['class' => 'field-file-wrapper']) }}>
     <x-misc.label :for="$id" :label="$label" :required="$isRequired" :labelClass="$labelClass" />
 
@@ -51,6 +29,7 @@
             data-max-size="{{ $maxSize }}"
             data-be-file
             data-be-file-target="{{ $targetPreviewId }}"
+            {{ $ariaAttributes() }}
         />
 
         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -82,16 +61,12 @@
     {{-- INFORMAÇÃO DE TAMANHO MÁXIMO (SE NÃO HOUVER INSTRUÇÃO EXTERNA) --}}
     @if($maxSize && $visibleButtons && !$isDisabled)
         <div class="form-text small text-muted mt-1">
-            Tamanho máximo: {{ $maxSize }} MB
+            {{ I18n::get('components.file.max_size', ['size' => $maxSize]) }}
         </div>
     @endif
 
     {{-- ERRO DE VALIDAÇÃO --}}
-    @if($hasError)
-        <div class="invalid-feedback d-block mt-1">
-            {{ $errorMessage }}
-        </div>
-    @endif
+    @include('blade-essentials::field.partials.error', ['errorClass' => 'invalid-feedback d-block mt-1'])
 </div>
 
 @once
