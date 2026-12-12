@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ViewErrorBag;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class FieldGroup2ComponentsTest extends TestCase
 {

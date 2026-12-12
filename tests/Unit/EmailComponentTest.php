@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class EmailComponentTest extends TestCase
 {

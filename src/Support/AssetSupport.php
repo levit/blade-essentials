@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Support;
+namespace Softtan\BladeEssentials\Support;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Vite;
-use Select\Components\Enums\IconeEnum;
+use Softtan\BladeEssentials\Enums\IconeEnum;
 use Throwable;
 
 /**
  * Resolve o nonce do CSP e as URLs dos assets de terceiros usados pelos componentes.
  *
- * As URLs vêm de config('select-components.assets'). Uma chave ausente na config
+ * As URLs vêm de config('blade-essentials.assets'). Uma chave ausente na config
  * da aplicação cai no padrão do pacote (mergeConfigFrom só mescla o 1º nível);
  * uma chave presente com null ou '' desativa a carga do asset.
  */
@@ -126,7 +126,7 @@ class AssetSupport
      */
     public static function config(string $key): mixed
     {
-        $appConfig = config('select-components', []);
+        $appConfig = config('blade-essentials', []);
 
         if (is_array($appConfig) && Arr::has($appConfig, $key)) {
             return Arr::get($appConfig, $key);
@@ -168,6 +168,6 @@ class AssetSupport
      */
     private static function packageDefaults(): array
     {
-        return self::$packageDefaults ??= require __DIR__ . '/../../config/select-components.php';
+        return self::$packageDefaults ??= require __DIR__ . '/../../config/blade-essentials.php';
     }
 }

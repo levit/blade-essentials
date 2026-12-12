@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
-use Select\Components\Enums\ButtonStyleEnum;
-use Select\Components\Enums\ButtonTypeEnum;
-use Select\Components\Support\Forms\ButtonBuilder;
-use Select\Components\Support\Forms\FormBuilder;
-use Select\Components\Support\FormSupport;
-use Select\Components\Components\Box\Col as BoxCol;
-use Select\Components\Components\Box\Content as BoxContent;
-use Select\Components\Components\Box\Row as BoxRow;
-use Select\Components\Components\Form\Actions as FormActions;
-use Select\Components\Components\Form\Form as FormComponent;
-use Select\Components\Components\Maps as MapsComponent;
-use Select\Components\Components\Modal\Content as ModalContent;
-use Select\Components\Components\Modal\Modal as ModalComponent;
-use Select\Components\Components\Window\Content as WindowContent;
-use Select\Components\Components\Window\Crud as WindowCrud;
-use Select\Components\Components\Window\Header as WindowHeader;
+use Softtan\BladeEssentials\Enums\ButtonStyleEnum;
+use Softtan\BladeEssentials\Enums\ButtonTypeEnum;
+use Softtan\BladeEssentials\Support\Forms\ButtonBuilder;
+use Softtan\BladeEssentials\Support\Forms\FormBuilder;
+use Softtan\BladeEssentials\Support\FormSupport;
+use Softtan\BladeEssentials\Components\Box\Col as BoxCol;
+use Softtan\BladeEssentials\Components\Box\Content as BoxContent;
+use Softtan\BladeEssentials\Components\Box\Row as BoxRow;
+use Softtan\BladeEssentials\Components\Form\Actions as FormActions;
+use Softtan\BladeEssentials\Components\Form\Form as FormComponent;
+use Softtan\BladeEssentials\Components\Maps as MapsComponent;
+use Softtan\BladeEssentials\Components\Modal\Content as ModalContent;
+use Softtan\BladeEssentials\Components\Modal\Modal as ModalComponent;
+use Softtan\BladeEssentials\Components\Window\Content as WindowContent;
+use Softtan\BladeEssentials\Components\Window\Crud as WindowCrud;
+use Softtan\BladeEssentials\Components\Window\Header as WindowHeader;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class StructureAndLayoutComponentsTest extends TestCase
 {
@@ -505,14 +505,14 @@ class StructureAndLayoutComponentsTest extends TestCase
 
     public function test_component_id_prefix_enum_generates_random_id(): void
     {
-        $id1 = \Select\Components\Enums\ComponentIdPrefixEnum::INPUT->generateId();
-        $id2 = \Select\Components\Enums\ComponentIdPrefixEnum::INPUT->generateId();
+        $id1 = \Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum::INPUT->generateId();
+        $id2 = \Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum::INPUT->generateId();
 
         $this->assertStringStartsWith('input_', $id1);
         $this->assertStringEndsWith('_id', $id1);
         $this->assertNotSame($id1, $id2);
 
-        $idCol = \Select\Components\Enums\ComponentIdPrefixEnum::COL->generateId();
+        $idCol = \Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum::COL->generateId();
         $this->assertStringStartsWith('col_', $idCol);
         $this->assertStringEndsWith('_id', $idCol);
     }
@@ -520,7 +520,7 @@ class StructureAndLayoutComponentsTest extends TestCase
     public function test_component_id_respects_explicit_id(): void
     {
         $custom = 'meu_id_customizado';
-        $resolved = \Select\Components\Enums\ComponentIdPrefixEnum::SELECT->generateId($custom);
+        $resolved = \Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum::SELECT->generateId($custom);
 
         $this->assertSame($custom, $resolved);
 

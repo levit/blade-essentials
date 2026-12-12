@@ -19,7 +19,7 @@
 @if($fallbackText)
     @once
         @php
-            $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+            $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
         @endphp
         @push('scripts')
             {{-- Fallback sem onerror inline (CSP): troca a imagem quebrada pelo texto alternativo --}}

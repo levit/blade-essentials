@@ -1,13 +1,13 @@
 <?php
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
 use App\Models\Instituicao;
 use App\Models\User;
 use App\Services\MenuService;
 use Illuminate\Support\ViewErrorBag;
 use Mockery;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class HomeLogoViewTest extends TestCase
 {

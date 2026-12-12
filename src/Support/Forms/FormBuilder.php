@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Support\Forms;
+namespace Softtan\BladeEssentials\Support\Forms;
 
-use Select\Components\Enums\ButtonTypeEnum;
-use Select\Components\Enums\FormModeEnum;
+use Softtan\BladeEssentials\Enums\ButtonTypeEnum;
+use Softtan\BladeEssentials\Enums\FormModeEnum;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -174,7 +174,7 @@ class FormBuilder
      */
     public function isRequired(string $field, ?bool $explicit = null): bool
     {
-        return \Select\Components\Support\FormSupport::isRequired($field, $this->modelClass, $this, $explicit);
+        return \Softtan\BladeEssentials\Support\FormSupport::isRequired($field, $this->modelClass, $this, $explicit);
     }
 
     /**

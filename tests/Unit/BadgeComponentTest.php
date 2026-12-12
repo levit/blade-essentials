@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
-use Select\Components\Enums\BadgeColorEnum;
-use Select\Components\Enums\BadgeSizeEnum;
-use Select\Components\Enums\BadgeVariantEnum;
-use Select\Components\Enums\BoletoStatusEnum;
-use Select\Components\Enums\MessageTypeEnum;
+use Softtan\BladeEssentials\Enums\BadgeColorEnum;
+use Softtan\BladeEssentials\Enums\BadgeSizeEnum;
+use Softtan\BladeEssentials\Enums\BadgeVariantEnum;
+use Softtan\BladeEssentials\Enums\BoletoStatusEnum;
+use Softtan\BladeEssentials\Enums\MessageTypeEnum;
 use Illuminate\Support\Facades\Blade;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class BadgeComponentTest extends TestCase
 {

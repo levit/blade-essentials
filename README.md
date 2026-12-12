@@ -31,18 +31,18 @@ Adicione o pacote ao projeto via [Composer](https://getcomposer.org/):
 composer require softtan/blade-essentials
 ```
 
-O provider `Select\Components\SelectComponentsServiceProvider` é descoberto automaticamente pelo Laravel. Não é necessário registrá-lo manualmente em aplicações com package discovery habilitado.
+O provider `Softtan\BladeEssentials\BladeEssentialsServiceProvider` é descoberto automaticamente pelo Laravel. Não é necessário registrá-lo manualmente em aplicações com package discovery habilitado.
 
 Para publicar a configuração:
 
 ```bash
-php artisan vendor:publish --tag=select-components-config
+php artisan vendor:publish --tag=blade-essentials-config
 ```
 
 Para publicar as views e personalizá-las na aplicação:
 
 ```bash
-php artisan vendor:publish --tag=select-components-views
+php artisan vendor:publish --tag=blade-essentials-views
 ```
 
 ---
@@ -155,7 +155,7 @@ Views de componentes podem adicionar dependências às stacks Blade `styles` e `
 
 O componente de mapas usa Leaflet e OpenStreetMap. A tabela interativa carrega Simple-DataTables quando `jsDatatable` está habilitado. O componente de ícones suporta Bootstrap Icons, Feather, Font Awesome, Material Icons, Ionicons, Remix Icon e Heroicons. Informe `library` ou use um prefixo reconhecido no nome do ícone (por exemplo, `bi-search`) para escolher a biblioteca explicitamente.
 
-O arquivo `config/select-components.php` contém as opções abaixo. Ao publicá-lo, mantenha só as chaves que mudam: uma chave ausente usa o padrão do pacote, mesmo dentro de `assets` (o `mergeConfigFrom` do Laravel só mescla o primeiro nível, e o pacote completa os níveis internos).
+O arquivo `config/blade-essentials.php` contém as opções abaixo. Ao publicá-lo, mantenha só as chaves que mudam: uma chave ausente usa o padrão do pacote, mesmo dentro de `assets` (o `mergeConfigFrom` do Laravel só mescla o primeiro nível, e o pacote completa os níveis internos).
 
 | Opção | Padrão | Descrição |
 | --- | --- | --- |
@@ -201,7 +201,7 @@ O SRI do `IconeEnum` só é aplicado ao asset padrão da biblioteca; em uma sobr
 
 Se a aplicação já controla o toggle do painel de filtros (`#toggleFilterBtnId` / `#filterSectionId`) em um script global, defina `'datatable' => ['filters_toggle_script' => false]`. Com os dois handlers ativos, o painel abre e fecha no mesmo clique.
 
-O pacote também registra a publicação `select-components-assets`; consulte a versão instalada do pacote para saber quais arquivos de assets ela disponibiliza (a distribuição pode não incluir arquivos CSS/JS próprios).
+O pacote também registra a publicação `blade-essentials-assets`; consulte a versão instalada do pacote para saber quais arquivos de assets ela disponibiliza (a distribuição pode não incluir arquivos CSS/JS próprios).
 
 ---
 

@@ -1,6 +1,6 @@
 @php
     $resolvedRecordId = $resolvedRecordId ?? ($recordId ?? $id ?? null);
-    $resolvedLib = $resolvedLib ?? (\Select\Components\Enums\IconeEnum::resolveLibrary('', $iconLibrary ?? 'bootstrap')->value);
+    $resolvedLib = $resolvedLib ?? (\Softtan\BladeEssentials\Enums\IconeEnum::resolveLibrary('', $iconLibrary ?? 'bootstrap')->value);
     $showView = $showView ?? true;
     $showEdit = $showEdit ?? true;
     $showDelete = $showDelete ?? true;
@@ -23,7 +23,7 @@
 <div class="d-flex gap-1 justify-content-end text-nowrap">
     @if($showView && $urlView)
         <x-field.button 
-            :nameButton="'showItemButton-' . \Select\Components\Support\StringSupport::nameRandom()"
+            :nameButton="'showItemButton-' . \Softtan\BladeEssentials\Support\StringSupport::nameRandom()"
             :icon="$iconView"
             :iconLibrary="$resolvedLib" 
             class="btn btn-sm border-0 btn-outline-secondary p-1"
@@ -37,7 +37,7 @@
 
     @if($showEdit && $urlEdit)
         <x-field.button 
-            :nameButton="'editItemButton-' . \Select\Components\Support\StringSupport::nameRandom()"
+            :nameButton="'editItemButton-' . \Softtan\BladeEssentials\Support\StringSupport::nameRandom()"
             :icon="$iconEdit"
             :iconLibrary="$resolvedLib"
             class="btn btn-sm border-0 btn-outline-secondary p-1"
@@ -51,7 +51,7 @@
 
     @if($showDelete && $urlDelete)
         <x-field.button 
-            :nameButton="'deleteItemButton-' . \Select\Components\Support\StringSupport::nameRandom()"
+            :nameButton="'deleteItemButton-' . \Softtan\BladeEssentials\Support\StringSupport::nameRandom()"
             :icon="$iconDelete"
             :iconLibrary="$resolvedLib"
             iconColor="danger"

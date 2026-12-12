@@ -1,10 +1,10 @@
 @php
-    $name = $name ?? ($component->name ?? \Select\Components\Support\StringSupport::nameRandom());
+    $name = $name ?? ($component->name ?? \Softtan\BladeEssentials\Support\StringSupport::nameRandom());
     $id = $id ?? ($component->id ?? "windowHeader_{$name}_id");
     $hasIcon = $hasIcon ?? ($component->hasIcon ?? (!empty($icon) && trim((string)$icon) !== ''));
     $caption = $caption ?? ($component->caption ?? '');
     $subtitle = $subtitle ?? ($component->subtitle ?? null);
-    $resolvedBreadcrumbs = $resolvedBreadcrumbs ?? ($component->resolvedBreadcrumbs ?? (isset($breadcrumbs) ? (new \Select\Components\Components\Window\Header())->resolveBreadcrumbs($breadcrumbs) : []));
+    $resolvedBreadcrumbs = $resolvedBreadcrumbs ?? ($component->resolvedBreadcrumbs ?? (isset($breadcrumbs) ? (new \Softtan\BladeEssentials\Components\Window\Header())->resolveBreadcrumbs($breadcrumbs) : []));
 @endphp
 
 <header name="{{ $name }}" id="{{ $id }}" class="page-header page-header-compact page-header-light border-bottom bg-white mb-3" {{ $attributes ?? '' }}>

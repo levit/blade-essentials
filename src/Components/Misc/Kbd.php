@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Misc;
+namespace Softtan\BladeEssentials\Components\Misc;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;

@@ -1,6 +1,6 @@
 # 🧱 Componente Base de Formulários (`BaseFieldComponent`)
 
-Todos os componentes do namespace `<x-field.*>` (com exceção de containers estruturais como `input-group` e `button`) herdam da classe abstrata `Select\Components\Components\Field\BaseFieldComponent`.
+Todos os componentes do namespace `<x-field.*>` (com exceção de containers estruturais como `input-group` e `button`) herdam da classe abstrata `Softtan\BladeEssentials\Components\Field\BaseFieldComponent`.
 
 Essa arquitetura unificada garante que qualquer campo de formulário possua recursos automáticos de:
 1. **Recuperação automática de valores antigos (`old()`)** após erros de validação.

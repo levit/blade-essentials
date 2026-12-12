@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Window;
+namespace Softtan\BladeEssentials\Components\Window;
 
-use Select\Components\Components\Modal\Modal as BaseModal;
+use Softtan\BladeEssentials\Components\Modal\Modal as BaseModal;
 use Illuminate\Contracts\View\View;
 
 /**

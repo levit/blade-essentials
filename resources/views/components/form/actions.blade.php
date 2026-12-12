@@ -1,7 +1,7 @@
 @php
     $actionsComponent = $component ?? null;
     $form = $form ?? ($actionsComponent?->form ?? null);
-    $buttons = ($actionsComponent instanceof \Select\Components\Components\Form\Actions) ? $actionsComponent->buttons() : ($form?->getButtons() ?? []);
+    $buttons = ($actionsComponent instanceof \Softtan\BladeEssentials\Components\Form\Actions) ? $actionsComponent->buttons() : ($form?->getButtons() ?? []);
     
     $routeMethod = 'POST';
     if ($form !== null) {
@@ -18,7 +18,7 @@
 <x-box.col sizeMd="auto" {{ $attributes ?? '' }}>
     @foreach ($buttons as $button)
         @php
-            $route = ($actionsComponent instanceof \Select\Components\Components\Form\Actions) ? $actionsComponent->resolveButtonRoute($button) : null;
+            $route = ($actionsComponent instanceof \Softtan\BladeEssentials\Components\Form\Actions) ? $actionsComponent->resolveButtonRoute($button) : null;
             if ($route === null && $form !== null) {
                 $action = $button->getAction();
                 $baseRoute = (string) $form->getBaseRoute();

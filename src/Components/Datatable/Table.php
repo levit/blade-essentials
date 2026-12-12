@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Datatable;
+namespace Softtan\BladeEssentials\Components\Datatable;
 
-use Select\Components\Enums\ComponentIdPrefixEnum;
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Support\StringSupport;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Contracts\View\View;

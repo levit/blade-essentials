@@ -1,14 +1,14 @@
 @php
-    $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+    $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
     $mdStyles = array_merge(
-        \Select\Components\Support\AssetSupport::list('easymde.css'),
-        \Select\Components\Support\AssetSupport::list('easymde.icon_css'),
-        \Select\Components\Support\AssetSupport::list('katex.css'),
+        \Softtan\BladeEssentials\Support\AssetSupport::list('easymde.css'),
+        \Softtan\BladeEssentials\Support\AssetSupport::list('easymde.icon_css'),
+        \Softtan\BladeEssentials\Support\AssetSupport::list('katex.css'),
     );
     $mdScripts = array_merge(
-        \Select\Components\Support\AssetSupport::list('easymde.js'),
-        \Select\Components\Support\AssetSupport::list('katex.js'),
-        \Select\Components\Support\AssetSupport::list('katex.auto_render'),
+        \Softtan\BladeEssentials\Support\AssetSupport::list('easymde.js'),
+        \Softtan\BladeEssentials\Support\AssetSupport::list('katex.js'),
+        \Softtan\BladeEssentials\Support\AssetSupport::list('katex.auto_render'),
     );
 @endphp
 @push('styles')

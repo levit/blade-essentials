@@ -1,8 +1,8 @@
 <?php
 
-namespace Select\Components\Enums;
+namespace Softtan\BladeEssentials\Enums;
 
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Support\StringSupport;
 
 enum IconeEnum: string
 {

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Misc;
+namespace Softtan\BladeEssentials\Components\Misc;
 
-use Select\Components\Enums\ComponentIdPrefixEnum;
-use Select\Components\Enums\IconeEnum;
-use Select\Components\Support\AssetSupport;
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Enums\IconeEnum;
+use Softtan\BladeEssentials\Support\AssetSupport;
+use Softtan\BladeEssentials\Support\StringSupport;
 use BackedEnum;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;

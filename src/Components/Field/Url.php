@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
 use Illuminate\Contracts\View\View;
 

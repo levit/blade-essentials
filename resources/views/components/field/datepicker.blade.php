@@ -11,10 +11,10 @@
 --}}
 
 @php
-    $cspNonceValue = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
-    $flatpickrCss = \Select\Components\Support\AssetSupport::url('flatpickr.css');
-    $flatpickrJs = \Select\Components\Support\AssetSupport::url('flatpickr.js');
-    $flatpickrLocalePt = \Select\Components\Support\AssetSupport::url('flatpickr.locale_pt');
+    $cspNonceValue = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
+    $flatpickrCss = \Softtan\BladeEssentials\Support\AssetSupport::url('flatpickr.css');
+    $flatpickrJs = \Softtan\BladeEssentials\Support\AssetSupport::url('flatpickr.js');
+    $flatpickrLocalePt = \Softtan\BladeEssentials\Support\AssetSupport::url('flatpickr.locale_pt');
 @endphp
 
 <x-misc.label :for="$id" :label="$label" :required="$isRequired" :labelClass="$labelClass" />

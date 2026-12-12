@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
 use Illuminate\Contracts\View\View;
 
@@ -67,7 +67,7 @@ class UserAgent extends BaseFieldComponent
         );
 
         $rawAgent = $this->resolvedValue ?? $this->agent;
-        $this->parsed = \Select\Components\Support\UserAgentSupport::parse($rawAgent);
+        $this->parsed = \Softtan\BladeEssentials\Support\UserAgentSupport::parse($rawAgent);
         $this->fullText = (string) ($this->parsed['full'] ?? '');
     }
 

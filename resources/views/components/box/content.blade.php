@@ -1,5 +1,5 @@
 @php
-    $name = $name ?? ($component->name ?? \Select\Components\Support\StringSupport::nameRandom());
+    $name = $name ?? ($component->name ?? \Softtan\BladeEssentials\Support\StringSupport::nameRandom());
     $id = $id ?? ($component->id ?? "box_{$name}_id");
     $collapseId = $collapseId ?? ($component->collapseId ?? "collapse_{$name}_body_id");
     $hasIcon = $hasIcon ?? ($component->hasIcon ?? (!empty($icon)));
@@ -26,7 +26,7 @@
     $bodyClass = $bodyClass ?? ($component->bodyClass ?? '');
     $style = $style ?? ($component->style ?? '');
     $class = $class ?? ($component->class ?? '');
-    $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+    $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
 @endphp
 
 @if($renderRow)

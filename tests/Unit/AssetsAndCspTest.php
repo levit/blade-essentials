@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ViewErrorBag;
-use Select\Components\Enums\IconeEnum;
-use Select\Components\Support\AssetSupport;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Enums\IconeEnum;
+use Softtan\BladeEssentials\Support\AssetSupport;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class AssetsAndCspTest extends TestCase
 {
@@ -61,7 +61,7 @@ class AssetsAndCspTest extends TestCase
     {
         $this->assertSame('https://cdn.jsdelivr.net/npm/flatpickr', AssetSupport::url('flatpickr.js'));
 
-        config(['select-components.assets.flatpickr.js' => 'vendor/flatpickr/flatpickr.min.js']);
+        config(['blade-essentials.assets.flatpickr.js' => 'vendor/flatpickr/flatpickr.min.js']);
 
         $this->assertSame(asset('vendor/flatpickr/flatpickr.min.js'), AssetSupport::url('flatpickr.js'));
     }
@@ -69,7 +69,7 @@ class AssetsAndCspTest extends TestCase
     public function test_url_null_desativa_e_chave_ausente_cai_no_padrao_do_pacote(): void
     {
         // Config da aplicação com 'assets' parcial: mergeConfigFrom não mescla níveis internos.
-        config(['select-components.assets' => ['flatpickr' => ['css' => null]]]);
+        config(['blade-essentials.assets' => ['flatpickr' => ['css' => null]]]);
 
         $this->assertNull(AssetSupport::url('flatpickr.css'));
         $this->assertSame('https://cdn.jsdelivr.net/npm/flatpickr', AssetSupport::url('flatpickr.js'));
@@ -81,10 +81,10 @@ class AssetsAndCspTest extends TestCase
         $this->assertStringStartsWith('sha384-', (string) AssetSupport::integrity('easymde.js'));
         $this->assertCount(2, AssetSupport::list('easymde.icon_css'));
 
-        config(['select-components.assets.easymde.icon_css' => []]);
+        config(['blade-essentials.assets.easymde.icon_css' => []]);
         $this->assertSame([], AssetSupport::list('easymde.icon_css'));
 
-        config(['select-components.assets.easymde.icon_css' => 'vendor/fa/all.css']);
+        config(['blade-essentials.assets.easymde.icon_css' => 'vendor/fa/all.css']);
         $this->assertSame([['url' => asset('vendor/fa/all.css'), 'integrity' => null]], AssetSupport::list('easymde.icon_css'));
     }
 
@@ -95,7 +95,7 @@ class AssetsAndCspTest extends TestCase
         $this->assertSame(IconeEnum::FEATHER->integrity(), $padrao['integrity']);
         $this->assertSame(['url' => null, 'integrity' => null], AssetSupport::icon(IconeEnum::FEATHER, 'css'));
 
-        config(['select-components.assets.icons' => [
+        config(['blade-essentials.assets.icons' => [
             'feather' => ['js' => null],
             'fontawesome' => ['css' => null, 'js' => 'vendor/font-awesome/js/all.min.js'],
         ]]);
@@ -123,7 +123,7 @@ class AssetsAndCspTest extends TestCase
 
     public function test_icone_nao_carrega_asset_desativado_na_config(): void
     {
-        config(['select-components.assets.icons' => ['feather' => ['js' => null]]]);
+        config(['blade-essentials.assets.icons' => ['feather' => ['js' => null]]]);
 
         $html = $this->renderWithStacks('<x-misc.icone icon="fea-user" />');
 
@@ -134,7 +134,7 @@ class AssetsAndCspTest extends TestCase
     public function test_datepicker_usa_assets_configurados_e_nonce(): void
     {
         View::share('cspNonce', self::NONCE);
-        config(['select-components.assets.flatpickr' => [
+        config(['blade-essentials.assets.flatpickr' => [
             'css' => 'vendor/flatpickr/flatpickr.min.css',
             'js' => 'vendor/flatpickr/flatpickr.min.js',
             'locale_pt' => null,
@@ -161,7 +161,7 @@ class AssetsAndCspTest extends TestCase
     public function test_markdown_usa_assets_configurados_com_sri_e_nonce(): void
     {
         View::share('cspNonce', self::NONCE);
-        config(['select-components.assets.easymde.icon_css' => []]);
+        config(['blade-essentials.assets.easymde.icon_css' => []]);
 
         $html = $this->renderWithStacks('<x-field.markdown name="conteudo" />');
 
@@ -175,7 +175,7 @@ class AssetsAndCspTest extends TestCase
     public function test_datatable_table_usa_assets_configurados_e_nonce(): void
     {
         View::share('cspNonce', self::NONCE);
-        config(['select-components.assets.simple_datatables' => [
+        config(['blade-essentials.assets.simple_datatables' => [
             'css' => 'vendor/simple-datatables/style.css',
             'js' => 'vendor/simple-datatables/simple-datatables.js',
         ]]);
@@ -195,7 +195,7 @@ class AssetsAndCspTest extends TestCase
 
     public function test_filters_nao_emite_toggle_quando_desativado_na_config(): void
     {
-        config(['select-components.datatable.filters_toggle_script' => false]);
+        config(['blade-essentials.datatable.filters_toggle_script' => false]);
 
         $html = $this->renderWithStacks('<x-datatable.filters action="/cargos" />');
 

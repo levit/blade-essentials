@@ -1,5 +1,5 @@
 @php
-    $name = $name ?? ($component->name ?? \Select\Components\Support\StringSupport::nameRandom());
+    $name = $name ?? ($component->name ?? \Softtan\BladeEssentials\Support\StringSupport::nameRandom());
     $id = $id ?? ($component->id ?? "maps_{$name}_id");
 
     $containerId = $containerId ?? ($component->containerId ?? "container_{$id}");

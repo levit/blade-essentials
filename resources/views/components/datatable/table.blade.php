@@ -1,5 +1,5 @@
 @php
-    $id = $id ?? 'datatable_' . \Select\Components\Support\StringSupport::nameRandom();
+    $id = $id ?? 'datatable_' . \Softtan\BladeEssentials\Support\StringSupport::nameRandom();
     $headers = collect($headers ?? [])->all();
     $isEmpty = $isEmpty ?? (isset($qtdRegistros) && $qtdRegistros === 0);
     $emptyMessage = $emptyMessage ?? 'Nenhum registro encontrado.';
@@ -13,7 +13,7 @@
     $defaultOptions = $defaultOptions ?? [];
     $datatableOptions = $datatableOptions ?? [];
     $class = $class ?? '';
-    $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+    $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
 @endphp
 
 @if($card)
@@ -91,8 +91,8 @@
 {{-- Scripts do DataTable --}}
 @once
     @php
-        $dtCss = \Select\Components\Support\AssetSupport::url('simple_datatables.css');
-        $dtJs = \Select\Components\Support\AssetSupport::url('simple_datatables.js');
+        $dtCss = \Softtan\BladeEssentials\Support\AssetSupport::url('simple_datatables.css');
+        $dtJs = \Softtan\BladeEssentials\Support\AssetSupport::url('simple_datatables.js');
     @endphp
     @if($dtCss)
         @push('styles')

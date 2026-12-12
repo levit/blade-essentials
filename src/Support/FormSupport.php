@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Support;
+namespace Softtan\BladeEssentials\Support;
 
-use Select\Components\Support\Forms\FormBuilder;
+use Softtan\BladeEssentials\Support\Forms\FormBuilder;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;

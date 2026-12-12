@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Support\Forms;
+namespace Softtan\BladeEssentials\Support\Forms;
 
-use Select\Components\Enums\ButtonStyleEnum;
-use Select\Components\Enums\ButtonTypeEnum;
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Enums\ButtonStyleEnum;
+use Softtan\BladeEssentials\Enums\ButtonTypeEnum;
+use Softtan\BladeEssentials\Support\StringSupport;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;

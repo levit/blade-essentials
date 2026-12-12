@@ -10,7 +10,7 @@
 
 @php
     $attributes ??= new \Illuminate\View\ComponentAttributeBag;
-    $targetId ??= ($id ?? ($nameField ?? ($name ?? \Select\Components\Support\StringSupport::nameRandom())));
+    $targetId ??= ($id ?? ($nameField ?? ($name ?? \Softtan\BladeEssentials\Support\StringSupport::nameRandom())));
     $id_image ??= 'preview_img_' . $targetId;
     $id_container ??= 'preview_container_' . $targetId;
     $id_placeholder ??= 'preview_placeholder_' . $targetId;

@@ -1,5 +1,5 @@
 @php
-    $name = $name ?? ($component->name ?? \Select\Components\Support\StringSupport::nameRandom());
+    $name = $name ?? ($component->name ?? \Softtan\BladeEssentials\Support\StringSupport::nameRandom());
     $id = $id ?? ($component->id ?? "form_{$name}_id");
 
     $rawAction = $rawAction ?? ($component->rawAction ?? (($action ?? null) === '' || ($action ?? null) === '#' ? null : ($action ?? null)));

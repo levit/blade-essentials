@@ -1,6 +1,6 @@
 <?php
 
-namespace Select\Components\Enums;
+namespace Softtan\BladeEssentials\Enums;
 
 enum MessageTypeEnum: string
 {

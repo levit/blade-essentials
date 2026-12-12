@@ -1,36 +1,36 @@
 @php
-    $enumLib = $enumLib ?? \Select\Components\Enums\IconeEnum::resolveLibrary($icon ?? '', $library ?? null);
+    $enumLib = $enumLib ?? \Softtan\BladeEssentials\Enums\IconeEnum::resolveLibrary($icon ?? '', $library ?? null);
     $hasIcon = $hasIcon ?? (!empty($icon) && trim((string)$icon) !== '');
-    $iconName = $iconName ?? \Select\Components\Enums\IconeEnum::getNameWithoutPrefix($icon ?? '');
+    $iconName = $iconName ?? \Softtan\BladeEssentials\Enums\IconeEnum::getNameWithoutPrefix($icon ?? '');
     if (!isset($cssFile, $jsFile)) {
         // Fallback para View::make direto (sem a classe): resolve pela config do pacote
-        ['url' => $cssFile, 'integrity' => $cssIntegrity] = \Select\Components\Support\AssetSupport::icon($enumLib, 'css');
-        ['url' => $jsFile, 'integrity' => $jsIntegrity] = \Select\Components\Support\AssetSupport::icon($enumLib, 'js');
+        ['url' => $cssFile, 'integrity' => $cssIntegrity] = \Softtan\BladeEssentials\Support\AssetSupport::icon($enumLib, 'css');
+        ['url' => $jsFile, 'integrity' => $jsIntegrity] = \Softtan\BladeEssentials\Support\AssetSupport::icon($enumLib, 'js');
     }
     $cssIntegrity = $cssIntegrity ?? null;
     $jsIntegrity = $jsIntegrity ?? null;
-    $name = $name ?? \Select\Components\Support\StringSupport::nameRandom();
+    $name = $name ?? \Softtan\BladeEssentials\Support\StringSupport::nameRandom();
     $id = $id ?? "ico_{$name}_id";
-    $tooltipText = $tooltipText ?? ($title ?? \Select\Components\Enums\IconeEnum::translateAction($iconName));
+    $tooltipText = $tooltipText ?? ($title ?? \Softtan\BladeEssentials\Enums\IconeEnum::translateAction($iconName));
     $altText = $altText ?? ($alt ?? $tooltipText);
     $computedClasses = $computedClasses ?? trim((empty($color) ? '' : "text-{$color}") . ' ' . ($size ? "icon-{$size}" : '') . ' ' . ($class ?? ''));
-    $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+    $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
 @endphp
 
 @if($hasIcon)
-    @if($enumLib === \Select\Components\Enums\IconeEnum::FEATHER)
+    @if($enumLib === \Softtan\BladeEssentials\Enums\IconeEnum::FEATHER)
         <i name="{{ $name }}" id="{{ $id }}" title="{{ $tooltipText }}" alt="{{ $altText }}" aria-label="{{ $altText }}" data-feather="{{ $iconName }}" @class([$computedClasses])></i>
-    @elseif($enumLib === \Select\Components\Enums\IconeEnum::BOOTSTRAP)
+    @elseif($enumLib === \Softtan\BladeEssentials\Enums\IconeEnum::BOOTSTRAP)
         <i name="{{ $name }}" id="{{ $id }}" title="{{ $tooltipText }}" alt="{{ $altText }}" aria-label="{{ $altText }}" @class(["bi", "bi-$iconName", $computedClasses])></i>
-    @elseif($enumLib === \Select\Components\Enums\IconeEnum::FONTAWESOME)
+    @elseif($enumLib === \Softtan\BladeEssentials\Enums\IconeEnum::FONTAWESOME)
         <i name="{{ $name }}" id="{{ $id }}" title="{{ $tooltipText }}" alt="{{ $altText }}" aria-label="{{ $altText }}" @class(["fa-solid", "fa-$iconName", $computedClasses])></i>
-    @elseif($enumLib === \Select\Components\Enums\IconeEnum::MATERIAL)
+    @elseif($enumLib === \Softtan\BladeEssentials\Enums\IconeEnum::MATERIAL)
         <i name="{{ $name }}" id="{{ $id }}" title="{{ $tooltipText }}" alt="{{ $altText }}" aria-label="{{ $altText }}" @class(["material-icons", $computedClasses])>{{ $iconName }}</i>
-    @elseif($enumLib === \Select\Components\Enums\IconeEnum::IONICONS)
+    @elseif($enumLib === \Softtan\BladeEssentials\Enums\IconeEnum::IONICONS)
         <ion-icon name="{{ $name }}" id="{{ $id }}" title="{{ $tooltipText }}" alt="{{ $altText }}" aria-label="{{ $altText }}" @class(["ionicons","ion-$iconName", $computedClasses])></ion-icon>
-    @elseif($enumLib === \Select\Components\Enums\IconeEnum::REMIXICON)
+    @elseif($enumLib === \Softtan\BladeEssentials\Enums\IconeEnum::REMIXICON)
         <i name="{{ $name }}" id="{{ $id }}" title="{{ $tooltipText }}" alt="{{ $altText }}" aria-label="{{ $altText }}" @class(["ri-$iconName", $computedClasses])></i>
-    @elseif($enumLib === \Select\Components\Enums\IconeEnum::HEROICONS)
+    @elseif($enumLib === \Softtan\BladeEssentials\Enums\IconeEnum::HEROICONS)
         <i name="{{ $name }}" id="{{ $id }}" title="{{ $tooltipText }}" alt="{{ $altText }}" aria-label="{{ $altText }}" @class(["heroicon", "heroicon-$iconName", $computedClasses])></i>
     @endif
 @endif

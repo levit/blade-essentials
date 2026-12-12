@@ -5,8 +5,8 @@
         throw new \InvalidArgumentException("A variável 'form' deve ser fornecida para construção do formulário.");
     }
 
-    if (!($form instanceof \Select\Components\Support\Forms\FormBuilder)) {
-        throw new \InvalidArgumentException("A variável 'form' deve ter uma instância de uma classe do tipo Select\Components\Support\Forms\FormBuilder.");
+    if (!($form instanceof \Softtan\BladeEssentials\Support\Forms\FormBuilder)) {
+        throw new \InvalidArgumentException("A variável 'form' deve ter uma instância de uma classe do tipo Softtan\BladeEssentials\Support\Forms\FormBuilder.");
     }
 @endphp
 

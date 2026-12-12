@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Support;
+namespace Softtan\BladeEssentials\Support;
 
 use Illuminate\Support\Str;
 use InvalidArgumentException;

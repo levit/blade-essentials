@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components;
+namespace Softtan\BladeEssentials\Components;
 
-use Select\Components\Components\Modal\Modal as BaseModal;
+use Softtan\BladeEssentials\Components\Modal\Modal as BaseModal;
 
 /**
  * Componente Blade para Janela Modal (Raiz de Components).

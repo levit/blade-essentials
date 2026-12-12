@@ -1,5 +1,5 @@
 @php
-    $parsed = $parsed ?? \Select\Components\Support\UserAgentSupport::parse($value ?? $agent ?? trim((string)$slot));
+    $parsed = $parsed ?? \Softtan\BladeEssentials\Support\UserAgentSupport::parse($value ?? $agent ?? trim((string)$slot));
 @endphp
 
 @if($as === 'badge')

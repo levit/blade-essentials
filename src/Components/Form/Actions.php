@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Form;
+namespace Softtan\BladeEssentials\Components\Form;
 
-use Select\Components\Support\Forms\ButtonBuilder;
-use Select\Components\Support\Forms\FormBuilder;
+use Softtan\BladeEssentials\Support\Forms\ButtonBuilder;
+use Softtan\BladeEssentials\Support\Forms\FormBuilder;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Throwable;

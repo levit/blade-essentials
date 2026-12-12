@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Datatable;
+namespace Softtan\BladeEssentials\Components\Datatable;
 
-use Select\Components\Enums\IconeEnum;
+use Softtan\BladeEssentials\Enums\IconeEnum;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 

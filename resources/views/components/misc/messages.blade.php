@@ -1,5 +1,5 @@
 @php
-    $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+    $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
 @endphp
 
 <div class="container-fluid my-2">
@@ -22,13 +22,13 @@
                     </div>
                 @endforeach
             @else
-                @foreach (Select\Components\Enums\MessageTypeEnum::cases() as $type)
+                @foreach (Softtan\BladeEssentials\Enums\MessageTypeEnum::cases() as $type)
                     @php
                         $flashMessage = session($type->value);
-                        if (!$flashMessage && $type === Select\Components\Enums\MessageTypeEnum::ERROR) {
+                        if (!$flashMessage && $type === Softtan\BladeEssentials\Enums\MessageTypeEnum::ERROR) {
                             $flashMessage = session('error');
                         }
-                        if (!$flashMessage && $type === Select\Components\Enums\MessageTypeEnum::SUCCESS) {
+                        if (!$flashMessage && $type === Softtan\BladeEssentials\Enums\MessageTypeEnum::SUCCESS) {
                             $flashMessage = session('status');
                         }
                     @endphp

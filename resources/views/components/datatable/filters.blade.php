@@ -87,11 +87,11 @@
 
 </x-box.content>
 
-{{-- Toggle do painel: desative via config('select-components.datatable.filters_toggle_script')
+{{-- Toggle do painel: desative via config('blade-essentials.datatable.filters_toggle_script')
      quando a aplicação já tem um controlador global (dois handlers abrem e fecham no mesmo clique). --}}
-@if(\Select\Components\Support\AssetSupport::config('datatable.filters_toggle_script'))
+@if(\Softtan\BladeEssentials\Support\AssetSupport::config('datatable.filters_toggle_script'))
     @php
-        $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+        $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
     @endphp
     @once
         @push('scripts')

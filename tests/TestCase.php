@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests;
+namespace Softtan\BladeEssentials\Tests;
 
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase as OrchestraTestCase;
-use Select\Components\SelectComponentsServiceProvider;
+use Softtan\BladeEssentials\BladeEssentialsServiceProvider;
 
 abstract class TestCase extends OrchestraTestCase
 {
@@ -15,7 +15,7 @@ abstract class TestCase extends OrchestraTestCase
         parent::setUp();
 
         if (!class_exists(\App\Enums\ComponentIdPrefixEnum::class)) {
-            class_alias(\Select\Components\Enums\ComponentIdPrefixEnum::class, 'App\\Enums\\ComponentIdPrefixEnum');
+            class_alias(\Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum::class, 'App\\Enums\\ComponentIdPrefixEnum');
         }
 
         if (!class_exists('App\\Models\\User')) {
@@ -48,7 +48,7 @@ abstract class TestCase extends OrchestraTestCase
     protected function getPackageProviders($app): array
     {
         return [
-            SelectComponentsServiceProvider::class,
+            BladeEssentialsServiceProvider::class,
         ];
     }
 

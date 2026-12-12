@@ -1,5 +1,5 @@
 @php
-    $id = $id ?? ($component->id ?? ($name ? "modal_{$name}" : 'modal_' . \Select\Components\Support\StringSupport::nameRandom()));
+    $id = $id ?? ($component->id ?? ($name ? "modal_{$name}" : 'modal_' . \Softtan\BladeEssentials\Support\StringSupport::nameRandom()));
     $dialogId = $dialogId ?? ($component->dialogId ?? "{$id}Dialog");
     $contentId = $contentId ?? ($component->contentId ?? "{$id}Content");
     $labelId = $labelId ?? ($component->labelId ?? "{$id}Label");

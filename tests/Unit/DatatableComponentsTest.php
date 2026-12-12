@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
-use Select\Components\Components\Datatable\Filters;
-use Select\Components\Components\Datatable\Table;
+use Softtan\BladeEssentials\Components\Datatable\Filters;
+use Softtan\BladeEssentials\Components\Datatable\Table;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Blade;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 enum StatusFiltroTesteEnum: string
 {

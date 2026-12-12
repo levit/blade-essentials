@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Misc;
+namespace Softtan\BladeEssentials\Components\Misc;
 
-use Select\Components\Support\UserAgentSupport;
+use Softtan\BladeEssentials\Support\UserAgentSupport;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 

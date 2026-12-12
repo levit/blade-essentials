@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Window;
+namespace Softtan\BladeEssentials\Components\Window;
 
-use Select\Components\Support\Forms\FormBuilder;
-use Select\Components\Support\FormSupport;
+use Softtan\BladeEssentials\Support\Forms\FormBuilder;
+use Softtan\BladeEssentials\Support\FormSupport;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\View\Component;

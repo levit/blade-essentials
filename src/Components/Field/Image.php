@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
 use Illuminate\Contracts\View\View;
 
@@ -80,7 +80,7 @@ class Image extends BaseFieldComponent
             onlyView: $onlyView,
         );
 
-        $target = $id ?? ($nameField ?? ($name ?? \Select\Components\Support\StringSupport::nameRandom()));
+        $target = $id ?? ($nameField ?? ($name ?? \Softtan\BladeEssentials\Support\StringSupport::nameRandom()));
         $this->targetId = (string) $target;
         $this->id_image = 'preview_img_' . $this->targetId;
         $this->id_container = 'preview_container_' . $this->targetId;

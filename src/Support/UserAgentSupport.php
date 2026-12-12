@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Support;
+namespace Softtan\BladeEssentials\Support;
 
 /**
  * Classe de Suporte para parsing e identificação de User-Agents HTTP.

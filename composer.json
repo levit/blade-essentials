@@ -19,18 +19,18 @@
     },
     "autoload": {
         "psr-4": {
-            "Select\\Components\\": "src/"
+            "Softtan\\BladeEssentials\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Select\\Components\\Tests\\": "tests/"
+            "Softtan\\BladeEssentials\\Tests\\": "tests/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Select\\Components\\SelectComponentsServiceProvider"
+                "Softtan\\BladeEssentials\\BladeEssentialsServiceProvider"
             ]
         }
     },

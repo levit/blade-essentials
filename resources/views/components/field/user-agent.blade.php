@@ -10,7 +10,7 @@
     $disabled ??= false;
     $fullText ??= ($value ?? ($agent ?? ''));
     if (!isset($parsed)) {
-        $parsed = \Select\Components\Support\UserAgentSupport::parse($fullText);
+        $parsed = \Softtan\BladeEssentials\Support\UserAgentSupport::parse($fullText);
     }
     $hasError ??= false;
     $errorMessage ??= null;

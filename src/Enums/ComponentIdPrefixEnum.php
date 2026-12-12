@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Enums;
+namespace Softtan\BladeEssentials\Enums;
 
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Support\StringSupport;
 
 /**
  * Enum que define os prefixos padronizados de identificadores HTML (id) dos componentes da interface.
