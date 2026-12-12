@@ -6,7 +6,6 @@ namespace Softtan\BladeEssentials\Tests\Unit;
 
 use Softtan\BladeEssentials\Support\Forms\ButtonBuilder;
 use Softtan\BladeEssentials\Support\Forms\FormBuilder;
-use Softtan\BladeEssentials\Components\Field\Button;
 use Softtan\BladeEssentials\Components\Misc\Kbd;
 use Illuminate\Support\Facades\Blade;
 use Softtan\BladeEssentials\Tests\TestCase;
@@ -113,4 +112,3 @@ class KbdComponentTest extends TestCase
         $this->assertStringContainsString('Alt+V', $html);
     }
 }
-

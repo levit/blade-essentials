@@ -107,4 +107,3 @@ class LabelComponentTest extends TestCase
         $this->assertFalse($labelNull->hasLabel());
     }
 }
-

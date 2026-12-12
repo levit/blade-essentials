@@ -10,14 +10,10 @@ use Softtan\BladeEssentials\Support\Forms\ButtonBuilder;
 use Softtan\BladeEssentials\Support\Forms\FormBuilder;
 use Softtan\BladeEssentials\Support\FormSupport;
 use Softtan\BladeEssentials\Components\Box\Col as BoxCol;
-use Softtan\BladeEssentials\Components\Box\Content as BoxContent;
-use Softtan\BladeEssentials\Components\Box\Row as BoxRow;
 use Softtan\BladeEssentials\Components\Form\Actions as FormActions;
 use Softtan\BladeEssentials\Components\Form\Form as FormComponent;
 use Softtan\BladeEssentials\Components\Maps as MapsComponent;
-use Softtan\BladeEssentials\Components\Modal\Content as ModalContent;
 use Softtan\BladeEssentials\Components\Modal\Modal as ModalComponent;
-use Softtan\BladeEssentials\Components\Window\Content as WindowContent;
 use Softtan\BladeEssentials\Components\Window\Crud as WindowCrud;
 use Softtan\BladeEssentials\Components\Window\Header as WindowHeader;
 use Illuminate\Database\Eloquent\Model;
@@ -313,7 +309,7 @@ class StructureAndLayoutComponentsTest extends TestCase
 
     public function test_window_crud_initializes_active_form_and_getters(): void
     {
-        $formBuilder = new class extends FormBuilder {
+        $formBuilder = new class () extends FormBuilder {
             public function __construct()
             {
                 $this->setTitle('Cadastro de Concurso');
@@ -406,7 +402,7 @@ class StructureAndLayoutComponentsTest extends TestCase
 
     public function test_form_actions_resolves_buttons_and_routes(): void
     {
-        $formBuilder = new class extends FormBuilder {
+        $formBuilder = new class () extends FormBuilder {
             public function __construct()
             {
                 $this->setBaseRoute('usuarios');
@@ -437,7 +433,7 @@ class StructureAndLayoutComponentsTest extends TestCase
 
     public function test_form_actions_uses_post_as_html_method_for_spoofed_methods(): void
     {
-        $formBuilder = FormBuilder::edit('Editar Usuário', 'Editar', new class extends Model {}, 'usuarios', 1);
+        $formBuilder = FormBuilder::edit('Editar Usuário', 'Editar', new class () extends Model {}, 'usuarios', 1);
         $formBuilder->addButton(ButtonBuilder::submit('Atualizar', '/atualizar-usuario'));
 
         $html = Blade::render(

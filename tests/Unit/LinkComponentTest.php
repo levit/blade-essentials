@@ -56,4 +56,3 @@ class LinkComponentTest extends TestCase
         $this->assertStringContainsString('<span>Texto do Slot</span>', $html);
     }
 }
-

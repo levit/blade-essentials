@@ -496,4 +496,3 @@ class ButtonBuilder implements Arrayable
         return new self($label, null, $icon, $action, true, $style, $type, false, $tooltip, $shortcut);
     }
 }
-

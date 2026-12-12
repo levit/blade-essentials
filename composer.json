@@ -1,21 +1,25 @@
 {
     "name": "softtan/blade-essentials",
-    "description": "Biblioteca corporativa de componentes Blade para Laravel.",
+    "description": "Biblioteca de componentes Blade para Laravel.",
     "license": "proprietary",
     "type": "library",
     "require": {
-        "php": ">=8.3",
-        "illuminate/contracts": "^11.0|^12.0|^13.0",
-        "illuminate/support": "^11.0|^12.0|^13.0",
-        "illuminate/view": "^11.0|^12.0|^13.0"
+        "php": "^8.6",
+        "illuminate/contracts": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/routing": "^13.0",
+        "illuminate/support": "^13.0",
+        "illuminate/view": "^13.0"
     },
     "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.0",
         "mockery/mockery": "^1.6",
-        "orchestra/testbench": "^9.0|^10.0",
-        "phpunit/phpunit": "^11.0|^12.0|^13.0"
+        "orchestra/testbench": "^11.0",
+        "phpunit/phpunit": "^13.0"
     },
     "suggest": {
-        "illuminate/database": "Permite inferir regras de validação e preenchimento automático a partir de Models Eloquent (^11.0|^12.0|^13.0)."
+        "illuminate/database": "Permite inferir regras de validação e preenchimento automático a partir de Models Eloquent (^13.0)."
     },
     "autoload": {
         "psr-4": {
@@ -38,8 +42,15 @@
         "sort-packages": true
     },
     "scripts": {
-        "test": "vendor/bin/phpunit"
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "format": "pint",
+        "format:check": "pint --test",
+        "check": [
+            "@format:check",
+            "@analyse",
+            "@test"
+        ]
     },
-    "minimum-stability": "dev",
     "prefer-stable": true
 }

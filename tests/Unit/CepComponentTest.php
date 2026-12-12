@@ -13,7 +13,7 @@ class CepComponentTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        view()->share('errors', new ViewErrorBag);
+        view()->share('errors', new ViewErrorBag());
     }
 
     public function test_cep_component_renders_default_maxlength_of_nine(): void

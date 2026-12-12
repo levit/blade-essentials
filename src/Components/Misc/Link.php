@@ -7,7 +7,6 @@ namespace Softtan\BladeEssentials\Components\Misc;
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Softtan\BladeEssentials\Support\StringSupport;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Str;
 use Illuminate\View\Component;
 
 /**

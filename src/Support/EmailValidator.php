@@ -246,4 +246,3 @@ class EmailValidator
         return null;
     }
 }
-

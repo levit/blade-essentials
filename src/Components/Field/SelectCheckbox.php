@@ -176,7 +176,7 @@ class SelectCheckbox extends BaseFieldComponent
         }
 
         $this->selectedStrings = array_map(
-            static fn(mixed $v): string => (string) ($v instanceof BackedEnum ? $v->value : $v),
+            static fn (mixed $v): string => (string) ($v instanceof BackedEnum ? $v->value : $v),
             $selectedList
         );
 

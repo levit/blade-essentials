@@ -178,4 +178,3 @@ abstract class BaseFieldComponent extends Component
         return trim($base);
     }
 }
-

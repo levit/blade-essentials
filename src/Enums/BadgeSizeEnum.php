@@ -10,4 +10,3 @@ enum BadgeSizeEnum: string
     case MD = 'md';
     case LG = 'lg';
 }
-

@@ -7,7 +7,6 @@ namespace Softtan\BladeEssentials\Tests\Unit;
 use Softtan\BladeEssentials\Enums\BadgeColorEnum;
 use Softtan\BladeEssentials\Enums\BadgeSizeEnum;
 use Softtan\BladeEssentials\Enums\BadgeVariantEnum;
-use Softtan\BladeEssentials\Enums\BoletoStatusEnum;
 use Softtan\BladeEssentials\Enums\MessageTypeEnum;
 use Illuminate\Support\Facades\Blade;
 use Softtan\BladeEssentials\Tests\TestCase;

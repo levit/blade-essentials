@@ -1,0 +1,23 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - src
+    tmpDir: build/phpstan
+
+    ignoreErrors:
+        # As views do pacote usam o namespace 'blade-essentials::', registrado no service
+        # provider em runtime; o Larastan só resolve views de resources/views da aplicação.
+        -
+            identifier: argument.type
+            message: '#^Parameter \#1 \$view of function view expects view-string\|null, string given\.$#'
+            path: src/Components
+
+        # Subclasses de FormBuilder podem não chamar o construtor pai (ex.: telas que montam
+        # o form via setters), deixando $mode não inicializado; o isset() é intencional.
+        -
+            identifier: isset.initializedProperty
+            path: src/Support/Forms/FormBuilder.php
+            count: 1

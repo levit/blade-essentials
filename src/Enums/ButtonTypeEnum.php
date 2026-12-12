@@ -11,4 +11,3 @@ enum ButtonTypeEnum: string
     case RESET = 'reset';
     case LINK = 'link';
 }
-

@@ -14,7 +14,7 @@ class FieldGroup2ComponentsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        view()->share('errors', new ViewErrorBag);
+        view()->share('errors', new ViewErrorBag());
     }
 
     public function test_datepicker_component_renders_correctly(): void

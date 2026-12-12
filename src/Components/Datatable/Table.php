@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Softtan\BladeEssentials\Components\Datatable;
 
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
-use Softtan\BladeEssentials\Support\StringSupport;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\View\Component;

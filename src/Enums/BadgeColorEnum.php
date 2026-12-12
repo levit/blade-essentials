@@ -25,4 +25,3 @@ enum BadgeColorEnum: string
     case CYAN = 'cyan';
     case ORANGE = 'orange';
 }
-

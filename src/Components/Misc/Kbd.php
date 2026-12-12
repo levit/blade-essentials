@@ -120,4 +120,3 @@ class Kbd extends Component
         return view('components.misc.kbd');
     }
 }
-
