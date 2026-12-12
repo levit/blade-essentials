@@ -458,6 +458,8 @@ class FormBuilder
 
     /**
      * Verifica se o formulário está em modo de criação (alias para isCreateMode)
+     *
+     * @deprecated desde 2.0, será removido na 3.0. Use isCreateMode().
      */
     public function isCreate(): bool
     {
@@ -466,6 +468,8 @@ class FormBuilder
 
     /**
      * Verifica se o formulário está em modo de edição (alias para isEditMode)
+     *
+     * @deprecated desde 2.0, será removido na 3.0. Use isEditMode().
      */
     public function isEdit(): bool
     {
@@ -474,6 +478,8 @@ class FormBuilder
 
     /**
      * Verifica se o formulário está em modo de visualização (alias para isShowMode)
+     *
+     * @deprecated desde 2.0, será removido na 3.0. Use isShowMode().
      */
     public function isShow(): bool
     {
@@ -482,6 +488,8 @@ class FormBuilder
 
     /**
      * Verifica se o formulário está em modo de exclusão (alias para isDeleteMode)
+     *
+     * @deprecated desde 2.0, será removido na 3.0. Use isDeleteMode().
      */
     public function isDelete(): bool
     {
@@ -495,7 +503,8 @@ class FormBuilder
      */
     public function needsCsrf(): bool
     {
-        return $this->mode->formMethod() != 'GET';
+        // getMethod() trata o modo ainda não definido (subclasses que não chamam o construtor).
+        return $this->getMethod() !== 'GET';
     }
 
     // ========================================
@@ -691,53 +700,56 @@ class FormBuilder
     }
 
     // ========================================
-    // Magic Methods
+    // Acesso legado por propriedade (obsoleto)
     // ========================================
 
+    /** Propriedades legadas => getter correspondente. */
+    private const LEGACY_PROPERTIES = [
+        'title' => 'getTitle',
+        'caption' => 'getCaption',
+        'captionIcon' => 'getCaptionIcon',
+        'mode' => 'getModeValue',
+        'route' => 'getRoute',
+        'enctype' => 'getEnctype',
+        'buttons' => 'getButtons',
+        'modelClass' => 'getModelClass',
+        'baseRoute' => 'getBaseRoute',
+        'action' => 'getAction',
+        'primaryKey' => 'getPrimaryKey',
+    ];
+
     /**
-     * Permite acesso às propriedades privadas como se fossem públicas (somente leitura)
+     * Acesso somente leitura como propriedade (`$form->title`).
      *
-     * Este método permite acessar propriedades usando $formBuilder->title
-     * em vez de $formBuilder->getTitle()
-     *
-     * @param  string  $name  Nome da propriedade
-     * @return mixed Valor da propriedade ou null se não existir
+     * @deprecated desde 2.0, será removido na 3.0. Use os getters (`getTitle()`, `getModeValue()`...):
+     *             o acesso mágico esconde erros de digitação e não é verificado pela análise estática.
      */
     public function __get(string $name): mixed
     {
-        return match ($name) {
-            'mode' => $this->mode->value,
-            'title', 'caption', 'captionIcon', 'route', 'enctype', 'buttons', 'modelClass', 'baseRoute', 'action', 'primaryKey' => $this->$name,
-            default => null
-        };
+        $getter = self::LEGACY_PROPERTIES[$name] ?? null;
+        if ($getter === null) {
+            trigger_error(sprintf('Undefined property: %s::$%s', static::class, $name), E_USER_WARNING);
+
+            return null;
+        }
+
+        trigger_error(
+            sprintf('%s::$%s está obsoleto desde blade-essentials 2.0 e será removido na 3.0; use %s().', static::class, $name, $getter),
+            E_USER_DEPRECATED,
+        );
+
+        return $this->{$getter}();
     }
 
     /**
-     * Verifica se uma propriedade existe
+     * Coerente com __get: só as propriedades legadas existem, e só quando têm valor.
      *
-     * @param  string  $name  Nome da propriedade
+     * @deprecated desde 2.0, será removido na 3.0, junto com __get.
      */
     public function __isset(string $name): bool
     {
-        return property_exists($this, $name);
-    }
+        $getter = self::LEGACY_PROPERTIES[$name] ?? null;
 
-    /**
-     * Trata chamadas dinâmicas a métodos de conveniência ou aliases
-     *
-     * @param  string  $name  Nome do método chamado
-     * @param  array  $arguments  Argumentos passados
-     *
-     * @throws \BadMethodCallException Se o método não existir
-     */
-    public function __call(string $name, array $arguments): mixed
-    {
-        return match ($name) {
-            'isShow' => $this->isShowMode(),
-            'isCreate' => $this->isCreateMode(),
-            'isEdit' => $this->isEditMode(),
-            'isDelete' => $this->isDeleteMode(),
-            default => throw new \BadMethodCallException(sprintf('Call to undefined method %s::%s()', static::class, $name)),
-        };
+        return $getter !== null && $this->{$getter}() !== null;
     }
 }

@@ -111,6 +111,52 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Formulários (<x-form.actions>)
+    |--------------------------------------------------------------------------
+    |
+    | button_route_resolver: classe que decide a URL de cada botão. A padrão usa
+    | rotas nomeadas "{baseRoute}.{action}". Para outra convenção, implemente
+    | Softtan\BladeEssentials\Support\Forms\ButtonRouteResolver.
+    | list_filters_session_key: chave da sessão com os filtros da listagem, usada
+    | pelo botão "list" para voltar à lista filtrada. "{route}" vira a rota base
+    | (com "-" trocado por "_"). null desliga.
+    |
+    */
+    'form' => [
+        'button_route_resolver' => \Softtan\BladeEssentials\Support\Forms\ConventionButtonRouteResolver::class,
+        'list_filters_session_key' => '{route}_filtros',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Documentação no projeto
+    |--------------------------------------------------------------------------
+    |
+    | php artisan blade-essentials:install copia README, CHANGELOG, UPGRADE e o
+    | manual de uso para esta pasta (relativa à raiz do projeto) e registra no
+    | composer.json a atualização a cada composer install/update.
+    |
+    */
+    'docs' => [
+        'path' => 'docs/blade-essentials',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Falhas toleradas
+    |--------------------------------------------------------------------------
+    |
+    | Algumas falhas não interrompem a renderização: banco indisponível na
+    | inferência de "required", FormRequest cujo rules() depende da rota, store
+    | de cache fora do ar, resolução do nonce do CSP. O componente segue com o
+    | valor padrão. Com esta opção ativa, cada falha também vai para o report()
+    | da aplicação (log, Sentry...). null = segue o APP_DEBUG.
+    |
+    */
+    'report_tolerated_errors' => env('BLADE_ESSENTIALS_REPORT_ERRORS'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Content Security Policy (nonce)
     |--------------------------------------------------------------------------
     |

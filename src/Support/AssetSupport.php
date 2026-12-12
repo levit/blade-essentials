@@ -17,7 +17,7 @@ use Softtan\BladeEssentials\Support\Icons\IconAssetCatalog;
  * da aplicação cai no padrão do pacote (mergeConfigFrom só mescla o 1º nível);
  * uma chave presente com null ou '' desativa a carga do asset.
  */
-class AssetSupport
+final class AssetSupport
 {
     /** @var array<string, mixed>|null */
     private static ?array $packageDefaults = null;

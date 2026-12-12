@@ -7,12 +7,19 @@ namespace Softtan\BladeEssentials;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
+use Softtan\BladeEssentials\Console\DocsCommand;
+use Softtan\BladeEssentials\Console\InstallCommand;
+use Softtan\BladeEssentials\Support\Docs\DocsPublisher;
 use Softtan\BladeEssentials\Http\Controllers\ScriptController;
 use Softtan\BladeEssentials\Support\Assets\ScriptRegistry;
 use Softtan\BladeEssentials\Support\AssetSupport;
 use Softtan\BladeEssentials\Support\Csp\NonceResolver;
+use Softtan\BladeEssentials\Support\Forms\ButtonRouteResolver;
+use Softtan\BladeEssentials\Support\Forms\ConventionButtonRouteResolver;
 use Softtan\BladeEssentials\Support\Forms\FormContext;
+use Softtan\BladeEssentials\Support\IdGenerator;
 use Softtan\BladeEssentials\Support\Forms\Required\DatabaseSchemaSource;
 use Softtan\BladeEssentials\Support\Forms\Required\RequiredFieldResolver;
 use Softtan\BladeEssentials\Support\Forms\Required\RequiredSource;
@@ -116,6 +123,25 @@ class BladeEssentialsServiceProvider extends ServiceProvider
             (string) AssetSupport::config('scripts.mode'),
         ));
 
+        // Documentação copiada para o projeto (docs/blade-essentials).
+        $this->app->bind(DocsPublisher::class, static fn (Application $app): DocsPublisher => new DocsPublisher(
+            $app->make(Filesystem::class),
+            dirname(__DIR__),
+        ));
+
+        // Ids sequenciais por requisição (HTML determinístico; ver Support\IdGenerator).
+        $this->app->scoped(IdGenerator::class);
+
+        // Botões de formulário: a classe configurada decide a URL de cada botão.
+        $this->app->bind(ConventionButtonRouteResolver::class, static fn (Application $app): ConventionButtonRouteResolver => new ConventionButtonRouteResolver(
+            $app->make('url'),
+            $app->bound('session.store') ? $app->make('session.store') : null,
+            is_string($key = AssetSupport::config('form.list_filters_session_key')) ? $key : null,
+        ));
+        $this->app->bind(ButtonRouteResolver::class, static fn (Application $app): ButtonRouteResolver => $app->make(
+            (string) (AssetSupport::config('form.button_route_resolver') ?: ConventionButtonRouteResolver::class),
+        ));
+
         // Formulários: estado e memoização por requisição ('scoped' é renovado pelo Octane e pelas filas).
         $this->app->scoped(FormContext::class);
         $this->app->scoped(ValidationRulesSource::class);
@@ -177,8 +203,10 @@ class BladeEssentialsServiceProvider extends ServiceProvider
                 ->name('blade-essentials.script');
         }
 
-        // 7. Publicações via vendor:publish
+        // 7. Publicações via vendor:publish e comandos de instalação
         if ($this->app->runningInConsole()) {
+            $this->commands([InstallCommand::class, DocsCommand::class]);
+
             $this->publishes([
                 __DIR__ . '/../config/blade-essentials.php' => config_path('blade-essentials.php'),
             ], 'blade-essentials-config');

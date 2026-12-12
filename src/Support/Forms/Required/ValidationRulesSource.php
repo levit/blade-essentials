@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Support\Forms\Required;
 
+use Softtan\BladeEssentials\Support\Diagnostics;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use Softtan\BladeEssentials\Support\Forms\FieldName;
@@ -81,7 +82,9 @@ final class ValidationRulesSource implements RequiredSource
 
             try {
                 $source = new $source();
-            } catch (Throwable) {
+            } catch (Throwable $error) {
+                Diagnostics::tolerated($error, "instanciação de {$source}");
+
                 return null;
             }
         }
@@ -92,7 +95,9 @@ final class ValidationRulesSource implements RequiredSource
 
         try {
             $rules = $this->container->call([$source, 'rules']);
-        } catch (Throwable) {
+        } catch (Throwable $error) {
+            Diagnostics::tolerated($error, 'chamada de ' . $source::class . '::rules()');
+
             return null;
         }
 
@@ -149,7 +154,9 @@ final class ValidationRulesSource implements RequiredSource
             } elseif ($rule instanceof Stringable) {
                 try {
                     $tokens[] = (string) $rule;
-                } catch (Throwable) {
+                } catch (Throwable $error) {
+                    Diagnostics::tolerated($error, 'conversão da regra ' . $rule::class . ' em texto');
+
                     continue;
                 }
             }

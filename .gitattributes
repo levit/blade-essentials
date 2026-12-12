@@ -5,7 +5,6 @@
 /phpunit.xml       export-ignore
 /phpunit.xml.dist  export-ignore
 /GEMINI.md         export-ignore
-/docs              export-ignore
 /md                export-ignore
 /package.json      export-ignore
 /pint.json         export-ignore

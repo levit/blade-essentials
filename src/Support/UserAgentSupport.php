@@ -10,7 +10,7 @@ namespace Softtan\BladeEssentials\Support;
  * Extrai Sistema Operacional, Navegador Web, ferramentas de CLI/API e bots/crawlers,
  * mapeando automaticamente os ícones correspondentes do Bootstrap Icons.
  */
-class UserAgentSupport
+final class UserAgentSupport
 {
     private const CACHE_LIMIT = 512;
 

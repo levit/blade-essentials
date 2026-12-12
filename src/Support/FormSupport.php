@@ -21,7 +21,7 @@ use Softtan\BladeEssentials\Support\Forms\Required\RequiredFieldResolver;
  *
  * Em código novo, prefira injetar esses serviços.
  */
-class FormSupport
+final class FormSupport
 {
     public static function setActiveForm(?FormBuilder $form): void
     {

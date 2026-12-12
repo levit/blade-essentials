@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Support\Forms;
 
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Softtan\BladeEssentials\Enums\ButtonStyleEnum;
 use Softtan\BladeEssentials\Enums\ButtonTypeEnum;
-use Softtan\BladeEssentials\Support\StringSupport;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -79,7 +79,7 @@ class ButtonBuilder implements Arrayable
         ?string $shortcut = null
     ) {
         $this->label = $label;
-        $this->name = $name ?: StringSupport::nameRandom();
+        $this->name = $name ?: ComponentIdPrefixEnum::BUTTON->generateName();
         $this->id = 'btn_'.Str::studly($this->name).'_id';
         $this->icon = $icon;
         $this->action = $action;
@@ -293,6 +293,14 @@ class ButtonBuilder implements Arrayable
     public function getAction(): ?string
     {
         return $this->action;
+    }
+
+    /**
+     * URL de destino do botão no formulário informado (ver ButtonRouteResolver).
+     */
+    public function url(FormBuilder $form): ?string
+    {
+        return app(ButtonRouteResolver::class)->resolve($this, $form);
     }
 
     /**

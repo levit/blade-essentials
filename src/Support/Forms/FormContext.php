@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  *
  * Registrado como 'scoped' no container: cada requisição (inclusive no Octane e em
  * filas) recebe uma instância nova, sem estado estático vazando entre requisições.
+ *
+ * @internal Detalhe de implementação: pode mudar sem aviso entre versões menores. Não use diretamente.
  */
 final class FormContext
 {

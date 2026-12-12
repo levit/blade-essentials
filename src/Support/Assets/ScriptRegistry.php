@@ -15,6 +15,8 @@ use Softtan\BladeEssentials\Support\I18n;
  * cache-busting) e montar a URL/tag conforme o modo configurado:
  *  - 'route': servido pela rota do pacote, sem publicar arquivos;
  *  - 'published': servido de public/vendor/blade-essentials/js (vendor:publish).
+ *
+ * @internal Detalhe de implementação: pode mudar sem aviso entre versões menores. Não use diretamente.
  */
 final class ScriptRegistry
 {

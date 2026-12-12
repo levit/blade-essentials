@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Support\Forms\Required;
 
+use Softtan\BladeEssentials\Support\Diagnostics;
 use Illuminate\Database\Eloquent\Model;
 use Softtan\BladeEssentials\Support\Forms\FormBuilder;
 use Softtan\BladeEssentials\Support\Forms\FormContext;
@@ -16,6 +17,8 @@ use Throwable;
  *  3. false.
  *
  * Quando a view não informa :form/:model, usa o formulário/Model ativos do FormContext.
+ *
+ * @internal Detalhe de implementação: pode mudar sem aviso entre versões menores. Não use diretamente.
  */
 final class RequiredFieldResolver
 {
@@ -63,7 +66,9 @@ final class RequiredFieldResolver
         if (is_string($model) && is_subclass_of($model, Model::class)) {
             try {
                 return new $model();
-            } catch (Throwable) {
+            } catch (Throwable $error) {
+                Diagnostics::tolerated($error, "instanciação do Model {$model}");
+
                 return null;
             }
         }

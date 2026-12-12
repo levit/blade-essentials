@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Só serve arquivos catalogados no ScriptRegistry. Com ?v igual à versão atual a
  * resposta é imutável por 1 ano; sem ela, cache curto. Suporta If-None-Match (304).
+ *
+ * @internal Detalhe de implementação: pode mudar sem aviso entre versões menores. Não use diretamente.
  */
 final class ScriptController
 {

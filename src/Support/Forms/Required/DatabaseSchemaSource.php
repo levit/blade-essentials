@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Support\Forms\Required;
 
+use Softtan\BladeEssentials\Support\Diagnostics;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Database\Eloquent\Model;
 use Softtan\BladeEssentials\Support\Forms\FieldName;
@@ -59,8 +60,10 @@ final class DatabaseSchemaSource implements RequiredSource
             $connection = $model->getConnectionName() ?? (string) config('database.default');
 
             return $this->requiredColumns($model, $connection, $table)[$column] ?? false;
-        } catch (Throwable) {
+        } catch (Throwable $error) {
             // Tabela inexistente, conexão indisponível ou driver sem suporte.
+            Diagnostics::tolerated($error, "leitura do schema da coluna '{$column}'");
+
             return null;
         }
     }
@@ -131,8 +134,10 @@ final class DatabaseSchemaSource implements RequiredSource
     {
         try {
             return $operation();
-        } catch (Throwable) {
-            return null; // Store de cache indisponível: segue sem cache persistente.
+        } catch (Throwable $error) {
+            Diagnostics::tolerated($error, 'cache do schema'); // Segue sem cache persistente.
+
+            return null;
         }
     }
 }

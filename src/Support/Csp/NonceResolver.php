@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Support\Csp;
 
+use Softtan\BladeEssentials\Support\Diagnostics;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\Vite;
@@ -14,6 +15,8 @@ use Throwable;
  *
  * Consulta, em ordem: variável compartilhada com o Blade, atributo da requisição,
  * binding do container e Vite::cspNonce(). A primeira string não vazia vence.
+ *
+ * @internal Detalhe de implementação: pode mudar sem aviso entre versões menores. Não use diretamente.
  */
 final class NonceResolver
 {
@@ -31,7 +34,9 @@ final class NonceResolver
         foreach ($this->candidates() as $candidate) {
             try {
                 $value = $candidate();
-            } catch (Throwable) {
+            } catch (Throwable $error) {
+                Diagnostics::tolerated($error, 'resolução do nonce do CSP');
+
                 continue;
             }
 
