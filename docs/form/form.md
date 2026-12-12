@@ -56,7 +56,7 @@ Para outra convenção de rotas, implemente `ButtonRouteResolver` e aponte `form
 
 Os botões usam `formmethod="GET"` ou `POST`: o HTML não aceita outros métodos, então PUT/PATCH/DELETE seguem por POST com o `_method` do formulário.
 
-> ⚠️ **Obsoleto:** o acesso por propriedade no `FormBuilder` (`$form->title`, `$form->mode`) e os métodos `isCreate()`, `isEdit()`, `isShow()` e `isDelete()` serão removidos na 3.0. Use os getters (`getTitle()`, `getModeValue()`) e `isCreateMode()`, `isEditMode()`, `isShowMode()`, `isDeleteMode()`.
+> ⚠️ **Removido na 2.0:** o acesso por propriedade no `FormBuilder` (`$form->title`, `$form->mode`) e os métodos `isCreate()`, `isEdit()`, `isShow()` e `isDelete()`. Use os getters (`getTitle()`, `getModeValue()`) e `isCreateMode()`, `isEditMode()`, `isShowMode()`, `isDeleteMode()`. Veja o [UPGRADE.md](../../UPGRADE.md#10-apis-removidas).
 
 ---
 

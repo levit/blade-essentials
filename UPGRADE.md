@@ -96,18 +96,48 @@ A opção `assets.flatpickr.locale_pt` foi removida: o calendário usa as tradu�
 - **Classes `final`:** `AssetSupport`, `EmailValidator`, `FormSupport`, `StringSupport` e `UserAgentSupport` não podem mais ser estendidas; use composição. Classes marcadas `@internal` podem mudar entre versões menores: não dependa delas.
 - **Falhas toleradas:** com `APP_DEBUG=true`, falhas antes silenciosas (por exemplo, um `FormRequest::rules()` que depende da rota) passam a aparecer no log. É só informação: a tela continua funcionando. Para desligar, `BLADE_ESSENTIALS_REPORT_ERRORS=false`.
 
-### 10. Métodos obsoletos (removidos na 3.0)
+### 10. APIs removidas
 
-> ⚠️ **Atenção:** estes itens continuam funcionando na 2.0, mas **serão removidos na 3.0**. Troque-os antes da próxima versão maior. O acesso por propriedade do `FormBuilder` emite um aviso `E_USER_DEPRECATED` a cada uso; para encontrá-los, configure o canal `deprecations` do log (`LOG_DEPRECATIONS_CHANNEL`) e procure por `blade-essentials 2.0`.
+> ⚠️ **Atenção:** estas APIs existiam na 1.x e foram **removidas na 2.0**, sem período de obsolescência. Quem as usa passa a receber um erro na primeira execução do trecho. Faça a busca abaixo antes de colocar a 2.0 em produção.
 
-| Obsoleto | Use |
-| --- | --- |
-| `IconeEnum::X->cssFile()`, `jsFile()`, `version()`, `integrity()`, `mediaType()` | `IconAssetCatalog::cssFile(IconeEnum::X)` etc. |
-| `IconeEnum::translateAction($icone)` | `IconActionTranslator::translate($icone)` |
-| `ButtonBuilder::getObject()` | `toCollection()` ou `toArray()` |
-| `$form->title`, `$form->mode`, `$form->route`... (acesso por propriedade no `FormBuilder`) | `getTitle()`, `getModeValue()`, `getRoute()`... |
-| `FormBuilder::isCreate()`, `isEdit()`, `isShow()`, `isDelete()` | `isCreateMode()`, `isEditMode()`, `isShowMode()`, `isDeleteMode()` |
-| `ComponentIdPrefixEnum::X->generateId(null, $randomLength)` | `generateId()` (o tamanho é ignorado) |
+| Removido | Use | Erro que aparece |
+| --- | --- | --- |
+| `$form->title`, `$form->caption`, `$form->captionIcon`, `$form->mode`, `$form->route`, `$form->enctype`, `$form->buttons`, `$form->modelClass`, `$form->baseRoute`, `$form->action`, `$form->primaryKey` | `getTitle()`, `getCaption()`, `getCaptionIcon()`, `getModeValue()` (texto) ou `getMode()` (enum), `getRoute()`, `getEnctype()`, `getButtons()`, `getModelClass()`, `getBaseRoute()`, `getAction()`, `getPrimaryKey()` | `Cannot access private property ...FormBuilder::$title` |
+| `isset($form->title)` | `$form->getTitle() !== ''` (ou o getter correspondente) | **Nenhum:** passa a devolver sempre `false`. Revise cada ocorrência. |
+| `$form->isCreate()`, `isEdit()`, `isShow()`, `isDelete()` | `isCreateMode()`, `isEditMode()`, `isShowMode()`, `isDeleteMode()` | `Call to undefined method ...FormBuilder::isCreate()` |
+| `IconeEnum::X->cssFile()`, `jsFile()`, `version()`, `integrity()`, `mediaType()` | `IconAssetCatalog::cssFile(IconeEnum::X)`, `jsFile(...)`, `version(...)`, `integrity(...)`, `mediaType(...)` | `Call to undefined method ...IconeEnum::cssFile()` |
+| `IconeEnum::translateAction($icone)` | `IconActionTranslator::translate($icone)` | `Call to undefined method ...IconeEnum::translateAction()` |
+| `$button->getObject()` | `$button->toCollection()` (mesmo retorno) ou `toArray()` | `Call to undefined method ...ButtonBuilder::getObject()` |
+| `generateId($id, $tamanho)` | `generateId($id)` | Nenhum com argumento posicional (é ignorado); `Unknown named parameter $randomLength` com argumento nomeado |
+
+As classes novas ficam em `Softtan\BladeEssentials\Support\Icons\IconAssetCatalog` e `Softtan\BladeEssentials\Support\Icons\IconActionTranslator`.
+
+**Como encontrar os usos no projeto.** Rode na raiz da aplicação (inclui as views publicadas):
+
+```bash
+# Métodos removidos
+grep -rnE -e '->(cssFile|jsFile|integrity|mediaType|getObject)\(|translateAction\(|->is(Create|Edit|Show|Delete)\(\)' app resources
+
+# Acesso por propriedade ao FormBuilder (ajuste $form para o nome da variável usada no projeto)
+grep -rnE -e '\$form->(title|caption|captionIcon|mode|route|enctype|buttons|modelClass|baseRoute|action|primaryKey)\b[^(]' app resources
+
+# version() do IconeEnum (o nome é comum: confira se o objeto é um IconeEnum)
+grep -rnE -e 'IconeEnum::[A-Z_]+->version\(' app resources
+```
+
+Exemplo de ajuste numa view:
+
+```blade
+{{-- 1.x --}}
+<h1>{{ $form->title }}</h1>
+@if($form->isEdit()) ... @endif
+
+{{-- 2.0 --}}
+<h1>{{ $form->getTitle() }}</h1>
+@if($form->isEditMode()) ... @endif
+```
+
+Se a aplicação estende o `FormBuilder` e acessava essas propriedades pela subclasse, nada muda: elas continuam acessíveis dentro da classe; só o acesso de fora foi removido.
 
 ### 11. Documentação no projeto
 

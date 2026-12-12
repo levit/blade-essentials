@@ -32,7 +32,7 @@ Versão maior: muda o nome do pacote, os requisitos e alguns comportamentos. Sig
 - Erros de itens de campos em lista (`perfis.0`) são associados ao campo `perfis[]`.
 - Diretivas `@essentialsNonce` e `@essentialsScript`; nonce do CSP em todos os `<script>`, `<style>` e `<link>`.
 - Opção `security.allowed_url_schemes`: `href` com `javascript:`, `data:` e similares vira `#`.
-- Opção `icon_action_labels` e as classes `IconAssetCatalog` e `IconActionTranslator`.
+- Opção `icon_action_labels` e as classes `IconAssetCatalog` (arquivos das bibliotecas de ícones) e `IconActionTranslator` (rótulos das ações), que substituem os métodos removidos do `IconeEnum`.
 - **Documentação no projeto:** `php artisan blade-essentials:install` publica a configuração, copia README, CHANGELOG, UPGRADE e o manual de uso para `docs/blade-essentials` do projeto e registra no `composer.json` a atualização dessa pasta a cada `composer install`/`update` (`blade-essentials:docs --if-outdated`). Opção `docs.path`.
 - **Resolução de rotas dos botões configurável:** interface `ButtonRouteResolver` e opção `form.button_route_resolver`; a convenção padrão (`ConventionButtonRouteResolver`) ficou fora do componente. A chave de sessão dos filtros da listagem (`{route}_filtros`) passou a ser configurável em `form.list_filters_session_key` (`null` desliga). Novo `ButtonBuilder::url($form)`.
 - **Falhas toleradas visíveis:** as falhas que o pacote contorna (banco indisponível na inferência de `required`, `rules()` que depende da rota, cache fora do ar, nonce do CSP) vão para o `report()` da aplicação quando `report_tolerated_errors` está ativo (padrão: segue o `APP_DEBUG`), com o contexto de onde ocorreram.
@@ -48,27 +48,22 @@ Versão maior: muda o nome do pacote, os requisitos e alguns comportamentos. Sig
 - `<x-form.actions>`: a resolução de rota dos botões pela classe nunca era usada.
 - Overrides de views publicadas não eram aplicados; o estado do formulário vazava entre requisições no Octane.
 - `<x-misc.messages>` usava uma cópia da lógica das mensagens flash na view, porque a classe nunca era alcançada; agora a view usa `Messages::flashMessages()`.
-- `FormBuilder::__isset()` dizia que propriedades internas existiam (ex.: `isset($form->requestClass)`) enquanto o acesso devolvia `null`; propriedades desconhecidas passam a gerar aviso em vez de `null` silencioso.
 - `FormBuilder::needsCsrf()` falhava em subclasses que não chamam o construtor; o `<x-window.crud>` escondia o erro com um `catch` genérico.
 - A documentação (`docs/`) não era incluída no pacote distribuído pelo Composer.
 
 ### Removido
 
-- `FormBuilder::__call()`: os aliases que ele atendia (`isShow()`, `isCreate()`...) já existiam como métodos.
+> ⚠️ **APIs removidas sem período de obsolescência.** Elas existiam na 1.x e saem na 2.0, que já quebra compatibilidade. O código que as usa passa a falhar com `Call to undefined method` ou `Cannot access private property`. A substituição de cada uma e como encontrá-las no projeto estão no [UPGRADE.md, passo 10](UPGRADE.md#10-apis-removidas).
+
+- Acesso por propriedade no `FormBuilder` (`$form->title`, `$form->mode`...) e os métodos mágicos `__get()`, `__isset()` e `__call()`: use os getters (`getTitle()`, `getModeValue()`...).
+- `FormBuilder::isCreate()`, `isEdit()`, `isShow()` e `isDelete()`: use `isCreateMode()`, `isEditMode()`, `isShowMode()` e `isDeleteMode()`.
+- `IconeEnum::cssFile()`, `jsFile()`, `version()`, `integrity()` e `mediaType()`: use `IconAssetCatalog::cssFile($biblioteca)` etc.
+- `IconeEnum::translateAction()`: use `IconActionTranslator::translate()`.
+- `ButtonBuilder::getObject()`: use `toCollection()` ou `toArray()`.
+- Parâmetro `$randomLength` de `ComponentIdPrefixEnum::generateId()`: os ids não são mais aleatórios.
 - Blocos `@php` que montavam HTML ou repetiam regras nas views de tabela, filtros, mensagens, botão, ações de formulário, CRUD e modal: a lógica foi para as classes dos componentes.
 - Carregamento do arquivo de idioma externo do Flatpickr (`assets.flatpickr.locale_pt`): o calendário usa as traduções do pacote.
 - Publicação de assets que apontava para pastas vazias.
-
-### Obsoleto (removido na 3.0)
-
-> ⚠️ **Atenção:** os itens abaixo continuam funcionando na 2.0, mas serão removidos na 3.0. Troque-os antes de atualizar. O acesso por propriedade do `FormBuilder` também emite um aviso `E_USER_DEPRECATED`, que o Laravel grava no canal de log `deprecations` quando ele está configurado.
-
-- Acesso por propriedade no `FormBuilder` (`$form->title`, `$form->mode`...): use os getters (`getTitle()`, `getModeValue()`...).
-- `FormBuilder::isCreate()`, `isEdit()`, `isShow()` e `isDelete()`: use `isCreateMode()`, `isEditMode()`, `isShowMode()` e `isDeleteMode()`.
-- Parâmetro `$randomLength` de `ComponentIdPrefixEnum::generateId()`: é ignorado, os ids não são mais aleatórios.
-- `IconeEnum::cssFile()`, `jsFile()`, `version()`, `integrity()` e `mediaType()`: use `IconAssetCatalog`.
-- `IconeEnum::translateAction()`: use `IconActionTranslator::translate()`.
-- `ButtonBuilder::getObject()`: use `toCollection()` ou `toArray()`.
 
 ## [1.0.9] e anteriores
 

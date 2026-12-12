@@ -75,7 +75,7 @@ As views publicadas ficam em `resources/views/vendor/blade-essentials` (ex.: `fi
 
 A 2.0 alinha os identificadores ao nome do pacote, exige PHP 8.6 e Laravel 13 e muda alguns comportamentos. O passo a passo está no [UPGRADE.md](UPGRADE.md), e a lista completa de mudanças, no [CHANGELOG.md](CHANGELOG.md).
 
-> ⚠️ **Itens obsoletos:** alguns métodos e o acesso por propriedade no `FormBuilder` (`$form->title`) continuam funcionando na 2.0, mas serão removidos na 3.0. A lista e o substituto de cada um estão em [UPGRADE.md, passo 10](UPGRADE.md#10-métodos-obsoletos-removidos-na-30).
+> ⚠️ **APIs removidas:** o acesso por propriedade no `FormBuilder` (`$form->title`), os aliases `isCreate()`/`isEdit()`/`isShow()`/`isDelete()`, os métodos de assets e `translateAction()` do `IconeEnum` e `ButtonBuilder::getObject()` foram removidos na 2.0. A lista com o substituto de cada um e os comandos para encontrá-los no projeto estão no [UPGRADE.md, passo 10](UPGRADE.md#10-apis-removidas).
 
 ---
 
