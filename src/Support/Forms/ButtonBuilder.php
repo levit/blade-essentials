@@ -128,7 +128,7 @@ class ButtonBuilder implements Arrayable
     }
 
     /**
-     * @deprecated Use toCollection() ou toArray().
+     * @deprecated desde 1.x, será removido na 3.0. Use toCollection() ou toArray().
      *
      * @return Collection<string, mixed>
      */

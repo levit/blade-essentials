@@ -9,7 +9,8 @@ Este documento descreve como o pacote se organiza internamente e onde estendê-l
 | Camada | Onde | Responsabilidade |
 | :--- | :--- | :--- |
 | Componentes | `src/Components/**` | Recebem os atributos da tag Blade e calculam o que a view exibe. |
-| Views | `resources/views/components/**` | Marcação HTML. Lógica mínima, apenas para apresentação. |
+| Views | `resources/views/components/**` | Marcação HTML. Lógica mínima, apenas para apresentação. Dependem das variáveis calculadas pela classe: não repetem valores padrão e não são renderizadas sem ela. |
+| Traduções | `lang/{pt_BR,en,es}/*.php` | Textos dos componentes (`components.php`), rótulos de ação (`actions.php`) e textos dos scripts (`js.php`). |
 | Scripts | `resources/js/*.js` | Comportamento no navegador. Configurados por atributos `data-*`, sem código inline. |
 | Serviços | `src/Support/**` | Regras compartilhadas (obrigatoriedade, nonce, assets, URLs), registradas no container. |
 | Fachadas estáticas | `FormSupport`, `AssetSupport` | Mantidas por compatibilidade; só delegam para os serviços. |
@@ -32,7 +33,9 @@ Este documento descreve como o pacote se organiza internamente e onde estendê-l
 | `Support\UrlSupport` | *Pure Fabrication* | Sanitiza `href` (bloqueia `javascript:`, `data:` etc.). |
 | `Enums\IconeEnum` | SRP | Só a identidade das bibliotecas de ícones: rótulo, site, apelidos de prefixo e resolução da biblioteca de um ícone. |
 | `Support\Icons\IconAssetCatalog` | SRP · *Information Expert* | Arquivos CSS/JS, versão, SRI e tipo de cada biblioteca de ícones (sobrescritos por `assets.icons.<lib>`). |
-| `Support\Icons\IconActionTranslator` | SRP · OCP | Rótulo em português da ação de um ícone (`bi-trash` → "Excluir"). O dicionário é ampliado por `icon_action_labels`, sem alterar o código. |
+| `Support\Icons\IconActionTranslator` | SRP · OCP | Rótulo da ação de um ícone no idioma configurado (`bi-trash` → "Excluir" / "Delete" / "Eliminar"). Mapeia ícone → ação; o texto vem de `actions.php`. Ampliado por `icon_action_labels`, sem alterar o código. |
+| `Support\I18n` | SRP · *Protected Variations* | Resolve o idioma (config `locale`, idioma da aplicação, idioma base de variações regionais, `fallback_locale`) e traduz chaves do pacote. Os componentes não conhecem o idioma; pedem a chave. |
+| `BaseFieldComponent::ariaAttributes()` + partial `field.partials.error` | *Information Expert* · DRY | A classe sabe se o campo tem erro e qual é o `id` da mensagem; a view só imprime os atributos. Um único bloco de erro para todos os campos. |
 | `Components\Modal\Modal::sizeClassFor()` / `bootstrapOption()` | *Information Expert* · DRY | Regras de tamanho e backdrop do modal, usadas pela classe e pelas views. |
 
 ---
@@ -107,6 +110,7 @@ sequenceDiagram
 - A versão é o hash do conteúdo, então uma atualização do pacote invalida o cache do navegador automaticamente.
 - A rota fica fora do grupo `web`: não inicia sessão, não lê cookies e não grava cookies.
 - Com `scripts.mode = 'published'`, os arquivos são servidos de `public/vendor/blade-essentials/js` diretamente pelo servidor web.
+- Os textos de cada script vão no atributo `data-be-i18n` da própria tag (JSON de `lang/{idioma}/js.php`). O script lê com `document.currentScript` ao carregar e guarda em `window.BladeEssentials.i18n[nome]`; cada script tem um `t(chave, padrão, variáveis)`, com o texto em português como padrão.
 
 ### Usando os scripts em views próprias
 
@@ -132,8 +136,23 @@ window.initDynamicSelects();
 
 | Comando | O que verifica |
 | :--- | :--- |
-| `composer test` | PHPUnit: componentes, serviços, rota de scripts, CSP e sanitização de URLs. |
+| `composer test` | PHPUnit: componentes, serviços, rota de scripts, CSP, sanitização de URLs, acessibilidade e traduções (inclusive se os três idiomas têm as mesmas chaves). |
+| `composer test:coverage` | Cobertura de linhas, com mínimo de 70% (`tests/tools/coverage-check.php`). |
+| `composer mutation` | Teste de mutação (Infection) nas classes de obrigatoriedade, URLs e idioma; MSI mínimo de 70%. |
 | `composer analyse` | PHPStan com Larastan (nível 5). |
 | `composer format:check` | Estilo PSR-12 (Pint). |
-| `npm test` | Comportamento dos scripts no jsdom: sanitização do markdown, escape do popup do mapa, placeholder do select. |
+| `npm test` | Comportamento dos scripts no jsdom: máscaras (dinheiro, telefone, CPF/CNPJ, CEP), select dependente, entrega de traduções, ARIA na validação e proteções contra XSS. |
 | `npm run lint` | Sintaxe de todos os arquivos de `resources/js`. |
+
+---
+
+## Adicionando um idioma
+
+1. Publique as traduções: `php artisan vendor:publish --tag=blade-essentials-lang`.
+2. Copie `lang/vendor/blade-essentials/en` para a pasta do novo idioma (ex.: `fr`) e traduza os três arquivos.
+3. Configure `'locale' => 'fr'` (ou `null` com a aplicação em francês). O `I18n` aceita idiomas com traduções publicadas, e chaves que faltarem usam o `fallback_locale`.
+
+Para incluir o idioma no próprio pacote, acrescente os arquivos em `lang/`, o código em `I18n::SUPPORTED` e no mapa de códigos da classe; o teste `test_arquivos_de_idioma_tem_as_mesmas_chaves` confere se nenhuma chave ficou faltando.
+
+Para só ajustar textos de um idioma existente, basta editar o arquivo publicado: as traduções da aplicação têm precedência.
+

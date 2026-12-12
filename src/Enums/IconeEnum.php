@@ -51,7 +51,7 @@ enum IconeEnum: string
     }
 
     /**
-     * @deprecated Use Support\Icons\IconAssetCatalog::cssFile($library).
+     * @deprecated desde 2.0, será removido na 3.0. Use Support\Icons\IconAssetCatalog::cssFile($library).
      */
     public function cssFile(): string
     {
@@ -59,7 +59,7 @@ enum IconeEnum: string
     }
 
     /**
-     * @deprecated Use Support\Icons\IconAssetCatalog::jsFile($library).
+     * @deprecated desde 2.0, será removido na 3.0. Use Support\Icons\IconAssetCatalog::jsFile($library).
      */
     public function jsFile(): string
     {
@@ -67,7 +67,7 @@ enum IconeEnum: string
     }
 
     /**
-     * @deprecated Use Support\Icons\IconAssetCatalog::version($library).
+     * @deprecated desde 2.0, será removido na 3.0. Use Support\Icons\IconAssetCatalog::version($library).
      */
     public function version(): string
     {
@@ -75,7 +75,7 @@ enum IconeEnum: string
     }
 
     /**
-     * @deprecated Use Support\Icons\IconAssetCatalog::integrity($library).
+     * @deprecated desde 2.0, será removido na 3.0. Use Support\Icons\IconAssetCatalog::integrity($library).
      */
     public function integrity(): string
     {
@@ -83,7 +83,7 @@ enum IconeEnum: string
     }
 
     /**
-     * @deprecated Use Support\Icons\IconAssetCatalog::mediaType($library).
+     * @deprecated desde 2.0, será removido na 3.0. Use Support\Icons\IconAssetCatalog::mediaType($library).
      */
     public function mediaType(): string
     {
@@ -201,7 +201,7 @@ enum IconeEnum: string
     }
 
     /**
-     * @deprecated Use Support\Icons\IconActionTranslator::translate($iconName).
+     * @deprecated desde 2.0, será removido na 3.0. Use Support\Icons\IconActionTranslator::translate($iconName).
      */
     public static function translateAction(string $iconName): string
     {

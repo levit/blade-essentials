@@ -45,26 +45,11 @@ Para publicar as views e personalizá-las na aplicação:
 php artisan vendor:publish --tag=blade-essentials-views
 ```
 
-As views publicadas ficam em `resources/views/vendor/blade-essentials` (ex.: `field/input.blade.php`) e têm precedência sobre as do pacote. Para renderizar uma view do pacote diretamente, use o namespace: `view('blade-essentials::field.input')`.
+As views publicadas ficam em `resources/views/vendor/blade-essentials` (ex.: `field/input.blade.php`) e têm precedência sobre as do pacote. Cada view depende das variáveis calculadas pela classe do componente: use sempre as tags (`<x-field.input />`, ou `Blade::render('<x-field.input />')` em PHP), não `view('blade-essentials::field.input')` direto.
 
-### Atualizando a partir de `select-components`
+### Atualizando da 1.x
 
-Esta versão alinha todos os identificadores ao nome do pacote. Ajuste a aplicação assim:
-
-| Antes | Agora |
-| --- | --- |
-| Namespace `Select\Components\...` | `Softtan\BladeEssentials\...` |
-| `Select\Components\SelectComponentsServiceProvider` | `Softtan\BladeEssentials\BladeEssentialsServiceProvider` |
-| `config/select-components.php` / `config('select-components.*')` | `config/blade-essentials.php` / `config('blade-essentials.*')` |
-| `SELECT_COMPONENTS_ICON_LIB` | `BLADE_ESSENTIALS_ICON_LIB` |
-| `view('components.field.input')` | `view('blade-essentials::field.input')` |
-| Tags `select-components-config` / `-views` | `blade-essentials-config` / `-views` |
-| Tag `select-components-assets` | `blade-essentials-assets`: agora publica os scripts de `resources/js` (só para `scripts.mode = 'published'`) |
-| Views publicadas em `views/vendor/select-components/components/...` | `views/vendor/blade-essentials/...` (sem a pasta `components`) |
-
-Os scripts dos componentes saíram das views e passaram para arquivos JS servidos pelo pacote (veja [Scripts do pacote](#scripts-do-pacote)). Se você publicou views antigas com scripts inline, publique-as de novo ou remova as cópias.
-
-O `<x-window.crud>` deixou de achar o `layouts.app` da aplicação por acaso: agora usa `config('blade-essentials.layout')` (padrão `layouts.app`) e, se a view não existir, o layout mínimo do pacote.
+A 2.0 alinha os identificadores ao nome do pacote, exige PHP 8.6 e Laravel 13 e muda alguns comportamentos. O passo a passo está no [UPGRADE.md](UPGRADE.md), e a lista completa de mudanças, no [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -180,6 +165,8 @@ O arquivo `config/blade-essentials.php` contém as opções abaixo. Ao publicá-
 
 | Opção | Padrão | Descrição |
 | --- | --- | --- |
+| `locale` | `pt_BR` | Idioma dos textos dos componentes: `pt_BR`, `en` ou `es`. `null` segue o idioma da aplicação. Env: `BLADE_ESSENTIALS_LOCALE`. Veja [Idiomas](#idiomas). |
+| `fallback_locale` | `pt_BR` | Idioma usado quando o pedido não tem tradução no pacote (ex.: `fr`). |
 | `default_icon_library` | `bootstrap` | Opção declarada no arquivo; não altera atualmente o fallback de ícones, que é Feather. |
 | `icon_action_labels` | `[]` | Amplia ou substitui os rótulos padrão das ações de ícone (tooltip e texto acessível). Ex.: `'cloud-upload' => 'Importar'`. |
 | `enable_interactive_email_suggestion` | `true` | Opção declarada no arquivo; use `enableSuggestion` no campo de e-mail para controlar as sugestões. |
@@ -234,6 +221,35 @@ Em views próprias, carregue um script do pacote com `@essentialsScript('nome')`
 - **Selects dependentes:** placeholders são inseridos como texto, e uma nova seleção cancela a requisição anterior.
 - **Valores em JavaScript:** quando a view precisa passar dados ao script, usa `@js()`/JSON em atributos `data-*`, nunca `{{ }}` dentro de `<script>`.
 
+### Idiomas
+
+Os textos dos componentes (placeholders, mensagens, tooltips, rótulos de ação dos ícones), dos scripts (validação de e-mail e CPF/CNPJ, avisos de CEP, mapa, calendário) e da tabela vêm de arquivos de tradução. O pacote inclui **português (`pt_BR`)**, **inglês (`en`)** e **espanhol (`es`)**.
+
+```php
+// config/blade-essentials.php
+'locale' => 'en',   // idioma fixo
+'locale' => null,   // segue app()->getLocale(); 'es_AR' → 'es', 'en_US' → 'en', 'pt' → 'pt_BR'
+```
+
+O padrão é `pt_BR`, para que atualizar o pacote não mude o idioma de quem já o usa. Um texto informado no componente sempre prevalece sobre a tradução (ex.: `<x-field.select placeholder="Escolha a UF" />`).
+
+Para ajustar textos ou criar outro idioma, publique as traduções e edite em `lang/vendor/blade-essentials/{idioma}`:
+
+```bash
+php artisan vendor:publish --tag=blade-essentials-lang
+```
+
+Os scripts recebem seus textos no atributo `data-be-i18n` da própria tag `<script>`, sem código inline (compatível com CSP estrita). O formato de data do `<x-field.datepicker>` continua configurado pela prop `format`; o idioma muda nomes de meses, dias e o primeiro dia da semana.
+
+### Acessibilidade
+
+- **Erros de validação:** o campo com erro recebe `aria-invalid="true"` e `aria-describedby` com o `id` da mensagem, para que leitores de tela anunciem o problema ao focar o campo. A validação no navegador (e-mail, CPF/CNPJ) mantém esses atributos sincronizados, e a mensagem é anunciada (`aria-live`).
+- **Textos de ajuda** (`<x-field.tags>`, `<x-field.markdown>`) são associados ao campo por `aria-describedby`.
+- **Componentes que não são campos nativos** (o botão do `<x-field.select-checkbox>`) recebem `aria-required` quando obrigatórios.
+- **Botões só com ícone** recebem `aria-label` a partir do tooltip ou do rótulo da ação (ex.: `bi-trash` → "Excluir").
+
+Em views publicadas ou componentes próprios que estendem `BaseFieldComponent`, use `{{ $ariaAttributes() }}` na tag do campo e `@include('blade-essentials::field.partials.error')` para a mensagem.
+
 ### Assets internalizados (sem CDN)
 
 Cada entrada de `assets` aceita URL absoluta, caminho relativo (resolvido com `asset()`) ou `['url' => ..., 'integrity' => ...]`. `null` ou `''` desativa a carga, útil quando o layout já importa a biblioteca. Exemplo para servir os arquivos de `public/vendor`:
@@ -243,7 +259,6 @@ Cada entrada de `assets` aceita URL absoluta, caminho relativo (resolvido com `a
     'flatpickr' => [
         'css' => 'vendor/flatpickr/flatpickr.min.css',
         'js' => 'vendor/flatpickr/flatpickr.min.js',
-        'locale_pt' => 'vendor/flatpickr/l10n/pt.js',
     ],
     'simple_datatables' => [
         'css' => 'vendor/simple-datatables/style.css',
@@ -274,12 +289,16 @@ composer install
 composer test           # PHPUnit
 composer analyse        # PHPStan (Larastan, nível 5)
 composer format         # Pint (PSR-12) — use format:check para só verificar
-composer check          # format:check + analyse + test (o mesmo que o CI roda)
+composer check          # format:check + analyse + test
+composer test:coverage  # cobertura de linhas (mínimo 70%; requer pcov ou xdebug)
+composer mutation       # teste de mutação (Infection) nas classes de required, URL e idioma
 
 npm install
-npm test                # comportamento dos scripts (jsdom): sanitização, escape, placeholders
+npm test                # comportamento dos scripts (jsdom): máscaras, select dependente, traduções, segurança
 npm run lint            # sintaxe de resources/js
 ```
+
+O CI roda todos esses passos.
 
 A organização interna (serviços, princípios SOLID/GRASP e pontos de extensão) está em [docs/arquitetura.md](docs/arquitetura.md).
 
