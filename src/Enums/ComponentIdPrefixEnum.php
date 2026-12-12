@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Enums;
+namespace Softtan\BladeEssentials\Enums;
 
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Support\IdGenerator;
+use Softtan\BladeEssentials\Support\StringSupport;
 
 /**
  * Enum que define os prefixos padronizados de identificadores HTML (id) dos componentes da interface.
@@ -49,20 +50,29 @@ enum ComponentIdPrefixEnum: string
     case DATATABLE = 'datatable';
 
     /**
-     * Gera um ID HTML padronizado combinando o prefixo, um token aleatório e sufixo.
+     * Resolve o id HTML do componente.
      *
-     * Se um ID explícito for informado e possuir valor, ele tem precedência total.
+     * Um id explícito com valor tem precedência. Sem ele, o id é sequencial por prefixo e por requisição
+     * (`input_1_id`, `input_2_id`...): a mesma página gera sempre os mesmos ids, o que mantém estável o
+     * HTML comparado pelo Livewire e permite cache e testes determinísticos.
      *
      * @param  string|null  $explicitId  ID explicitamente definido pelo desenvolvedor.
-     * @param  int  $randomLength  Tamanho do token randômico (padrão: 8).
      * @return string ID HTML resolvido.
      */
-    public function generateId(?string $explicitId = null, int $randomLength = 8): string
+    public function generateId(?string $explicitId = null): string
     {
         if (StringSupport::hasValue($explicitId)) {
             return $explicitId;
         }
 
-        return "{$this->value}_".StringSupport::nameRandom($randomLength).'_id';
+        return app(IdGenerator::class)->id($this->value);
+    }
+
+    /**
+     * Nome sequencial por prefixo e por requisição (`row_1`, `row_2`...), para componentes sem `name`.
+     */
+    public function generateName(): string
+    {
+        return app(IdGenerator::class)->name($this->value);
     }
 }

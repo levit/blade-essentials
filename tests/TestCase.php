@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests;
+namespace Softtan\BladeEssentials\Tests;
 
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase as OrchestraTestCase;
-use Select\Components\SelectComponentsServiceProvider;
+use Softtan\BladeEssentials\BladeEssentialsServiceProvider;
 
 abstract class TestCase extends OrchestraTestCase
 {
@@ -15,7 +15,7 @@ abstract class TestCase extends OrchestraTestCase
         parent::setUp();
 
         if (!class_exists(\App\Enums\ComponentIdPrefixEnum::class)) {
-            class_alias(\Select\Components\Enums\ComponentIdPrefixEnum::class, 'App\\Enums\\ComponentIdPrefixEnum');
+            class_alias(\Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum::class, 'App\\Enums\\ComponentIdPrefixEnum');
         }
 
         if (!class_exists('App\\Models\\User')) {
@@ -45,10 +45,30 @@ abstract class TestCase extends OrchestraTestCase
         Route::get('/cargos/create', fn () => 'create')->name('cargos.create');
     }
 
+    /**
+     * Garante que o HTML referencia o script do pacote (com versão) e que o arquivo
+     * contém os trechos esperados.
+     *
+     * @param  list<string>  $needles
+     */
+    protected function assertRendersScript(string $html, string $name, array $needles = []): void
+    {
+        $this->assertMatchesRegularExpression(
+            '#<script[^>]*\ssrc="[^"]*/blade-essentials/js/' . preg_quote($name, '#') . '\.js\?v=[a-f0-9]{12}"#',
+            $html,
+            "O HTML deveria carregar o script '{$name}.js' do pacote."
+        );
+
+        $source = (string) file_get_contents(dirname(__DIR__) . '/resources/js/' . $name . '.js');
+        foreach ($needles as $needle) {
+            $this->assertStringContainsString($needle, $source, "'{$name}.js' deveria conter '{$needle}'.");
+        }
+    }
+
     protected function getPackageProviders($app): array
     {
         return [
-            SelectComponentsServiceProvider::class,
+            BladeEssentialsServiceProvider::class,
         ];
     }
 

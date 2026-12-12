@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Misc;
+namespace Softtan\BladeEssentials\Components\Misc;
 
+use Softtan\BladeEssentials\Support\Ui\Tokens;
+use BackedEnum;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -48,11 +50,15 @@ class Kbd extends Component
         public string|array|null $keys = null,
         public ?string $key = null,
         public ?string $modifier = null,
-        public string $variant = 'default',
-        public string $size = 'sm',
+        public string|BackedEnum|null $variant = 'default',
+        public string|BackedEnum|null $size = 'sm',
         public bool $segmented = false,
         public string $class = '',
     ) {
+        // Cores e tamanhos: texto ou enum, validados (Support\Ui\Tokens).
+        $this->variant = Tokens::oneOf($this->variant, 'variant', ['default', 'subtle', 'light', 'dark'], 'default');
+        $this->size = Tokens::oneOf($this->size, 'size', ['xs', 'sm', 'md'], 'sm');
+
         $rawKeys = $this->keys ?? $this->key;
 
         if (is_array($rawKeys)) {
@@ -117,7 +123,6 @@ class Kbd extends Component
      */
     public function render(): View
     {
-        return view('components.misc.kbd');
+        return view('blade-essentials::misc.kbd');
     }
 }
-

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Window;
+namespace Softtan\BladeEssentials\Components\Window;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
@@ -30,6 +30,6 @@ class Content extends Component
      */
     public function render(): View
     {
-        return view('components.window.content');
+        return view('blade-essentials::window.content');
     }
 }

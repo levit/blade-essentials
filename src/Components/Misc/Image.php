@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Misc;
+namespace Softtan\BladeEssentials\Components\Misc;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
@@ -57,6 +57,6 @@ class Image extends Component
      */
     public function render(): View
     {
-        return view('components.misc.image');
+        return view('blade-essentials::misc.image');
     }
 }

@@ -12,9 +12,8 @@
     @if($required) required @endif
     @readonly($readonly)
     @disabled($disabled)
+    {{ $ariaAttributes() }}
     {{ $attributes->merge(['class' => $classes]) }}
 />
 
-@if(($showError ?? true) && (($hasError ?? false) || (isset($errors) && ($errors->has($nameField ?? $name) || ($dotName && $errors->has($dotName))))))
-    <div class="invalid-feedback d-block">{{ $errorMessage ?: ($errors->first($nameField ?? $name) ?: $errors->first($dotName)) }}</div>
-@endif
+@include('blade-essentials::field.partials.error')

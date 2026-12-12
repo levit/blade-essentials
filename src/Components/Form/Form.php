@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Form;
+namespace Softtan\BladeEssentials\Components\Form;
 
-use Select\Components\Enums\ComponentIdPrefixEnum;
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Support\StringSupport;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -51,7 +51,7 @@ class Form extends Component
         public bool $needsCsrf = true,
         public ?bool $csrf = null,
     ) {
-        $this->name = $name ?? StringSupport::nameRandom();
+        $this->name = $name ?? ComponentIdPrefixEnum::FORM->generateName();
         $this->id = StringSupport::hasValue($id)
             ? (string) $id
             : ($name !== null ? "form_{$this->name}_id" : ComponentIdPrefixEnum::FORM->generateId());
@@ -84,6 +84,6 @@ class Form extends Component
      */
     public function render(): View
     {
-        return view('components.form.form');
+        return view('blade-essentials::form.form');
     }
 }

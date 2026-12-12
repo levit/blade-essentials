@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class EmailComponentTest extends TestCase
 {
     protected function setUp(): void
     {
         parent::setUp();
-        view()->share('errors', new ViewErrorBag);
+        view()->share('errors', new ViewErrorBag());
     }
 
     public function test_email_component_renders_default_attributes(): void
@@ -90,7 +90,7 @@ class EmailComponentTest extends TestCase
 
     public function test_email_component_renders_with_validation_error(): void
     {
-        $errorBag = new ViewErrorBag;
+        $errorBag = new ViewErrorBag();
         $errorBag->put('default', new MessageBag([
             'email' => ['O campo de e-mail é inválido.'],
         ]));

@@ -1,11 +1,11 @@
 # 🧩 Blade Essentials
 
-[![PHP Version](https://img.shields.io/badge/PHP-%5E8.3-777bb4.svg?style=flat-square&logo=php)](https://www.php.net/)
-[![Laravel](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-ff2d20.svg?style=flat-square&logo=laravel)](https://laravel.com/)
+[![PHP Version](https://img.shields.io/badge/PHP-%5E8.6-777bb4.svg?style=flat-square&logo=php)](https://www.php.net/)
+[![Laravel](https://img.shields.io/badge/Laravel-13-ff2d20.svg?style=flat-square&logo=laravel)](https://laravel.com/)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-lightgrey.svg?style=flat-square)](composer.json)
 [![Tests](https://img.shields.io/badge/tests-PHPUnit-blue.svg?style=flat-square)](phpunit.xml)
 
-**Blade Essentials** é uma biblioteca corporativa de componentes Blade para aplicações Laravel. O pacote reúne campos de formulário, elementos de interface, tabelas e componentes de layout para reutilizar padrões visuais e comportamentais.
+**Blade Essentials** é uma biblioteca de componentes Blade para aplicações Laravel. O pacote reúne campos de formulário, elementos de interface, tabelas e componentes de layout para reutilizar padrões visuais e comportamentais.
 
 Os componentes integram-se às views Blade e podem ser personalizados por meio das views publicáveis e da configuração do pacote.
 
@@ -15,8 +15,8 @@ Os componentes integram-se às views Blade e podem ser personalizados por meio d
 
 ## 📋 Requisitos
 
-- **PHP:** `>=8.3`
-- **Framework:** Laravel 11, 12 ou 13
+- **PHP:** `^8.6`
+- **Framework:** Laravel 13 (o Laravel 12 não é compatível com o PHP 8.6)
 - **CSS e JavaScript:** Bootstrap 5 para as classes e comportamentos de interface usados pelos componentes
 
 Alguns componentes também dependem de bibliotecas específicas, como Leaflet para mapas e Simple-DataTables para a tabela interativa. Consulte [Assets e configuração](#-assets-e-configuração).
@@ -31,19 +31,51 @@ Adicione o pacote ao projeto via [Composer](https://getcomposer.org/):
 composer require softtan/blade-essentials
 ```
 
-O provider `Select\Components\SelectComponentsServiceProvider` é descoberto automaticamente pelo Laravel. Não é necessário registrá-lo manualmente em aplicações com package discovery habilitado.
+O provider `Softtan\BladeEssentials\BladeEssentialsServiceProvider` é descoberto automaticamente pelo Laravel. Não é necessário registrá-lo manualmente em aplicações com package discovery habilitado.
 
-Para publicar a configuração:
+Em seguida, rode o instalador uma vez:
 
 ```bash
-php artisan vendor:publish --tag=select-components-config
+php artisan blade-essentials:install
+```
+
+Ele publica `config/blade-essentials.php` (sem sobrescrever um existente; use `--force` para isso), copia a documentação para `docs/blade-essentials` do projeto e registra no `composer.json` a atualização dessa pasta (veja [Documentação no projeto](#documentação-no-projeto)).
+
+### Documentação no projeto
+
+O instalador cria no projeto:
+
+```
+docs/blade-essentials/
+├── README.md       visão geral, instalação e configuração (este arquivo)
+├── CHANGELOG.md    histórico de versões
+├── UPGRADE.md      guia de atualização entre versões
+└── manual/         manual de uso, por grupo de componente
+```
+
+Os links entre os arquivos continuam funcionando na cópia. O comando `blade-essentials:docs --if-outdated` é incluído em `post-install-cmd` e `post-update-cmd` do `composer.json`, então a pasta acompanha a versão instalada a cada `composer install`/`update`. Para não mexer no `composer.json`, use `php artisan blade-essentials:install --no-composer-script` e atualize com `php artisan blade-essentials:docs` quando quiser. A pasta muda com `docs.path`.
+
+> A pasta é gerida pelo pacote e é sobrescrita a cada atualização: não edite esses arquivos. O Composer não executa código de pacotes na instalação, por isso o primeiro `blade-essentials:install` precisa ser feito à mão.
+
+Para publicar só a configuração:
+
+```bash
+php artisan vendor:publish --tag=blade-essentials-config
 ```
 
 Para publicar as views e personalizá-las na aplicação:
 
 ```bash
-php artisan vendor:publish --tag=select-components-views
+php artisan vendor:publish --tag=blade-essentials-views
 ```
+
+As views publicadas ficam em `resources/views/vendor/blade-essentials` (ex.: `field/input.blade.php`) e têm precedência sobre as do pacote. Cada view depende das variáveis calculadas pela classe do componente: use sempre as tags (`<x-field.input />`, ou `Blade::render('<x-field.input />')` em PHP), não `view('blade-essentials::field.input')` direto.
+
+### Atualizando da 1.x
+
+A 2.0 alinha os identificadores ao nome do pacote, exige PHP 8.6 e Laravel 13 e muda alguns comportamentos. O passo a passo está no [UPGRADE.md](UPGRADE.md), e a lista completa de mudanças, no [CHANGELOG.md](CHANGELOG.md).
+
+> ⚠️ **APIs removidas:** o acesso por propriedade no `FormBuilder` (`$form->title`), os aliases `isCreate()`/`isEdit()`/`isShow()`/`isDelete()`, os métodos de assets e `translateAction()` do `IconeEnum` e `ButtonBuilder::getObject()` foram removidos na 2.0. A lista com o substituto de cada um e os comandos para encontrá-los no projeto estão no [UPGRADE.md, passo 10](UPGRADE.md#10-apis-removidas).
 
 ---
 
@@ -83,10 +115,12 @@ Campos de formulário não substituem a validação no servidor: valide os dados
 ### 2. Tabelas e ações
 
 ```blade
+@use('Softtan\BladeEssentials\Support\Datatable\Column')
 @php
     $headers = [
-        ['label' => 'Código', 'width' => '10%'],
-        ['label' => 'Nome'],
+        Column::make('Código')->width('10%')->type('number'),
+        'Nome',                                   // texto simples
+        ['label' => 'Ações', 'align' => 'end'],   // array (chaves validadas)
     ];
 @endphp
 
@@ -155,22 +189,99 @@ Views de componentes podem adicionar dependências às stacks Blade `styles` e `
 
 O componente de mapas usa Leaflet e OpenStreetMap. A tabela interativa carrega Simple-DataTables quando `jsDatatable` está habilitado. O componente de ícones suporta Bootstrap Icons, Feather, Font Awesome, Material Icons, Ionicons, Remix Icon e Heroicons. Informe `library` ou use um prefixo reconhecido no nome do ícone (por exemplo, `bi-search`) para escolher a biblioteca explicitamente.
 
-O arquivo `config/select-components.php` contém as opções abaixo. Ao publicá-lo, mantenha só as chaves que mudam: uma chave ausente usa o padrão do pacote, mesmo dentro de `assets` (o `mergeConfigFrom` do Laravel só mescla o primeiro nível, e o pacote completa os níveis internos).
+O arquivo `config/blade-essentials.php` contém as opções abaixo. Ao publicá-lo, mantenha só as chaves que mudam: uma chave ausente usa o padrão do pacote, mesmo dentro de `assets` (o `mergeConfigFrom` do Laravel só mescla o primeiro nível, e o pacote completa os níveis internos).
 
 | Opção | Padrão | Descrição |
 | --- | --- | --- |
+| `locale` | `pt_BR` | Idioma dos textos dos componentes: `pt_BR`, `en` ou `es`. `null` segue o idioma da aplicação. Env: `BLADE_ESSENTIALS_LOCALE`. Veja [Idiomas](#idiomas). |
+| `fallback_locale` | `pt_BR` | Idioma usado quando o pedido não tem tradução no pacote (ex.: `fr`). |
 | `default_icon_library` | `bootstrap` | Opção declarada no arquivo; não altera atualmente o fallback de ícones, que é Feather. |
+| `icon_action_labels` | `[]` | Amplia ou substitui os rótulos padrão das ações de ícone (tooltip e texto acessível). Ex.: `'cloud-upload' => 'Importar'`. |
 | `enable_interactive_email_suggestion` | `true` | Opção declarada no arquivo; use `enableSuggestion` no campo de e-mail para controlar as sugestões. |
 | `csp.view_share_key` | `cspNonce` | Variável compartilhada com o Blade (`View::share`) que contém o nonce do CSP. |
 | `csp.request_attribute` | `csp_nonce` | Atributo da requisição consultado quando a variável compartilhada estiver vazia. |
 | `csp.container_binding` | `csp-nonce` | Binding do container consultado em seguida. O último recurso é `Vite::cspNonce()`. |
-| `assets.*` | CDNs | URLs de Flatpickr, Simple-DataTables, EasyMDE e KaTeX. |
+| `layout` | `layouts.app` | Layout estendido pelo `<x-window.crud>`. Sem essa view na aplicação, usa `blade-essentials::layouts.app`. |
+| `scripts.mode` | `route` | Como os scripts do pacote chegam ao navegador: `route` (rota do pacote, sem publicar) ou `published` (arquivos em `public/`). Env: `BLADE_ESSENTIALS_SCRIPTS_MODE`. |
+| `scripts.route_prefix` | `blade-essentials/js` | Prefixo da rota dos scripts no modo `route`. |
+| `scripts.middleware` | `[]` | Middlewares da rota dos scripts. Fica fora do grupo `web` (sem sessão nem cookies). |
+| `required.sources` | regras de validação, schema | Fontes consultadas em ordem para inferir `required`. Veja [Arquitetura](docs/arquitetura.md#adicionando-uma-fonte-de-required). |
+| `required.ignored_columns` | `id`, timestamps... | Colunas nunca inferidas como obrigatórias pelo schema do banco. |
+| `form.button_route_resolver` | `ConventionButtonRouteResolver` | Classe que decide a URL dos botões de `<x-form.actions>`. Veja [Arquitetura](docs/arquitetura.md#rotas-dos-botões-de-formulário). |
+| `form.list_filters_session_key` | `{route}_filtros` | Chave da sessão com os filtros da listagem, usada pelo botão `list`. `null` desliga. |
+| `report_tolerated_errors` | `null` (segue `APP_DEBUG`) | Envia ao `report()` da aplicação as falhas que o pacote contorna sem quebrar a tela. Env: `BLADE_ESSENTIALS_REPORT_ERRORS`. |
+| `docs.path` | `docs/blade-essentials` | Pasta do projeto onde `blade-essentials:install`/`:docs` copiam a documentação. |
+| `security.allowed_url_schemes` | `http`, `https`, `mailto`, `tel`, `sms` | Esquemas aceitos em `href` de `<x-misc.link>` e `<x-field.button>`; os demais viram `#`. |
+| `assets.*` | CDNs | URLs de Flatpickr, Leaflet (CSS, JS, imagens e tiles), Simple-DataTables, EasyMDE, DOMPurify e KaTeX. |
 | `assets.icons.<lib>` | padrão do `IconeEnum` | Sobrescreve `css`/`js` de uma biblioteca de ícones (chave = `value` do enum). |
 | `datatable.filters_toggle_script` | `true` | Emite o script inline que alterna o painel de filtros do `<x-datatable.filters>`. |
 
 ### Content Security Policy
 
-Todo `<script>`/`<style>` emitido pelos componentes recebe o nonce da requisição, resolvido pelas chaves `csp.*` acima. Sem nonce disponível, o atributo não é emitido. O `<x-misc.image>` com `fallbackText` não usa `onerror` inline: marca a imagem com `data-has-fallback="true"` e registra um handler único (com nonce).
+Todo `<script>`, `<style>` e `<link>` emitido pelos componentes recebe o nonce da requisição, resolvido pelas chaves `csp.*` acima. Sem nonce disponível, o atributo não é emitido. Nenhum componente usa handlers inline (`onclick`, `onchange`, `onerror`): `<x-misc.image>`, `<x-field.file>` e `<x-maps>` registram listeners em scripts com nonce, a partir de atributos `data-*`.
+
+Em views próprias, use a diretiva `@essentialsNonce` para aplicar o mesmo nonce:
+
+```blade
+<script @essentialsNonce>
+    // ...
+</script>
+
+{{-- ou com um nonce explícito --}}
+<script @essentialsNonce($meuNonce)></script>
+```
+
+### Scripts do pacote
+
+Máscaras, buscas, mapa, editor markdown e demais comportamentos ficam em arquivos JavaScript (`resources/js`), não em código inline. Cada arquivo entra uma única vez por página (`@once`), com o nonce do CSP, e o navegador o guarda em cache. A URL leva a versão do arquivo (`?v=<hash do conteúdo>`): ao atualizar o pacote, o cache é renovado automaticamente.
+
+- **Modo `route` (padrão):** o pacote entrega os arquivos em `/blade-essentials/js/<nome>.js`, com `Cache-Control: immutable` de 1 ano, `ETag` (responde `304`) e `X-Content-Type-Options: nosniff`. A rota não inicia sessão e só serve arquivos do catálogo do pacote. Nada precisa ser publicado.
+- **Modo `published`:** para servir os arquivos direto pelo servidor web, sem passar pelo PHP. Defina `BLADE_ESSENTIALS_SCRIPTS_MODE=published` e publique os arquivos de novo a cada atualização do pacote:
+
+```bash
+php artisan vendor:publish --tag=blade-essentials-assets --force
+```
+
+Em views próprias, carregue um script do pacote com `@essentialsScript('nome')`. Componentes inseridos depois do carregamento (ex.: HTML de modal via AJAX) podem ser inicializados com `window.BladeEssentials.maps.init(elemento)`, `window.BladeEssentials.markdown.init(elemento)` e `window.initDynamicSelects()`.
+
+### Segurança
+
+- **CSP:** todo `<script>`, `<style>` e `<link>` recebe o nonce, e nenhum componente usa handlers inline.
+- **Links:** `href` de `<x-misc.link>` e `<x-field.button>` só aceita os esquemas de `security.allowed_url_schemes`. `javascript:`, `data:`, `vbscript:` e variações com espaços ou tabs viram `#`.
+- **Markdown:** o preview é sanitizado com DOMPurify (ou, sem ele, por um filtro interno). Fórmulas são escapadas quando o KaTeX não está disponível.
+- **Mapa:** os dados de endereço exibidos no popup e na barra de status são escapados.
+- **Selects dependentes:** placeholders são inseridos como texto, e uma nova seleção cancela a requisição anterior.
+- **Cores, tamanhos e colunas:** valores que entram em classes CSS ou em `style` são validados (`InvalidArgumentException`), então não é possível injetar outra classe (`color="primary d-none"`) ou outra regra CSS pela largura de uma coluna.
+- **Valores em JavaScript:** quando a view precisa passar dados ao script, usa `@js()`/JSON em atributos `data-*`, nunca `{{ }}` dentro de `<script>`.
+
+### Idiomas
+
+Os textos dos componentes (placeholders, mensagens, tooltips, rótulos de ação dos ícones), dos scripts (validação de e-mail e CPF/CNPJ, avisos de CEP, mapa, calendário) e da tabela vêm de arquivos de tradução. O pacote inclui **português (`pt_BR`)**, **inglês (`en`)** e **espanhol (`es`)**.
+
+```php
+// config/blade-essentials.php
+'locale' => 'en',   // idioma fixo
+'locale' => null,   // segue app()->getLocale(); 'es_AR' → 'es', 'en_US' → 'en', 'pt' → 'pt_BR'
+```
+
+O padrão é `pt_BR`, para que atualizar o pacote não mude o idioma de quem já o usa. Um texto informado no componente sempre prevalece sobre a tradução (ex.: `<x-field.select placeholder="Escolha a UF" />`).
+
+Para ajustar textos ou criar outro idioma, publique as traduções e edite em `lang/vendor/blade-essentials/{idioma}`:
+
+```bash
+php artisan vendor:publish --tag=blade-essentials-lang
+```
+
+Os scripts recebem seus textos no atributo `data-be-i18n` da própria tag `<script>`, sem código inline (compatível com CSP estrita). O formato de data do `<x-field.datepicker>` continua configurado pela prop `format`; o idioma muda nomes de meses, dias e o primeiro dia da semana.
+
+### Acessibilidade
+
+- **Erros de validação:** o campo com erro recebe `aria-invalid="true"` e `aria-describedby` com o `id` da mensagem, para que leitores de tela anunciem o problema ao focar o campo. A validação no navegador (e-mail, CPF/CNPJ) mantém esses atributos sincronizados, e a mensagem é anunciada (`aria-live`).
+- **Textos de ajuda** (`<x-field.tags>`, `<x-field.markdown>`) são associados ao campo por `aria-describedby`.
+- **Componentes que não são campos nativos** (o botão do `<x-field.select-checkbox>`) recebem `aria-required` quando obrigatórios.
+- **Botões só com ícone** recebem `aria-label` a partir do tooltip ou do rótulo da ação (ex.: `bi-trash` → "Excluir").
+
+Em views publicadas ou componentes próprios que estendem `BaseFieldComponent`, use `{{ $ariaAttributes() }}` na tag do campo e `@include('blade-essentials::field.partials.error')` para a mensagem.
 
 ### Assets internalizados (sem CDN)
 
@@ -181,7 +292,6 @@ Cada entrada de `assets` aceita URL absoluta, caminho relativo (resolvido com `a
     'flatpickr' => [
         'css' => 'vendor/flatpickr/flatpickr.min.css',
         'js' => 'vendor/flatpickr/flatpickr.min.js',
-        'locale_pt' => 'vendor/flatpickr/l10n/pt.js',
     ],
     'simple_datatables' => [
         'css' => 'vendor/simple-datatables/style.css',
@@ -201,8 +311,6 @@ O SRI do `IconeEnum` só é aplicado ao asset padrão da biblioteca; em uma sobr
 
 Se a aplicação já controla o toggle do painel de filtros (`#toggleFilterBtnId` / `#filterSectionId`) em um script global, defina `'datatable' => ['filters_toggle_script' => false]`. Com os dois handlers ativos, o painel abre e fecha no mesmo clique.
 
-O pacote também registra a publicação `select-components-assets`; consulte a versão instalada do pacote para saber quais arquivos de assets ela disponibiliza (a distribuição pode não incluir arquivos CSS/JS próprios).
-
 ---
 
 ## 🧪 Executando os Testes
@@ -211,8 +319,21 @@ Instale as dependências de desenvolvimento e execute a suíte PHPUnit:
 
 ```bash
 composer install
-composer test
+composer test           # PHPUnit
+composer analyse        # PHPStan (Larastan, nível 5)
+composer format         # Pint (PSR-12) — use format:check para só verificar
+composer check          # format:check + analyse + test
+composer test:coverage  # cobertura de linhas (mínimo 70%; requer pcov ou xdebug)
+composer mutation       # teste de mutação (Infection) nas classes de required, URL e idioma
+
+npm install
+npm test                # comportamento dos scripts (jsdom): máscaras, select dependente, traduções, segurança
+npm run lint            # sintaxe de resources/js
 ```
+
+O CI roda todos esses passos.
+
+A organização interna (serviços, princípios SOLID/GRASP e pontos de extensão) está em [docs/arquitetura.md](docs/arquitetura.md).
 
 ---
 
@@ -220,4 +341,4 @@ composer test
 
 Este pacote é distribuído sob licença proprietária (`proprietary`).
 
-© Select.
+© SoftTAN Sistemas.

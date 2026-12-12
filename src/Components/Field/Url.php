@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
 use Illuminate\Contracts\View\View;
 
@@ -63,6 +63,10 @@ class Url extends BaseFieldComponent
             disabled: $disabled,
             onlyView: $onlyView,
         );
+
+        // Nome padrão para quando o campo é usado sem name (o id continua único).
+        $this->nameField ??= 'url';
+        $this->name = $this->nameField;
     }
 
     /**
@@ -78,6 +82,6 @@ class Url extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.url');
+        return view('blade-essentials::field.url');
     }
 }

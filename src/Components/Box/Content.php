@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Box;
+namespace Softtan\BladeEssentials\Components\Box;
 
-use Select\Components\Enums\ComponentIdPrefixEnum;
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Support\Ui\Tokens;
+use BackedEnum;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Support\StringSupport;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -67,10 +69,10 @@ class Content extends Component
     public function __construct(
         ?string $name = null,
         ?string $id = null,
-        public string $titleColor = 'dark',
+        public string|BackedEnum|null $titleColor = 'dark',
         public string $bgTitleColor = 'bg-white border-bottom py-3',
         public ?string $icon = null,
-        public ?string $iconColor = null,
+        public string|BackedEnum|null $iconColor = null,
         public string $title = '',
         public string $bottom_space = 'mb-3',
         public string|int|null $sizeXs = null,
@@ -87,7 +89,11 @@ class Content extends Component
         public ?string $bodyClass = null,
         public ?string $style = null,
     ) {
-        $this->name = $name ?? StringSupport::nameRandom();
+        // Cores e tamanhos: texto ou enum, validados (Support\Ui\Tokens).
+        $this->titleColor = Tokens::color($this->titleColor, 'titleColor', 'dark');
+        $this->iconColor = Tokens::color($this->iconColor, 'iconColor', null);
+
+        $this->name = $name ?? ComponentIdPrefixEnum::BOX->generateName();
         $this->id = StringSupport::hasValue($id)
             ? (string) $id
             : ($name !== null ? "box_{$this->name}_id" : ComponentIdPrefixEnum::BOX->generateId());
@@ -118,6 +124,6 @@ class Content extends Component
      */
     public function render(): View
     {
-        return view('components.box.content');
+        return view('blade-essentials::box.content');
     }
 }

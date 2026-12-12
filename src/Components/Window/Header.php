@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Window;
+namespace Softtan\BladeEssentials\Components\Window;
 
-use Select\Components\Enums\ComponentIdPrefixEnum;
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Support\StringSupport;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -48,7 +48,7 @@ class Header extends Component
         public array $breadcrumbs = [],
         public mixed $actions = null,
     ) {
-        $this->name = $name ?? StringSupport::nameRandom();
+        $this->name = $name ?? ComponentIdPrefixEnum::WINDOW_HEADER->generateName();
         $this->id = StringSupport::hasValue($id)
             ? (string) $id
             : ($name !== null ? "windowHeader_{$this->name}_id" : ComponentIdPrefixEnum::WINDOW_HEADER->generateId());
@@ -93,6 +93,6 @@ class Header extends Component
      */
     public function render(): View
     {
-        return view('components.window.header');
+        return view('blade-essentials::window.header');
     }
 }

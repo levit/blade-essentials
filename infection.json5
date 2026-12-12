@@ -1,0 +1,23 @@
+{
+    // Teste de mutação nas classes com mais lógica de decisão: inferência de
+    // obrigatoriedade, sanitização de URLs e resolução de idioma.
+    // Rodar: composer mutation (requer pcov ou xdebug para a cobertura)
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        // Os arquivos avaliados são escolhidos pelo --filter do script "composer mutation".
+        "directories": ["src"]
+    },
+    "timeout": 30,
+    "logs": {
+        "text": "build/infection/infection.log",
+        "summary": "build/infection/summary.log",
+        "github": true
+    },
+    "tmpDir": "build/infection",
+    "mutators": {
+        "@default": true
+    },
+    "testFrameworkOptions": "--filter='FormSupportRequiredTest|UrlSupportTest|I18nTest'",
+    "minMsi": 70,
+    "minCoveredMsi": 70
+}

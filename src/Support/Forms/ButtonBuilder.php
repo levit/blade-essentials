@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Support\Forms;
+namespace Softtan\BladeEssentials\Support\Forms;
 
-use Select\Components\Enums\ButtonStyleEnum;
-use Select\Components\Enums\ButtonTypeEnum;
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Enums\ButtonStyleEnum;
+use Softtan\BladeEssentials\Enums\ButtonTypeEnum;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -79,7 +79,7 @@ class ButtonBuilder implements Arrayable
         ?string $shortcut = null
     ) {
         $this->label = $label;
-        $this->name = $name ?: StringSupport::nameRandom();
+        $this->name = $name ?: ComponentIdPrefixEnum::BUTTON->generateName();
         $this->id = 'btn_'.Str::studly($this->name).'_id';
         $this->icon = $icon;
         $this->action = $action;
@@ -125,16 +125,6 @@ class ButtonBuilder implements Arrayable
     public function toCollection(): Collection
     {
         return collect($this->toArray());
-    }
-
-    /**
-     * @deprecated Use toCollection() ou toArray().
-     *
-     * @return Collection<string, mixed>
-     */
-    public function getObject(): Collection
-    {
-        return $this->toCollection();
     }
 
     // ========================================
@@ -293,6 +283,14 @@ class ButtonBuilder implements Arrayable
     public function getAction(): ?string
     {
         return $this->action;
+    }
+
+    /**
+     * URL de destino do botão no formulário informado (ver ButtonRouteResolver).
+     */
+    public function url(FormBuilder $form): ?string
+    {
+        return app(ButtonRouteResolver::class)->resolve($this, $form);
     }
 
     /**
@@ -496,4 +494,3 @@ class ButtonBuilder implements Arrayable
         return new self($label, null, $icon, $action, true, $style, $type, false, $tooltip, $shortcut);
     }
 }
-

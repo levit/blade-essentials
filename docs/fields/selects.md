@@ -195,7 +195,7 @@ Interruptor visual baseado no controle `form-switch` do Bootstrap 5. Suporta tam
 | :--- | :--- | :--- | :--- |
 | `checked` | `bool\|string\|int\|null` | `false` | Define se o switch está ativado (`true`, `1`, `'1'`). |
 | `value` | `mixed` | `'1'` | Valor enviado no POST quando ativado. |
-| `size` | `string\|null` | `null` | Tamanho customizado (ex: `'lg'`). |
+| `size` | `string\|SizeEnum\|int\|null` | `null` | `'sm'`/`'lg'` (tamanho visual) ou um número (linhas visíveis, atributo HTML `size`). Outro valor gera `InvalidArgumentException`. |
 | *(Herança)* | [BaseFieldComponent](overview.md) | | `nameField`, `label`, `disabled`, `readonly`, etc. |
 
 ### Exemplos Práticos

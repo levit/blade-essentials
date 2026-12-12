@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
 use Illuminate\Support\Facades\Blade;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class FieldGroup1ComponentsTest extends TestCase
 {
@@ -53,15 +53,9 @@ class FieldGroup1ComponentsTest extends TestCase
         $this->assertStringContainsString('Aceito os termos', $html);
     }
 
-    public function test_checkbox_direct_view_rendering(): void
+    public function test_checkbox_without_name_renders_custom_classes(): void
     {
-        $html = view('components.field.checkbox', [
-            'id' => 'checkTodosModal',
-            'checkboxClass' => 'form-check-input m-0',
-            'wrapperClass' => 'd-flex justify-content-center',
-            'label' => 'Selecionar todos os listados',
-            'useOldValue' => false,
-        ])->render();
+        $html = Blade::render('<x-field.checkbox id="checkTodosModal" checkboxClass="form-check-input m-0" wrapperClass="d-flex justify-content-center" label="Selecionar todos os listados" :useOldValue="false" />');
 
         $this->assertStringContainsString('id="checkTodosModal"', $html);
         $this->assertStringContainsString('d-flex justify-content-center', $html);
@@ -109,8 +103,7 @@ class FieldGroup1ComponentsTest extends TestCase
         $this->assertStringContainsString('data-target-update="filtro_cidade"', $html);
         $this->assertStringContainsString('data-api-url="/api/cidades/:param"', $html);
         $this->assertStringContainsString('data-depends-on="filtro_pais"', $html);
-        $this->assertStringContainsString('buildApiUrl', $html);
-        $this->assertStringContainsString('resetCascade', $html);
+        $this->assertRendersScript($html, 'select', ['buildApiUrl', 'resetCascade']);
     }
 
     public function test_select_checkbox_component_renders_correctly(): void

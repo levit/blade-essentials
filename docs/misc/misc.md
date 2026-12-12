@@ -30,7 +30,7 @@ Gerenciador universal de ícones com detecção automática e suporte dinâmico 
 | :--- | :--- | :--- | :--- |
 | `icon` / `icone` | `string` | *(Obrigatório)* | Identificador do ícone (ex: `'calendar'`, `'bi-save'`, `'fa-user'`). |
 | `library` | `string\|null` | `null` | Força a biblioteca a ser utilizada. |
-| `color` | `string\|null` | `null` | Cor do ícone (`'primary'`, `'danger'`, `'muted'`, etc.). |
+| `color` | `string\|ColorEnum\|null` | `null` | Cor do ícone (`'primary'`, `'danger'`, `'muted'`, etc.). |
 | `size` | `string\|null` | `null` | Tamanho do ícone (`'sm'`, `'lg'`, `'xl'`, `'2x'`). |
 | `class` | `string\|null` | `null` | Classes CSS adicionais. |
 | `title` / `alt` | `string\|null` | `null` | Texto de acessibilidade e tooltip. |
@@ -46,11 +46,11 @@ Badge visual do Bootstrap.
 | Atributo | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
 | `label` | `string` | `''` | Texto do badge. |
-| `color` | `string` | `'primary'` | Cor temática do badge. |
+| `color` | `string\|BadgeColorEnum` | `'secondary'` | Cor temática do badge. |
 | `pill` | `bool` | `false` | Formato arredondado estilo pílula (`rounded-pill`). |
 | `icon` | `string\|null` | `null` | Ícone interno exibido no badge. |
 | `iconPosition` | `string` | `'left'` | Posição do ícone (`'left'` ou `'right'`). |
-| `size` | `string\|null` | `null` | Tamanho customizado. |
+| `size` | `string\|BadgeSizeEnum\|null` | `null` | `'sm'`, `'md'` ou `'lg'`. Outro valor gera `InvalidArgumentException`. |
 
 ---
 

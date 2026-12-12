@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
-use Select\Components\Components\Field\Input;
-use Select\Components\Components\Misc\Label;
+use Softtan\BladeEssentials\Components\Field\Input;
+use Softtan\BladeEssentials\Components\Misc\Label;
 use Illuminate\Support\Facades\Blade;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class LabelComponentTest extends TestCase
 {
@@ -107,4 +107,3 @@ class LabelComponentTest extends TestCase
         $this->assertFalse($labelNull->hasLabel());
     }
 }
-

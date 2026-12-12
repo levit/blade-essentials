@@ -16,8 +16,8 @@ Componente versátil de botão e link de ação. Suporta ícones com alinhamento
 | :--- | :--- | :--- | :--- |
 | `label` | `string` | `''` | Texto exibido no botão. |
 | `type` | `string` | `'button'` | Tipo HTML do botão (`'button'`, `'submit'`, `'reset'`). |
-| `color` | `string\|null` | `null` | Cor do botão Bootstrap (`'primary'`, `'secondary'`, `'success'`, `'danger'`, `'warning'`, `'info'`, `'light'`, `'dark'`). |
-| `size` | `string\|null` | `null` | Tamanho do botão (`'sm'`, `'lg'`). |
+| `color` | `string\|ColorEnum\|null` | `null` | Cor do botão Bootstrap (`'primary'`, `'secondary'`, `'success'`, `'danger'`, `'warning'`, `'info'`, `'light'`, `'dark'`, `'link'`) ou uma cor do tema da aplicação. Veja [Cores e tamanhos](../README.md#cores-e-tamanhos). |
+| `size` | `string\|SizeEnum\|null` | `null` (`sm`) | Tamanho do botão: `'sm'`, `'md'` (ou `'default'`/`'normal'`) ou `'lg'`. |
 | `icon` | `string\|null` | `null` | Ícone a exibir (ex: `'plus'`, `'trash'`, `'bi-save'`). |
 | `iconLibrary` | `string\|null` | `null` | Biblioteca do ícone (`feather`, `bootstrap`, etc.). |
 | `iconColor` | `string\|null` | `null` | Cor específica para o ícone. |

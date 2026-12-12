@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
+use Softtan\BladeEssentials\Support\Ui\Tokens;
+use BackedEnum;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -55,12 +57,15 @@ class InputGroup extends BaseFieldComponent
         bool $onlyView = false,
         public ?string $for = null,
         public string $class = '',
-        public ?string $size = null,
+        public string|BackedEnum|null $size = null,
         public bool $joined = false,
         public bool $solid = false,
         public mixed $prepend = null,
         public mixed $append = null,
     ) {
+        // Cores e tamanhos: texto ou enum, validados (Support\Ui\Tokens).
+        $this->size = Tokens::oneOf($this->size, 'size', ['sm', 'lg'], null);
+
         $resolvedFor = $id ?? $for;
         $this->for = $resolvedFor;
 
@@ -125,6 +130,6 @@ class InputGroup extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.input-group');
+        return view('blade-essentials::field.input-group');
     }
 }

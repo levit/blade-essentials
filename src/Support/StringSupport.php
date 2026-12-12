@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Support;
+namespace Softtan\BladeEssentials\Support;
 
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -10,7 +10,7 @@ use InvalidArgumentException;
 /**
  * Classe de Suporte para Manipulação de Strings.
  */
-class StringSupport
+final class StringSupport
 {
     /**
      * Lista padrão de siglas e termos que devem obrigatoriamente permanecer em maiúsculo.

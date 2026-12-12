@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Enums;
+namespace Softtan\BladeEssentials\Enums;
 
 enum BadgeColorEnum: string
 {
@@ -25,4 +25,3 @@ enum BadgeColorEnum: string
     case CYAN = 'cyan';
     case ORANGE = 'orange';
 }
-

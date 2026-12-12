@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
-use Select\Components\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -102,6 +102,6 @@ class Textarea extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.textarea');
+        return view('blade-essentials::field.textarea');
     }
 }

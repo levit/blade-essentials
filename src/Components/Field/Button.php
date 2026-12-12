@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
-use Select\Components\Enums\ComponentIdPrefixEnum;
-use Select\Components\Enums\IconeEnum;
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Support\Ui\Tokens;
+use BackedEnum;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Support\Icons\IconActionTranslator;
+use Softtan\BladeEssentials\Support\StringSupport;
+use Softtan\BladeEssentials\Support\UrlSupport;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -137,12 +140,12 @@ class Button extends Component
         ?string $id = null,
         public ?string $icon = null,
         public ?string $iconLibrary = null,
-        public ?string $iconColor = null,
+        public string|BackedEnum|null $iconColor = null,
         public string $iconClass = '',
-        public ?string $iconSize = null,
+        public string|BackedEnum|null $iconSize = null,
         public string $class = 'me-1',
-        public ?string $color = null,
-        public ?string $size = null,
+        public string|BackedEnum|null $color = null,
+        public string|BackedEnum|null $size = null,
         public string $type = 'button',
         public string $route = '',
         public ?string $href = null,
@@ -158,8 +161,15 @@ class Button extends Component
         string $shortcutModifier = 'Alt',
         public ?string $rotulo = null,
         public ?string $icone = null,
-        public ?string $variant = null,
+        public string|BackedEnum|null $variant = null,
     ) {
+        // Cores e tamanhos: texto ou enum, validados (Support\Ui\Tokens).
+        $this->color = Tokens::color($this->color, 'color', null);
+        $this->variant = Tokens::color($this->variant, 'variant', null);
+        $this->iconColor = Tokens::color($this->iconColor, 'iconColor', null);
+        $this->size = Tokens::oneOf($this->size, 'size', ['sm', 'md', 'lg', 'default', 'normal'], null);
+        $this->iconSize = Tokens::name($this->iconSize, 'iconSize', null);
+
         $this->label = StringSupport::hasValue($this->label) ? $this->label : ($this->rotulo ?? '');
         $this->icon = $this->icon ?? $this->icone;
         $this->color = $this->color ?? $this->variant;
@@ -167,14 +177,14 @@ class Button extends Component
         $this->showShortcut = $showShortcut;
         $this->shortcutModifier = $shortcutModifier;
         $hasExplicitName = StringSupport::hasValue($this->name) || StringSupport::hasValue($this->nameButton);
-        $this->name = $this->name ?? ($this->nameButton ?? StringSupport::nameRandom());
+        $this->name = $this->name ?? ($this->nameButton ?? ComponentIdPrefixEnum::BUTTON->generateName());
         $this->id = StringSupport::hasValue($id)
             ? (string) $id
             : ($hasExplicitName ? "btn_{$this->name}_id" : ComponentIdPrefixEnum::BUTTON->generateId());
         $this->route = $this->route !== '' ? $this->route : ((string) ($this->href ?: ($this->link ?: '')));
 
         // Resolução unificada de tooltip e texto acessível em português
-        $this->tooltipText = $this->tooltip ?: ($this->title ?: ($this->label ?: ($this->icon ? IconeEnum::translateAction($this->icon) : '')));
+        $this->tooltipText = $this->tooltip ?: ($this->title ?: ($this->label ?: ($this->icon ? IconActionTranslator::translate($this->icon) : '')));
         $this->altText = $this->alt ?: $this->tooltipText;
 
         $hasExplicitBtnClose = (bool) preg_match('/(^|\s)btn-close(\s|$)/', $this->class);
@@ -198,6 +208,8 @@ class Button extends Component
 
         if ($this->isDisabled) {
             $this->route = '';
+        } elseif ($this->route !== '') {
+            $this->route = UrlSupport::safeHref($this->route);
         }
 
         $this->routeMethod = $this->routeMethod ? strtoupper($this->routeMethod) : null;
@@ -240,8 +252,37 @@ class Button extends Component
     /**
      * Retorna a view para renderização do componente.
      */
+    /**
+     * Atributos HTML do botão/link (id, nome, textos acessíveis, atalho e estado desabilitado).
+     *
+     * @return array<string, string>
+     */
+    public function htmlAttributes(): array
+    {
+        $attributes = [
+            'id' => $this->id,
+            'name' => (string) $this->name,
+            'title' => $this->tooltipText,
+            'alt' => $this->altText,
+            'aria-label' => $this->tooltipText,
+        ];
+
+        if ($this->resolvedAccessKey) {
+            $attributes['accesskey'] = $this->resolvedAccessKey;
+        }
+        if ($this->resolvedShortcut) {
+            $attributes['data-shortcut'] = $this->resolvedShortcut;
+        }
+        if ($this->isDisabled) {
+            $attributes['tabindex'] = '-1';
+            $attributes['aria-disabled'] = 'true';
+        }
+
+        return $attributes;
+    }
+
     public function render(): View
     {
-        return view('components.field.button');
+        return view('blade-essentials::field.button');
     }
 }

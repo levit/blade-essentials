@@ -8,21 +8,6 @@
  */
 --}}
 
-@php
-    $attributes ??= new \Illuminate\View\ComponentAttributeBag;
-    $targetId ??= ($id ?? ($nameField ?? ($name ?? \Select\Components\Support\StringSupport::nameRandom())));
-    $id_image ??= 'preview_img_' . $targetId;
-    $id_container ??= 'preview_container_' . $targetId;
-    $id_placeholder ??= 'preview_placeholder_' . $targetId;
-    $title ??= 'Visualização da Imagem';
-    $placeholderText ??= 'Nenhuma imagem carregada';
-    $maxWidth ??= '260px';
-    $maxHeight ??= '120px';
-    $minHeight ??= '160px';
-    $src ??= null;
-    $alt ??= null;
-@endphp
-
 <div {{ $attributes->merge(['class' => 'field-image-wrapper']) }}>
     <div class="border rounded-3 p-3 bg-light text-start d-flex flex-column align-items-start justify-content-center h-100" style="min-height: {{ $minHeight }};">
         @if($title)

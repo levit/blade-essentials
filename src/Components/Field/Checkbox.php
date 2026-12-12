@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
-use Select\Components\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -57,6 +57,7 @@ class Checkbox extends BaseFieldComponent
      * @param bool $readonly Se o campo é apenas leitura.
      * @param bool $disabled Se o campo está desabilitado.
      * @param bool $onlyView Se o campo está em modo de visualização estrita.
+     * @param bool $showError Se exibe a mensagem de erro (desligado quando o checkbox é parte de um grupo).
      */
     public function __construct(
         ?string $nameField = null,
@@ -78,6 +79,7 @@ class Checkbox extends BaseFieldComponent
         bool $readonly = false,
         bool $disabled = false,
         bool $onlyView = false,
+        bool $showError = true,
     ) {
         parent::__construct(
             nameField: $nameField,
@@ -94,6 +96,7 @@ class Checkbox extends BaseFieldComponent
             readonly: $readonly,
             disabled: $disabled,
             onlyView: $onlyView,
+            showError: $showError,
         );
 
         $this->name = $this->nameField;
@@ -146,6 +149,6 @@ class Checkbox extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.checkbox');
+        return view('blade-essentials::field.checkbox');
     }
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Datatable;
+namespace Softtan\BladeEssentials\Components\Datatable;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
@@ -30,6 +30,6 @@ class Header extends Component
      */
     public function render(): View
     {
-        return view('components.datatable.header');
+        return view('blade-essentials::datatable.header');
     }
 }

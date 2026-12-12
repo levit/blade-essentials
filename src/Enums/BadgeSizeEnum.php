@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Enums;
+namespace Softtan\BladeEssentials\Enums;
 
 enum BadgeSizeEnum: string
 {
@@ -10,4 +10,3 @@ enum BadgeSizeEnum: string
     case MD = 'md';
     case LG = 'lg';
 }
-

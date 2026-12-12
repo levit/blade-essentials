@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Support\I18n;
+use Softtan\BladeEssentials\Support\StringSupport;
 use BackedEnum;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -103,17 +104,17 @@ class SelectCheckbox extends BaseFieldComponent
         string $inputClass = 'form-select',
         public mixed $options = [],
         public mixed $selected = [],
-        public string $placeholder = 'Selecione as opções',
+        public string $placeholder = I18n::AUTO,
         public int $maxDisplay = 2,
-        public string $allSelectedText = 'Todos selecionados',
+        public string $allSelectedText = I18n::AUTO,
         public bool $showActions = true,
-        public string $selectAllLabel = 'Selecionar Todos',
-        public string $clearLabel = 'Limpar',
+        public string $selectAllLabel = I18n::AUTO,
+        public string $clearLabel = I18n::AUTO,
         public string $selectClass = 'form-select text-start',
         public string $menuClass = '',
         public string $menuMaxHeight = '260px',
         public ?bool $searchable = null,
-        public string $searchPlaceholder = 'Buscar opção...',
+        public string $searchPlaceholder = I18n::AUTO,
         bool $useOldValue = true,
         mixed $value = null,
         ?bool $required = null,
@@ -123,6 +124,13 @@ class SelectCheckbox extends BaseFieldComponent
         bool $disabled = false,
         bool $onlyView = false,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->placeholder = (string) I18n::auto($this->placeholder, 'components.select_checkbox.placeholder');
+        $this->allSelectedText = (string) I18n::auto($this->allSelectedText, 'components.select_checkbox.all_selected');
+        $this->selectAllLabel = (string) I18n::auto($this->selectAllLabel, 'components.select_checkbox.select_all');
+        $this->clearLabel = (string) I18n::auto($this->clearLabel, 'components.select_checkbox.clear');
+        $this->searchPlaceholder = (string) I18n::auto($this->searchPlaceholder, 'components.select_checkbox.search');
+
         parent::__construct(
             nameField: $nameField,
             name: $name,
@@ -143,6 +151,11 @@ class SelectCheckbox extends BaseFieldComponent
         $resolvedRawName = (string) ($this->nameField ?? '');
         $this->cleanName = str_replace(['[]', '[', ']'], '', $resolvedRawName);
         $this->arrayNameField = str_ends_with($resolvedRawName, '[]') ? $resolvedRawName : "{$resolvedRawName}[]";
+
+        // O campo é sempre enviado como lista: considera também os erros dos itens (ex.: perfis.0).
+        if (!$this->hasError) {
+            $this->resolveErrors($this->arrayNameField);
+        }
 
         $this->isDisabled = $this->disabled || $this->readonly;
         if ($this->isDisabled) {
@@ -176,7 +189,7 @@ class SelectCheckbox extends BaseFieldComponent
         }
 
         $this->selectedStrings = array_map(
-            static fn(mixed $v): string => (string) ($v instanceof BackedEnum ? $v->value : $v),
+            static fn (mixed $v): string => (string) ($v instanceof BackedEnum ? $v->value : $v),
             $selectedList
         );
 
@@ -185,7 +198,7 @@ class SelectCheckbox extends BaseFieldComponent
         $this->selectedLabels = [];
 
         foreach ($this->options as $optVal => $optTxt) {
-            $strVal = (string) ($optVal instanceof BackedEnum ? $optVal->value : $optVal);
+            $strVal = (string) $optVal;
             if (in_array($strVal, $this->selectedStrings, true)) {
                 $this->selectedCount++;
                 $this->selectedLabels[] = (string) $optTxt;
@@ -221,6 +234,6 @@ class SelectCheckbox extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.select-checkbox');
+        return view('blade-essentials::field.select-checkbox');
     }
 }

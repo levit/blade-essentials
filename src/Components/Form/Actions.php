@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Form;
+namespace Softtan\BladeEssentials\Components\Form;
 
-use Select\Components\Support\Forms\ButtonBuilder;
-use Select\Components\Support\Forms\FormBuilder;
+use Softtan\BladeEssentials\Support\I18n;
+use Softtan\BladeEssentials\Support\Forms\ButtonBuilder;
+use Softtan\BladeEssentials\Support\Forms\FormBuilder;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
-use Throwable;
 
 /**
  * Componente Blade para Seção de Ações de Formulário (Actions).
  *
  * Renderiza o conjunto de botões de ação vinculados ao FormBuilder (salvar, cancelar, voltar, etc.)
- * com resolução dinâmica de rotas, chaves primárias e filtros de sessão preservados.
+ * com as rotas resolvidas pelo ButtonRouteResolver configurado.
  */
 class Actions extends Component
 {
@@ -27,9 +27,12 @@ class Actions extends Component
      */
     public function __construct(
         public ?FormBuilder $form = null,
-        public string $titulo = 'Opções',
+        public string $titulo = I18n::AUTO,
         public bool $useIconHeader = false,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->titulo = (string) I18n::auto($this->titulo, 'components.form.actions');
+
     }
 
     /**
@@ -43,42 +46,23 @@ class Actions extends Component
     }
 
     /**
-     * Resolve a URL ou rota de destino para um determinado botão de ação.
+     * URL de destino do botão. A regra fica no ButtonRouteResolver configurado
+     * (blade-essentials.form.button_route_resolver), não no componente.
      */
     public function resolveButtonRoute(ButtonBuilder $button): ?string
     {
-        if ($this->form === null) {
-            return null;
-        }
+        return $this->form === null ? null : $button->url($this->form);
+    }
 
-        $action = $button->getAction();
-        if ($action === null || $action === '') {
-            return null;
-        }
+    /**
+     * Valor de formmethod dos botões: só GET e POST são aceitos pelo HTML;
+     * PUT/PATCH/DELETE seguem por POST com o _method do formulário.
+     */
+    public function formMethod(): string
+    {
+        $method = strtoupper($this->form?->getMethod() ?? 'POST');
 
-        if (str_starts_with($action, 'http://') || str_starts_with($action, 'https://') || str_starts_with($action, '/')) {
-            return $action;
-        }
-
-        $baseRoute = (string) $this->form->getBaseRoute();
-        $sessionFiltersKey = str_replace('-', '_', $baseRoute) . '_filtros';
-
-        $primaryKey = null;
-        try {
-            $primaryKey = $this->form->getPrimaryKey();
-        } catch (Throwable) {
-            $primaryKey = null;
-        }
-
-        if ($button->getUsePrimaryKey() && !empty($primaryKey)) {
-            return route("{$baseRoute}.{$action}", $primaryKey);
-        }
-
-        if ($action === 'list' && session()->has($sessionFiltersKey)) {
-            return route("{$baseRoute}.list", session($sessionFiltersKey));
-        }
-
-        return route("{$baseRoute}.{$action}");
+        return in_array($method, ['GET', 'POST'], true) ? $method : 'POST';
     }
 
     /**
@@ -86,6 +70,6 @@ class Actions extends Component
      */
     public function render(): View
     {
-        return view('components.form.actions');
+        return view('blade-essentials::form.actions');
     }
 }

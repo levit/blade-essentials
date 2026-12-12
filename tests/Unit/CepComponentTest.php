@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ViewErrorBag;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class CepComponentTest extends TestCase
 {
     protected function setUp(): void
     {
         parent::setUp();
-        view()->share('errors', new ViewErrorBag);
+        view()->share('errors', new ViewErrorBag());
     }
 
     public function test_cep_component_renders_default_maxlength_of_nine(): void

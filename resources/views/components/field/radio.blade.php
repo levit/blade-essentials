@@ -1,7 +1,3 @@
-@php
-    $attributes ??= new \Illuminate\View\ComponentAttributeBag;
-@endphp
-
 <x-misc.label :label="$label" :required="$required" :labelClass="$labelClass" />
 
 @if($disabled && $value)
@@ -18,6 +14,7 @@
             @checked((string) $selected === (string) $optionValue)
             @disabled($isDisabled)
             @if($required) required @endif
+            {{ $ariaAttributes() }}
             {{ $attributes->merge(['class' => $baseRadioClasses ?? 'form-check-input']) }}
         />
 
@@ -27,8 +24,4 @@
     </div>
 @endforeach
 
-@if(($hasError ?? false) || (isset($errors) && ($errors->has($nameField ?? $name) || (!empty($dotName) && $errors->has($dotName)))))
-    <div class="text-danger small mt-1">
-        {{ $errorMessage ?: ($errors->first($nameField ?? $name) ?: $errors->first($dotName)) }}
-    </div>
-@endif
+@include('blade-essentials::field.partials.error', ['errorClass' => 'text-danger small mt-1'])

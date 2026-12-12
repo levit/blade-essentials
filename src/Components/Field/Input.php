@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Support\StringSupport;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -106,6 +106,6 @@ class Input extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.input');
+        return view('blade-essentials::field.input');
     }
 }

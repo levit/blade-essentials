@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
 use Illuminate\Contracts\View\View;
 
@@ -106,7 +106,7 @@ class Cep extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.cep', [
+        return view('blade-essentials::field.cep', [
             'resolvedSearchUrl' => $this->getResolvedSearchUrl(),
         ]);
     }

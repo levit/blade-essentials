@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -49,10 +50,14 @@ class Tags extends BaseFieldComponent
         bool $readonly = false,
         bool $disabled = false,
         bool $onlyView = false,
-        public ?string $placeholder = 'Digite uma palavra-chave e tecle vírgula (,) ou ponto e vírgula (;)...',
+        public ?string $placeholder = I18n::AUTO,
         public int|string|null $maxTags = null,
-        public ?string $helpText = 'Digite e pressione vírgula (,) ou ponto e vírgula (;) para separar as palavras-chave.',
+        public ?string $helpText = I18n::AUTO,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->placeholder = I18n::auto($this->placeholder, 'components.tags.placeholder');
+        $this->helpText = I18n::auto($this->helpText, 'components.tags.help');
+
         parent::__construct(
             nameField: $nameField,
             name: $name,
@@ -69,6 +74,10 @@ class Tags extends BaseFieldComponent
             disabled: $disabled,
             onlyView: $onlyView,
         );
+
+        // Nome padrão para quando o campo é usado sem name (o id continua único).
+        $this->nameField ??= 'tags';
+        $this->name = $this->nameField;
 
         $rawVal = $this->resolvedValue;
 
@@ -115,6 +124,6 @@ class Tags extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.tags');
+        return view('blade-essentials::field.tags');
     }
 }

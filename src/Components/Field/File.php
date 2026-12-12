@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -54,12 +55,12 @@ class File extends BaseFieldComponent
         bool $useOldValue = true,
         mixed $value = null,
         public ?string $accept = null,
-        public string $buttonText = 'Selecionar arquivo',
+        public string $buttonText = I18n::AUTO,
         public string $buttonIcon = 'upload',
         public int|string $maxSize = '5',
         public bool $hasFile = false,
         public bool $allowRemove = true,
-        public string $removeText = 'Remover arquivo',
+        public string $removeText = I18n::AUTO,
         public string $removeIcon = 'trash',
         public ?string $targetPreviewId = null,
         public bool $showFileName = true,
@@ -71,6 +72,10 @@ class File extends BaseFieldComponent
         bool $disabled = false,
         bool $onlyView = false,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->buttonText = (string) I18n::auto($this->buttonText, 'components.file.button');
+        $this->removeText = (string) I18n::auto($this->removeText, 'components.file.remove');
+
         parent::__construct(
             nameField: $nameField,
             name: $name,
@@ -91,6 +96,9 @@ class File extends BaseFieldComponent
         $this->isDisabled = $this->disabled || $this->readonly;
         $this->accept ??= 'image/png,image/jpeg,image/webp,image/svg+xml';
         $this->targetPreviewId ??= (string) ($this->nameField ?? '');
+        // Nome padrão para quando o campo é usado sem name (o id continua único).
+        $this->nameField ??= 'file';
+        $this->name = $this->nameField;
         $this->visibleButtons = filter_var($this->visibleButtons, FILTER_VALIDATE_BOOLEAN);
         $this->allowRemove = filter_var($this->allowRemove, FILTER_VALIDATE_BOOLEAN);
         $this->hasFile = filter_var($this->hasFile, FILTER_VALIDATE_BOOLEAN);
@@ -115,6 +123,6 @@ class File extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.file');
+        return view('blade-essentials::field.file');
     }
 }

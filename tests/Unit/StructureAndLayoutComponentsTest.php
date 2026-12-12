@@ -2,28 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
-use Select\Components\Enums\ButtonStyleEnum;
-use Select\Components\Enums\ButtonTypeEnum;
-use Select\Components\Support\Forms\ButtonBuilder;
-use Select\Components\Support\Forms\FormBuilder;
-use Select\Components\Support\FormSupport;
-use Select\Components\Components\Box\Col as BoxCol;
-use Select\Components\Components\Box\Content as BoxContent;
-use Select\Components\Components\Box\Row as BoxRow;
-use Select\Components\Components\Form\Actions as FormActions;
-use Select\Components\Components\Form\Form as FormComponent;
-use Select\Components\Components\Maps as MapsComponent;
-use Select\Components\Components\Modal\Content as ModalContent;
-use Select\Components\Components\Modal\Modal as ModalComponent;
-use Select\Components\Components\Window\Content as WindowContent;
-use Select\Components\Components\Window\Crud as WindowCrud;
-use Select\Components\Components\Window\Header as WindowHeader;
+use Softtan\BladeEssentials\Enums\ButtonStyleEnum;
+use Softtan\BladeEssentials\Enums\ButtonTypeEnum;
+use Softtan\BladeEssentials\Support\Forms\ButtonBuilder;
+use Softtan\BladeEssentials\Support\Forms\FormBuilder;
+use Softtan\BladeEssentials\Support\FormSupport;
+use Softtan\BladeEssentials\Components\Box\Col as BoxCol;
+use Softtan\BladeEssentials\Components\Form\Actions as FormActions;
+use Softtan\BladeEssentials\Components\Form\Form as FormComponent;
+use Softtan\BladeEssentials\Components\Maps as MapsComponent;
+use Softtan\BladeEssentials\Components\Modal\Modal as ModalComponent;
+use Softtan\BladeEssentials\Components\Window\Crud as WindowCrud;
+use Softtan\BladeEssentials\Components\Window\Header as WindowHeader;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class StructureAndLayoutComponentsTest extends TestCase
 {
@@ -74,14 +70,9 @@ class StructureAndLayoutComponentsTest extends TestCase
         $this->assertStringContainsString('Slot Interno', $html);
     }
 
-    public function test_box_content_direct_view_rendering(): void
+    public function test_box_content_renders_custom_id_and_title(): void
     {
-        $html = view('components.box.content', [
-            'name' => 'direto',
-            'id' => 'box_direto_id',
-            'title' => 'Box Direta',
-            'slot' => 'Conteúdo Direto',
-        ])->render();
+        $html = Blade::render('<x-box.content name="direto" id="box_direto_id" title="Box Direta">Conteúdo Direto</x-box.content>');
 
         $this->assertStringContainsString('id="box_direto_id"', $html);
         $this->assertStringContainsString('Box Direta', $html);
@@ -102,14 +93,9 @@ class StructureAndLayoutComponentsTest extends TestCase
         $this->assertStringContainsString('Linha interna', $html);
     }
 
-    public function test_box_row_direct_view_rendering(): void
+    public function test_box_row_renders_custom_id_and_spacing(): void
     {
-        $html = view('components.box.row', [
-            'name' => 'row_teste',
-            'id' => 'row_custom_id',
-            'bottom_space' => 'mb-2',
-            'slot' => 'Linha Direta',
-        ])->render();
+        $html = Blade::render('<x-box.row name="row_teste" id="row_custom_id" bottom_space="mb-2">Linha Direta</x-box.row>');
 
         $this->assertStringContainsString('id="row_custom_id"', $html);
         $this->assertStringContainsString('mb-2', $html);
@@ -208,14 +194,9 @@ class StructureAndLayoutComponentsTest extends TestCase
         $this->assertStringContainsString('data-bs-keyboard="false"', $html);
     }
 
-    public function test_modal_content_component_direct_rendering(): void
+    public function test_modal_content_renders_custom_id_and_color(): void
     {
-        $html = view('components.modal.content', [
-            'id' => 'customModalContent',
-            'title' => 'Conteúdo Parcial',
-            'color' => 'danger',
-            'slot' => 'Corpo do modal em perigo',
-        ])->render();
+        $html = Blade::render('<x-modal.content id="customModalContent" title="Conteúdo Parcial" color="danger">Corpo do modal em perigo</x-modal.content>');
 
         $this->assertStringContainsString('id="customModalContent"', $html);
         $this->assertStringContainsString('bg-danger text-white', $html);
@@ -308,12 +289,12 @@ class StructureAndLayoutComponentsTest extends TestCase
         $this->expectException(\Throwable::class);
         $this->expectExceptionMessage("A variável 'form' deve ser fornecida para construção do formulário.");
 
-        view('components.window.crud')->render();
+        Blade::render('<x-window.crud />');
     }
 
     public function test_window_crud_initializes_active_form_and_getters(): void
     {
-        $formBuilder = new class extends FormBuilder {
+        $formBuilder = new class () extends FormBuilder {
             public function __construct()
             {
                 $this->setTitle('Cadastro de Concurso');
@@ -343,14 +324,12 @@ class StructureAndLayoutComponentsTest extends TestCase
 
         $formBuilder = FormBuilder::create('Novo Cadastro', 'Criar Registro', 'usuarios');
 
-        $html = view('components.window.crud', [
+        $html = view('blade-essentials::window.crud', [
             'form' => $formBuilder,
             'slot' => '<input type="text" name="nome" id="input_nome" />',
         ])->render();
 
-        $this->assertStringContainsString('aplicarFocoPrimeiroCampo', $html);
-        $this->assertStringContainsString('input:not([type="hidden"])', $html);
-        $this->assertStringContainsString('button:not([disabled])', $html);
+        $this->assertRendersScript($html, 'crud-focus', ['aplicarFocoPrimeiroCampo', 'input:not([type="hidden"])', 'button:not([disabled])']);
     }
 
     // ==========================================
@@ -406,7 +385,7 @@ class StructureAndLayoutComponentsTest extends TestCase
 
     public function test_form_actions_resolves_buttons_and_routes(): void
     {
-        $formBuilder = new class extends FormBuilder {
+        $formBuilder = new class () extends FormBuilder {
             public function __construct()
             {
                 $this->setBaseRoute('usuarios');
@@ -437,7 +416,7 @@ class StructureAndLayoutComponentsTest extends TestCase
 
     public function test_form_actions_uses_post_as_html_method_for_spoofed_methods(): void
     {
-        $formBuilder = FormBuilder::edit('Editar Usuário', 'Editar', new class extends Model {}, 'usuarios', 1);
+        $formBuilder = FormBuilder::edit('Editar Usuário', 'Editar', new class () extends Model {}, 'usuarios', 1);
         $formBuilder->addButton(ButtonBuilder::submit('Atualizar', '/atualizar-usuario'));
 
         $html = Blade::render(
@@ -458,13 +437,19 @@ class StructureAndLayoutComponentsTest extends TestCase
     {
         $html = Blade::render(
             '<x-maps name="local" height="400px" width="100%" latitude="-23.55052" longitude="-46.633308" zoom="15" />'
+            . "\n@stack('styles')\n@stack('scripts')"
         );
 
         $this->assertStringContainsString('id="maps_local_id_wrapper"', $html);
+        $this->assertStringContainsString('data-be-maps-reload="maps_local_id"', $html);
+        $this->assertStringNotContainsString('onclick=', $html);
+        $this->assertStringContainsString('unpkg.com/leaflet@1.9.4/dist/leaflet.js', $html);
         $this->assertStringContainsString('id="container_maps_local_id"', $html);
         $this->assertStringContainsString('height: 400px;', $html);
         $this->assertStringContainsString('width: 100%;', $html);
-        $this->assertStringContainsString('recarregarMapa_maps_local_id', $html);
+        $this->assertStringContainsString('data-be-maps="{&quot;id&quot;:&quot;maps_local_id&quot;', $html);
+        $this->assertStringContainsString('&quot;lat&quot;:-23.55052', $html);
+        $this->assertRendersScript($html, 'maps', ['recarregarMapa_', 'escapeHtml']);
         $this->assertStringContainsString('OpenStreetMap', $html);
     }
 
@@ -490,29 +475,26 @@ class StructureAndLayoutComponentsTest extends TestCase
         $this->assertSame('Polo Central', $addressData['titulo']);
     }
 
-    public function test_maps_direct_view_rendering(): void
+    public function test_maps_renders_custom_id_and_height(): void
     {
-        $html = view('components.maps', [
-            'name' => 'direto_mapa',
-            'id' => 'maps_direto_id',
-            'height' => '300px',
-            'showToolbar' => true,
-        ])->render();
+        $html = Blade::render('<x-maps name="direto_mapa" id="maps_direto_id" height="300px" :showToolbar="true" />');
 
         $this->assertStringContainsString('id="container_maps_direto_id"', $html);
         $this->assertStringContainsString('height: 300px;', $html);
     }
 
-    public function test_component_id_prefix_enum_generates_random_id(): void
+    public function test_component_id_prefix_enum_generates_sequential_id(): void
     {
-        $id1 = \Select\Components\Enums\ComponentIdPrefixEnum::INPUT->generateId();
-        $id2 = \Select\Components\Enums\ComponentIdPrefixEnum::INPUT->generateId();
+        $id1 = \Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum::INPUT->generateId();
+        $id2 = \Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum::INPUT->generateId();
 
         $this->assertStringStartsWith('input_', $id1);
         $this->assertStringEndsWith('_id', $id1);
         $this->assertNotSame($id1, $id2);
+        $this->assertSame('input_1_id', $id1);
+        $this->assertSame('input_2_id', $id2);
 
-        $idCol = \Select\Components\Enums\ComponentIdPrefixEnum::COL->generateId();
+        $idCol = \Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum::COL->generateId();
         $this->assertStringStartsWith('col_', $idCol);
         $this->assertStringEndsWith('_id', $idCol);
     }
@@ -520,7 +502,7 @@ class StructureAndLayoutComponentsTest extends TestCase
     public function test_component_id_respects_explicit_id(): void
     {
         $custom = 'meu_id_customizado';
-        $resolved = \Select\Components\Enums\ComponentIdPrefixEnum::SELECT->generateId($custom);
+        $resolved = \Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum::SELECT->generateId($custom);
 
         $this->assertSame($custom, $resolved);
 

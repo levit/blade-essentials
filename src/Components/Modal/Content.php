@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Modal;
+namespace Softtan\BladeEssentials\Components\Modal;
 
+use Softtan\BladeEssentials\Support\Ui\Tokens;
+use BackedEnum;
+use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -72,27 +75,36 @@ class Content extends Component
         public string $title = '',
         public string $titleClass = '',
         public ?string $icon = null,
-        public ?string $iconColor = null,
+        public string|BackedEnum|null $iconColor = null,
         public string $iconClass = 'me-2 fs-5',
-        public string $color = 'primary',
+        public string|BackedEnum|null $color = 'primary',
         public ?string $headerClass = null,
         public string $bodyClass = '',
         public string $footerClass = 'bg-light border-top',
         public string $contentClass = 'border shadow-lg',
         public bool $showHeader = true,
         public bool $dismissible = true,
-        public string $closeLabel = 'Fechar',
+        public string $closeLabel = I18n::AUTO,
         public bool $rawBody = false,
         public ?string $formAction = null,
         public string $formMethod = 'POST',
         public ?string $formEnctype = null,
         public ?string $cancelLabel = null,
-        public string $cancelColor = 'secondary',
+        public string|BackedEnum|null $cancelColor = 'secondary',
         public ?string $cancelIcon = null,
         public ?string $submitLabel = null,
-        public string $submitColor = 'primary',
+        public string|BackedEnum|null $submitColor = 'primary',
         public ?string $submitIcon = null,
     ) {
+        // Cores e tamanhos: texto ou enum, validados (Support\Ui\Tokens).
+        $this->iconColor = Tokens::color($this->iconColor, 'iconColor', null);
+        $this->color = Tokens::color($this->color, 'color', 'primary');
+        $this->cancelColor = Tokens::color($this->cancelColor, 'cancelColor', 'secondary');
+        $this->submitColor = Tokens::color($this->submitColor, 'submitColor', 'primary');
+
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->closeLabel = (string) I18n::auto($this->closeLabel, 'components.common.close');
+
         $this->id = $id ?? ($this->name ? "content_{$this->name}" : null);
         $this->labelId = $labelId ?? ($this->id ? "{$this->id}Label" : null);
 
@@ -134,6 +146,6 @@ class Content extends Component
      */
     public function render(): View
     {
-        return view('components.modal.content');
+        return view('blade-essentials::modal.content');
     }
 }

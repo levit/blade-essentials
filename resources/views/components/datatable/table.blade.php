@@ -1,19 +1,6 @@
+@use('Softtan\BladeEssentials\Support\I18n')
 @php
-    $id = $id ?? 'datatable_' . \Select\Components\Support\StringSupport::nameRandom();
-    $headers = collect($headers ?? [])->all();
-    $isEmpty = $isEmpty ?? (isset($qtdRegistros) && $qtdRegistros === 0);
-    $emptyMessage = $emptyMessage ?? 'Nenhum registro encontrado.';
-    $card = $card ?? true;
-    $jsDatatable = $jsDatatable ?? true;
-    $tbodyId = $tbodyId ?? null;
-    $theadClass = $theadClass ?? null;
-    $responsiveClass = $responsiveClass ?? 'd-inline-block w-100 table-responsive';
-    $responsiveStyle = $responsiveStyle ?? null;
-    $items = $items ?? null;
-    $defaultOptions = $defaultOptions ?? [];
-    $datatableOptions = $datatableOptions ?? [];
-    $class = $class ?? '';
-    $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+    $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
 @endphp
 
 @if($card)
@@ -23,31 +10,12 @@
         <div class="{{ $responsiveClass }}" @if($responsiveStyle) style="{{ $responsiveStyle }}" @endif>
             <table id="{{ $id }}" {{ $attributes->class(['table table-bordered table-hover align-middle', $class]) }}>
 
-                @if(!empty($headers))
+                @if($columns !== [])
                     <thead @if($theadClass) class="{{ $theadClass }}" @endif>
                         <tr>
-                            @foreach($headers as $header)
-                                @php
-                                    $thClasses = array_filter([
-                                        is_array($header) ? ($header['class'] ?? null) : null,
-                                        is_array($header) && isset($header['align']) ? 'text-' . $header['align'] : null,
-                                    ]);
-                                    $thAttrs = [];
-                                    if (!empty($thClasses)) {
-                                        $thAttrs[] = 'class="' . e(implode(' ', $thClasses)) . '"';
-                                    }
-                                    if (is_array($header) && isset($header['width'])) {
-                                        $thAttrs[] = 'style="width: ' . e($header['width']) . ';"';
-                                    }
-                                    $thAttrString = !empty($thAttrs) ? ' ' . implode(' ', $thAttrs) : '';
-                                @endphp
-                                <th{!! $thAttrString !!}>
-                                    @if(is_array($header) && isset($header['html']))
-                                        {!! $header['html'] !!}
-                                    @else
-                                        {{ is_array($header) ? ($header['label'] ?? '') : $header }}
-                                    @endif
-                                </th>
+                            @foreach($columns as $column)
+                                {{-- Texto é escapado; Htmlable (ou a chave 'html' do array) sai como está. --}}
+                                <th {{ $column->attributes() }}>{{ $column->label() }}</th>
                             @endforeach
                         </tr>
                     </thead>
@@ -55,7 +23,7 @@
 
                 <tbody @if($tbodyId) id="{{ $tbodyId }}" @endif>
                     @if ($isEmpty)
-                        <x-datatable.empty :colspan="count($headers) ?: 1" :message="$emptyMessage" />
+                        <x-datatable.empty :colspan="count($columns) ?: 1" :message="$emptyMessage" />
                     @else
                         {{ $slot }}
                     @endif
@@ -72,9 +40,10 @@
             <div class="card-footer bg-transparent border-top d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 py-3 px-3">
                 <div class="text-muted small">
                     @if ($items instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator)
-                        Mostrando <strong>{{ $items->firstItem() }}</strong> até <strong>{{ $items->lastItem() }}</strong> de <strong>{{ $items->total() }}</strong> registros
+                        {{-- Números escapados; só o texto da tradução (controlado pelo desenvolvedor) sai sem escape. --}}
+                        {!! I18n::get('components.datatable.pagination', ['first' => '<strong>'.e($items->firstItem()).'</strong>', 'last' => '<strong>'.e($items->lastItem()).'</strong>', 'total' => '<strong>'.e($items->total()).'</strong>']) !!}
                     @else
-                        Mostrando <strong>{{ $items->firstItem() }}</strong> até <strong>{{ $items->lastItem() }}</strong> registros
+                        {!! I18n::get('components.datatable.pagination_simple', ['first' => '<strong>'.e($items->firstItem()).'</strong>', 'last' => '<strong>'.e($items->lastItem()).'</strong>']) !!}
                     @endif
                 </div>
                 <div class="datatable-pagination">
@@ -91,12 +60,12 @@
 {{-- Scripts do DataTable --}}
 @once
     @php
-        $dtCss = \Select\Components\Support\AssetSupport::url('simple_datatables.css');
-        $dtJs = \Select\Components\Support\AssetSupport::url('simple_datatables.js');
+        $dtCss = \Softtan\BladeEssentials\Support\AssetSupport::url('simple_datatables.css');
+        $dtJs = \Softtan\BladeEssentials\Support\AssetSupport::url('simple_datatables.js');
     @endphp
     @if($dtCss)
         @push('styles')
-            <link href="{{ $dtCss }}" rel="stylesheet" />
+            <link @essentialsNonce href="{{ $dtCss }}" rel="stylesheet" />
         @endpush
     @endif
 
@@ -106,7 +75,7 @@
         @endif
         <script @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif>
             document.addEventListener("DOMContentLoaded", function () {
-                const dataTable = document.getElementById('{{ $id }}');
+                const dataTable = document.getElementById(@js($id));
                 if (dataTable) {
                     const options = @json($defaultOptions);
                     const mergedOptions = Object.assign({}, options, @json($datatableOptions));

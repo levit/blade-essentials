@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Misc;
+namespace Softtan\BladeEssentials\Components\Misc;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
@@ -38,20 +38,20 @@ class Messages extends Component
     /**
      * Retorna as mensagens flash ativas da sessão mapeadas com tipos e metadados.
      *
-     * @return array<int, array{type: \Select\Components\Enums\MessageTypeEnum, message: string, class: string, icon: string}>
+     * @return array<int, array{type: \Softtan\BladeEssentials\Enums\MessageTypeEnum, message: string, class: string, icon: string}>
      */
     public function flashMessages(): array
     {
         $messages = [];
 
-        foreach (\Select\Components\Enums\MessageTypeEnum::cases() as $type) {
+        foreach (\Softtan\BladeEssentials\Enums\MessageTypeEnum::cases() as $type) {
             $flashMessage = session($type->value);
 
-            if (! $flashMessage && $type === \Select\Components\Enums\MessageTypeEnum::ERROR) {
+            if (! $flashMessage && $type === \Softtan\BladeEssentials\Enums\MessageTypeEnum::ERROR) {
                 $flashMessage = session('error');
             }
 
-            if (! $flashMessage && $type === \Select\Components\Enums\MessageTypeEnum::SUCCESS) {
+            if (! $flashMessage && $type === \Softtan\BladeEssentials\Enums\MessageTypeEnum::SUCCESS) {
                 $flashMessage = session('status');
             }
 
@@ -81,6 +81,6 @@ class Messages extends Component
      */
     public function render(): View
     {
-        return view('components.misc.messages');
+        return view('blade-essentials::misc.messages');
     }
 }

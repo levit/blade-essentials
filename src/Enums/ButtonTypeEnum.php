@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Enums;
+namespace Softtan\BladeEssentials\Enums;
 
 enum ButtonTypeEnum: string
 {
@@ -11,4 +11,3 @@ enum ButtonTypeEnum: string
     case RESET = 'reset';
     case LINK = 'link';
 }
-

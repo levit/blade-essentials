@@ -1,45 +1,65 @@
 {
     "name": "softtan/blade-essentials",
-    "description": "Biblioteca corporativa de componentes Blade para Laravel.",
+    "description": "Biblioteca de componentes Blade para Laravel.",
     "license": "proprietary",
     "type": "library",
     "require": {
-        "php": ">=8.3",
-        "illuminate/contracts": "^11.0|^12.0|^13.0",
-        "illuminate/support": "^11.0|^12.0|^13.0",
-        "illuminate/view": "^11.0|^12.0|^13.0"
+        "php": "^8.6",
+        "illuminate/contracts": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/routing": "^13.0",
+        "illuminate/support": "^13.0",
+        "illuminate/view": "^13.0"
     },
     "require-dev": {
+        "infection/infection": "^0.35.15",
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.0",
         "mockery/mockery": "^1.6",
-        "orchestra/testbench": "^9.0|^10.0",
-        "phpunit/phpunit": "^11.0|^12.0|^13.0"
+        "orchestra/testbench": "^11.0",
+        "phpunit/phpunit": "^13.0"
     },
     "suggest": {
-        "illuminate/database": "Permite inferir regras de validação e preenchimento automático a partir de Models Eloquent (^11.0|^12.0|^13.0)."
+        "illuminate/database": "Permite inferir regras de validação e preenchimento automático a partir de Models Eloquent (^13.0)."
     },
     "autoload": {
         "psr-4": {
-            "Select\\Components\\": "src/"
+            "Softtan\\BladeEssentials\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Select\\Components\\Tests\\": "tests/"
+            "Softtan\\BladeEssentials\\Tests\\": "tests/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Select\\Components\\SelectComponentsServiceProvider"
+                "Softtan\\BladeEssentials\\BladeEssentialsServiceProvider"
             ]
         }
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "infection/extension-installer": false
+        }
     },
     "scripts": {
-        "test": "vendor/bin/phpunit"
+        "test": "phpunit",
+        "test:coverage": [
+            "@php -d pcov.enabled=1 vendor/bin/phpunit --coverage-text --only-summary-for-coverage-text --coverage-clover build/coverage/clover.xml",
+            "@php tests/tools/coverage-check.php build/coverage/clover.xml 70"
+        ],
+        "mutation": "@php -d pcov.enabled=1 vendor/bin/infection --threads=max --no-progress --filter=src/Support/Forms/Required/,src/Support/Forms/FieldName.php,src/Support/UrlSupport.php,src/Support/I18n.php",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "format": "pint",
+        "format:check": "pint --test",
+        "check": [
+            "@format:check",
+            "@analyse",
+            "@test"
+        ]
     },
-    "minimum-stability": "dev",
     "prefer-stable": true
 }

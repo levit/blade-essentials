@@ -1,6 +1,6 @@
 # 🖥️ Janelas e Módulos CRUD (`<x-window.*>`)
 
-O namespace `<x-window.*>` organiza a estrutura de páginas de administração corporativa, telas de cadastro e fluxos CRUD completos.
+O namespace `<x-window.*>` organiza a estrutura de páginas administrativas, telas de cadastro e fluxos CRUD completos.
 
 Componentes do namespace:
 * [`<x-window.header>`](#x-windowheader)

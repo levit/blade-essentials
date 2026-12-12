@@ -59,7 +59,7 @@ A documentação está organizada por domínios de componentes:
 ### 3. [Layout, Grid e Cards (`<x-box.*>`)](box/box.md)
 * `<x-box.row>` - Linha do grid Bootstrap (`.row`) com espaçamentos parametrizáveis.
 * `<x-box.col>` - Coluna responsiva (`.col-*`) com suporte granular a breakpoints (`xs`, `sm`, `md`, `lg`, `xl`, `xxl`).
-* `<x-box.content>` - Card corporativo completo com cabeçalho, cores temáticas, ações laterais e colapso dinâmico (expandir/recolher).
+* `<x-box.content>` - Card completo com cabeçalho, cores temáticas, ações laterais e colapso dinâmico (expandir/recolher).
 
 ---
 
@@ -101,9 +101,14 @@ A documentação está organizada por domínios de componentes:
 
 ---
 
+### 9. [Arquitetura e Extensão](arquitetura.md)
+* Organização interna (SOLID/GRASP), serviços do container, como adicionar uma fonte de `required` e como os scripts são entregues.
+
+---
+
 ## ⚡ Requisitos de Layout (Stacks Blade)
 
-Muitos componentes do **Blade Essentials** injetam dependências de estilos e scripts através das diretivas `@push('styles')` e `@push('scripts')`.
+Muitos componentes do **Blade Essentials** injetam dependências de estilos e scripts através das diretivas `@push('styles')` e `@push('scripts')`. Os scripts próprios do pacote são arquivos externos (`resources/js`), carregados uma única vez por página e cacheados pelo navegador. Veja [Arquitetura](arquitetura.md) e a seção *Scripts do pacote* do [README](../README.md).
 Para que todos os componentes funcionem com perfeição, certifique-se de que o layout principal da sua aplicação (ex: `resources/views/layouts/app.blade.php`) contenha as seguintes pilhas:
 
 ```blade
@@ -135,3 +140,22 @@ Para que todos os componentes funcionem com perfeição, certifique-se de que o 
 </body>
 </html>
 ```
+
+---
+
+## Cores e tamanhos
+
+Os parâmetros de cor (`color`, `iconColor`, `titleColor`, `submitColor`, `cancelColor`, `badgeColor`, `dotColor`) e de tamanho (`size`, `iconSize`) aceitam texto ou enum:
+
+```blade
+<x-field.button label="Salvar" :color="\Softtan\BladeEssentials\Enums\ColorEnum::SUCCESS" :size="\Softtan\BladeEssentials\Enums\SizeEnum::LG" />
+<x-field.button label="Salvar" color="success" size="lg" />   {{-- equivalente --}}
+```
+
+- **Cores:** qualquer nome de cor do tema, inclusive cores próprias da aplicação (`brand`, `primary-subtle`). Só letras, dígitos e hífen: `color="primary d-none"` gera `InvalidArgumentException`.
+- **Tamanhos:** cada componente aceita uma lista fechada (botão: `sm`, `md`, `lg`; modal: `sm`, `lg`, `xl`, `fullscreen`...; kbd: `xs`, `sm`, `md`; switch e input-group: `sm`, `lg`). Um valor fora da lista gera `InvalidArgumentException` com os valores aceitos, em vez de ser ignorado em silêncio.
+
+## Ids dos componentes
+
+Sem `id` nem `name`, os componentes recebem ids sequenciais por requisição (`row_1_id`, `row_2_id`, `btn_1_id`). A mesma página gera sempre o mesmo HTML, o que mantém o Livewire estável entre atualizações e permite cache e testes determinísticos. Informe `id` sempre que um script ou CSS precisar selecionar o elemento.
+

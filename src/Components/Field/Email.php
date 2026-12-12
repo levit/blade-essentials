@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -35,6 +36,16 @@ class Email extends BaseFieldComponent
     public bool $strictTld;
 
     /**
+     * Mensagem exibida no navegador quando o formato do e-mail é inválido.
+     */
+    public string $formatErrorMessage;
+
+    /**
+     * Mensagem exibida no navegador quando o campo obrigatório está vazio.
+     */
+    public string $requiredErrorMessage;
+
+    /**
      * Cria uma nova instância do componente Email.
      *
      * @param string|null $nameField Nome do campo no formulário.
@@ -60,7 +71,7 @@ class Email extends BaseFieldComponent
         ?string $nameField = null,
         ?string $name = null,
         ?string $id = null,
-        ?string $label = 'E-mail',
+        ?string $label = I18n::AUTO,
         string $labelClass = 'small mb-1',
         string $inputClass = 'form-control',
         bool $useOldValue = true,
@@ -80,7 +91,7 @@ class Email extends BaseFieldComponent
             nameField: $nameField,
             name: $name,
             id: $id,
-            label: $label,
+            label: I18n::auto($label, 'components.email.label'),
             labelClass: $labelClass,
             inputClass: $inputClass,
             useOldValue: $useOldValue,
@@ -93,10 +104,16 @@ class Email extends BaseFieldComponent
             onlyView: $onlyView,
         );
 
-        $this->placeholder = $placeholder ?? 'exemplo@dominio.com';
+        // Nome padrão para quando o campo é usado sem name (o id continua único).
+        $this->nameField ??= 'email';
+        $this->name = $this->nameField;
+
+        $this->placeholder = $placeholder ?? I18n::get('components.email.placeholder');
         $this->errorMessageCustom = $errorMessageCustom;
         $this->enableSuggestion = $enableSuggestion;
         $this->strictTld = $strictTld;
+        $this->formatErrorMessage = $errorMessageCustom ?? I18n::get('components.email.invalid');
+        $this->requiredErrorMessage = I18n::get('components.email.required');
     }
 
     /**
@@ -104,6 +121,15 @@ class Email extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.email');
+        return view('blade-essentials::field.email');
+    }
+
+    /**
+     * Reaproveita o bloco de feedback que a validação no navegador também usa,
+     * para que servidor e navegador escrevam a mensagem no mesmo lugar.
+     */
+    protected function resolveErrorId(): string
+    {
+        return "{$this->id}_feedback";
     }
 }

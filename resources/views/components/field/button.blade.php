@@ -1,29 +1,4 @@
-@php
-    $attributes ??= new \Illuminate\View\ComponentAttributeBag;
-
-    $baseAttrs = [
-        'id' => $id,
-        'name' => $name,
-        'title' => $tooltipText,
-        'alt' => $altText,
-        'aria-label' => $tooltipText,
-    ];
-
-    if ($resolvedAccessKey) {
-        $baseAttrs['accesskey'] = $resolvedAccessKey;
-    }
-    if ($resolvedShortcut) {
-        $baseAttrs['data-shortcut'] = $resolvedShortcut;
-    }
-
-    $mergedAttributes = $attributes->merge($baseAttrs);
-    if ($isDisabled) {
-        $mergedAttributes = $mergedAttributes->merge([
-            'tabindex' => '-1',
-            'aria-disabled' => 'true',
-        ]);
-    }
-@endphp
+@php($mergedAttributes = $attributes->merge($htmlAttributes()))
 
 @if ($isButton)
     <button {{ $mergedAttributes->class([$closeClass, $class, $btnBaseClass, $sizeClass, $btnColor]) }}

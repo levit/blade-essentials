@@ -13,29 +13,7 @@
  */
 --}}
 
-@php
-    $attributes ??= new \Illuminate\View\ComponentAttributeBag;
-    $id ??= 'file_' . \Illuminate\Support\Str::slug($nameField ?? ($name ?? 'file'), '_') . '_id';
-    $nameField = $nameField ?? ($name ?? 'file');
-    $label ??= '';
-    $labelClass ??= 'small mb-1 fw-semibold text-dark';
-    $isRequired ??= ($required ?? false);
-    $isDisabled ??= ($disabled ?? ($readonly ?? false));
-    $accept ??= 'image/png,image/jpeg,image/webp,image/svg+xml';
-    $visibleButtons ??= true;
-    $allowRemove ??= true;
-    $hasFile ??= false;
-    $showFileName ??= true;
-    $buttonIcon ??= 'upload';
-    $buttonText ??= 'Selecionar arquivo';
-    $removeIcon ??= 'trash';
-    $removeText ??= 'Remover arquivo';
-    $maxSize ??= '5';
-    $targetPreviewId ??= $nameField;
-    $hasError ??= false;
-    $errorMessage ??= null;
-@endphp
-
+@use('Softtan\BladeEssentials\Support\I18n')
 <div {{ $attributes->merge(['class' => 'field-file-wrapper']) }}>
     <x-misc.label :for="$id" :label="$label" :required="$isRequired" :labelClass="$labelClass" />
 
@@ -49,7 +27,9 @@
             @required($required)
             @disabled($isDisabled)
             data-max-size="{{ $maxSize }}"
-            onchange="handleUnifiedFileChange_{{ $id }}(this);"
+            data-be-file
+            data-be-file-target="{{ $targetPreviewId }}"
+            {{ $ariaAttributes() }}
         />
 
         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -63,7 +43,7 @@
                     type="button"
                     id="btn_remove_{{ $id }}"
                     class="btn btn-sm btn-outline-danger mb-0 {{ $visibleButtons ? '' : 'd-none' }}"
-                    onclick="handleUnifiedFileRemove_{{ $id }}()">
+                    data-be-file-remove="{{ $id }}">
                     <x-misc.icone :icon="$removeIcon" color="danger" /> {{ $removeText }}
                 </button>
             @endif
@@ -81,146 +61,16 @@
     {{-- INFORMAÇÃO DE TAMANHO MÁXIMO (SE NÃO HOUVER INSTRUÇÃO EXTERNA) --}}
     @if($maxSize && $visibleButtons && !$isDisabled)
         <div class="form-text small text-muted mt-1">
-            Tamanho máximo: {{ $maxSize }} MB
+            {{ I18n::get('components.file.max_size', ['size' => $maxSize]) }}
         </div>
     @endif
 
     {{-- ERRO DE VALIDAÇÃO --}}
-    @if($hasError)
-        <div class="invalid-feedback d-block mt-1">
-            {{ $errorMessage }}
-        </div>
-    @endif
+    @include('blade-essentials::field.partials.error', ['errorClass' => 'invalid-feedback d-block mt-1'])
 </div>
 
-@push('scripts')
-    <script>
-        function handleUnifiedFileChange_{{ $id }}(input) {
-            const span = document.getElementById('filename_{{ $id }}');
-            const targetId = "{{ $targetPreviewId }}";
-            const removeInput = document.getElementById('{{ $id }}_remove');
-
-            if (input.files && input.files.length > 0) {
-                const file = input.files[0];
-
-                // Validação client-side de tipo de arquivo
-                const accept = input.accept;
-                if (accept) {
-                    const acceptedTypes = accept.split(',').map(t => t.trim());
-                    const isValid = acceptedTypes.some(type => {
-                        if (type.startsWith('.')) {
-                            return file.name.toLowerCase().endsWith(type.toLowerCase());
-                        }
-                        return file.type.match(type.replace('*', '.*'));
-                    });
-
-                    if (!isValid) {
-                        alert('Tipo de arquivo não permitido.');
-                        input.value = '';
-                        if (span) {
-                            span.textContent = '';
-                            span.style.display = 'none';
-                        }
-                        return;
-                    }
-                }
-
-                // Validação client-side de tamanho em MB
-                const maxSize = parseFloat(input.dataset.maxSize || 0);
-                if (maxSize > 0) {
-                    const fileSizeMB = file.size / (1024 * 1024);
-                    if (fileSizeMB > maxSize) {
-                        alert(`Arquivo muito grande. Tamanho máximo: ${maxSize} MB`);
-                        input.value = '';
-                        if (span) {
-                            span.textContent = '';
-                            span.style.display = 'none';
-                        }
-                        return;
-                    }
-                }
-
-                // Exibe nome e tamanho do arquivo selecionado
-                if (span) {
-                    span.innerHTML = '<i class="bi bi-file-earmark-check me-1"></i><strong>Arquivo selecionado:</strong> ' + file.name + ' <span class="text-muted">(' + (file.size / (1024 * 1024)).toFixed(2) + ' MB)</span>';
-                    span.style.display = 'block';
-                }
-
-                // Se houver sinalização de remoção pendente, reseta para 0
-                if (removeInput) {
-                    removeInput.value = '0';
-                }
-
-                // Sincronização reativa com o componente de visualização x-field.image
-                if (file.type.startsWith('image/') && targetId) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        const previewImg = document.getElementById('preview_img_' + targetId) || document.getElementById(targetId);
-                        const previewContainer = document.getElementById('preview_container_' + targetId);
-                        const previewPlaceholder = document.getElementById('preview_placeholder_' + targetId);
-
-                        if (previewImg) {
-                            previewImg.src = e.target.result;
-                        }
-                        if (previewContainer) {
-                            previewContainer.classList.remove('d-none');
-                            previewContainer.style.display = 'block';
-                        }
-                        if (previewPlaceholder) {
-                            previewPlaceholder.classList.add('d-none');
-                        }
-                    };
-                    reader.readAsDataURL(file);
-                }
-            } else {
-                if (span) {
-                    span.textContent = '';
-                    span.style.display = 'none';
-                }
-            }
-        }
-
-        @if($allowRemove)
-        function handleUnifiedFileRemove_{{ $id }}() {
-            const targetId = "{{ $targetPreviewId }}";
-            const removeInput = document.getElementById('{{ $id }}_remove');
-            const fileInput = document.getElementById('{{ $id }}');
-            const span = document.getElementById('filename_{{ $id }}');
-            const btnRemove = document.getElementById('btn_remove_{{ $id }}');
-
-            // Sincronização com o componente de visualização x-field.image
-            if (targetId) {
-                const previewContainer = document.getElementById('preview_container_' + targetId);
-                const previewPlaceholder = document.getElementById('preview_placeholder_' + targetId);
-                const previewImg = document.getElementById('preview_img_' + targetId) || document.getElementById(targetId);
-
-                if (previewContainer) {
-                    previewContainer.classList.add('d-none');
-                    previewContainer.style.display = 'none';
-                }
-                if (previewImg) {
-                    previewImg.src = '';
-                }
-                if (previewPlaceholder) {
-                    previewPlaceholder.classList.remove('d-none');
-                }
-            }
-
-            // Sinalização de exclusão e reset do controle
-            if (removeInput) {
-                removeInput.value = '1';
-            }
-            if (fileInput) {
-                fileInput.value = '';
-            }
-            if (span) {
-                span.textContent = '';
-                span.style.display = 'none';
-            }
-            if (btnRemove) {
-                btnRemove.classList.add('d-none');
-            }
-        }
-        @endif
-    </script>
-@endpush
+@once
+    @push('scripts')
+        @essentialsScript('file')
+    @endpush
+@endonce

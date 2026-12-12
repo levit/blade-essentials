@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
 use Illuminate\Contracts\View\View;
 
@@ -109,6 +109,6 @@ class Phone extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.phone');
+        return view('blade-essentials::field.phone');
     }
 }

@@ -1,27 +1,4 @@
-@php  
-    $action = $action ?? '';
-    $DivFilterId = $DivFilterId ?? 'filterSectionId';
-    $ButtonToggleId = $ButtonToggleId ?? 'toggleFilterBtnId';
-    $iniciarOcultado = $iniciarOcultado ?? true;
-    $displayStyle = $displayStyle ?? ($iniciarOcultado ? 'none' : 'block');
-    $hasSlotSearch = isset($slot) && str_contains((string)$slot, 'name="search"');
-    $deveExibirBusca = $mostrarBuscaTexto && !$hasSlotSearch;
-    $mostrarDataInicial = $mostrarDataInicial ?? false;
-    $mostrarDataFinal = $mostrarDataFinal ?? false;
-
-    if (!isset($statusOptions)) {
-        $statusOptions = [];
-        foreach ($statuses ?? [] as $status) {
-            if (is_object($status) && method_exists($status, 'label')) {
-                $statusOptions[$status->value ?? $status->name] = $status->label();
-            } elseif (is_string($status) || is_int($status)) {
-                $statusOptions[$status] = (string) $status;
-            }
-        }
-    }
-
-    $resolvedClearRoute = $resolvedClearRoute ?? ($clearRoute ?? (str_contains($action, '?') ? $action . '&limpar=1' : $action . '?limpar=1'));
-@endphp
+@use('Softtan\BladeEssentials\Support\I18n')
 
 <x-box.content id="{{ $DivFilterId }}" class="mt-2" style="display: {{ $displayStyle }}" :hasRow="false" bodyClass="p-3" bottom_space="mb-3">
 
@@ -29,27 +6,27 @@
         
         <x-box.row class="align-items-end g-2 g-md-3" bottomSpace="mb-0">
         
-            @if($deveExibirBusca)
+            @if($showSearch($slot))
                 <x-box.col sizeMd="3">
-                    <x-field.input nameField="search" label="Buscar por texto" inputType="search" :value="request('search')" :useOldValue="false" />
+                    <x-field.input nameField="search" :label="I18n::get('components.datatable.filters.search')" inputType="search" :value="request('search')" :useOldValue="false" />
                 </x-box.col>
             @endif
 
             @if(!empty($statusOptions))
                 <x-box.col sizeMd="3">
-                    <x-field.select nameField="status" label="Status" placeholder="Todos os Status" :options="$statusOptions" :value="request('status')"/>
+                    <x-field.select nameField="status" :label="I18n::get('components.datatable.filters.status')" :placeholder="I18n::get('components.datatable.filters.all_status')" :options="$statusOptions" :value="request('status')"/>
                 </x-box.col>
             @endif
 
             @if($mostrarDataInicial)
                 <x-box.col sizeMd="2">
-                    <x-field.datepicker nameField="date_from" label="Data Início" :value="request('date_from')" :useOldValue="false" />
+                    <x-field.datepicker nameField="date_from" :label="I18n::get('components.datatable.filters.date_from')" :value="request('date_from')" :useOldValue="false" />
                 </x-box.col>
             @endif
 
             @if($mostrarDataFinal)
                 <x-box.col sizeMd="2">
-                    <x-field.datepicker nameField="date_to" label="Data Fim" :value="request('date_to')" :useOldValue="false" />
+                    <x-field.datepicker nameField="date_to" :label="I18n::get('components.datatable.filters.date_to')" :value="request('date_to')" :useOldValue="false" />
                 </x-box.col>
             @endif
 
@@ -58,24 +35,24 @@
             <x-box.col sizeMd="auto" class="ms-auto d-flex align-items-end gap-2 pb-0">
                 <x-field.button 
                     nameButton="applyFilters" 
-                    label="Filtrar"
+                    :label="I18n::get('components.datatable.filters.filter')"
                     type="submit" 
                     icon="filter" 
                     iconLibrary="bootstrap" 
                     color="primary" 
                     size="md"
-                    tooltip="Aplicar filtros"
+                    :tooltip="I18n::get('components.datatable.filters.filter_tooltip')"
                     class="me-0"
                 />
                 <x-field.button 
                     nameButton="clearFilters" 
-                    label="Limpar"
+                    :label="I18n::get('components.datatable.filters.clear')"
                     type="link" 
                     icon="x-circle" 
                     iconLibrary="bootstrap" 
                     color="secondary" 
                     size="md"
-                    tooltip="Limpar filtros"
+                    :tooltip="I18n::get('components.datatable.filters.clear_tooltip')"
                     :route="$resolvedClearRoute"
                     class="me-0"
                 />
@@ -87,11 +64,11 @@
 
 </x-box.content>
 
-{{-- Toggle do painel: desative via config('select-components.datatable.filters_toggle_script')
+{{-- Toggle do painel: desative via config('blade-essentials.datatable.filters_toggle_script')
      quando a aplicação já tem um controlador global (dois handlers abrem e fecham no mesmo clique). --}}
-@if(\Select\Components\Support\AssetSupport::config('datatable.filters_toggle_script'))
+@if(\Softtan\BladeEssentials\Support\AssetSupport::config('datatable.filters_toggle_script'))
     @php
-        $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+        $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
     @endphp
     @once
         @push('scripts')
@@ -99,8 +76,8 @@
                 document.addEventListener("DOMContentLoaded", function () {
 
                     const urlParams = new URLSearchParams(window.location.search);
-                    const toggleBtn = document.getElementById('{{ $ButtonToggleId }}');
-                    const filterSection = document.getElementById('{{ $DivFilterId }}');
+                    const toggleBtn = document.getElementById(@js($ButtonToggleId));
+                    const filterSection = document.getElementById(@js($DivFilterId));
                     const toggleBtnIcon = toggleBtn?.querySelector('i');
                     const hasActiveFilters = Array.from(urlParams.keys()).some(k => k !== 'page' && urlParams.get(k) !== '');
 

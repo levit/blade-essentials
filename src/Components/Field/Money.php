@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
 use Illuminate\Contracts\View\View;
 
@@ -86,6 +86,6 @@ class Money extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.money');
+        return view('blade-essentials::field.money');
     }
 }

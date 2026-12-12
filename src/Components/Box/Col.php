@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Box;
+namespace Softtan\BladeEssentials\Components\Box;
 
-use Select\Components\Enums\ComponentIdPrefixEnum;
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Support\StringSupport;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -53,7 +53,7 @@ class Col extends Component
         public string|int|null $sizeXxl = null,
         public ?string $class = null,
     ) {
-        $this->name = $name ?? StringSupport::nameRandom();
+        $this->name = $name ?? ComponentIdPrefixEnum::COL->generateName();
         $this->id = StringSupport::hasValue($id)
             ? (string) $id
             : ($name !== null ? "col_{$this->name}_id" : ComponentIdPrefixEnum::COL->generateId());
@@ -110,6 +110,6 @@ class Col extends Component
      */
     public function render(): View
     {
-        return view('components.box.col');
+        return view('blade-essentials::box.col');
     }
 }

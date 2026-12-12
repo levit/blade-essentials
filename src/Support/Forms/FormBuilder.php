@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Support\Forms;
+namespace Softtan\BladeEssentials\Support\Forms;
 
-use Select\Components\Enums\ButtonTypeEnum;
-use Select\Components\Enums\FormModeEnum;
+use Softtan\BladeEssentials\Enums\ButtonTypeEnum;
+use Softtan\BladeEssentials\Enums\FormModeEnum;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -174,7 +174,7 @@ class FormBuilder
      */
     public function isRequired(string $field, ?bool $explicit = null): bool
     {
-        return \Select\Components\Support\FormSupport::isRequired($field, $this->modelClass, $this, $explicit);
+        return \Softtan\BladeEssentials\Support\FormSupport::isRequired($field, $this->modelClass, $this, $explicit);
     }
 
     /**
@@ -198,11 +198,11 @@ class FormBuilder
      */
     public function getRoute(): string
     {
-        if (is_null($this->getBaseRoute()) || empty($this->getBaseRoute())) {
+        if ($this->getBaseRoute() === '') {
             throw new \InvalidArgumentException('Necessário definir a base de URL para construção da rota.');
         }
 
-        if (is_null($this->getAction()) || empty($this->getAction())) {
+        if ($this->getAction() === '') {
             throw new \InvalidArgumentException('Necessário definir a ação para construção da rota.');
         }
 
@@ -457,45 +457,14 @@ class FormBuilder
     }
 
     /**
-     * Verifica se o formulário está em modo de criação (alias para isCreateMode)
-     */
-    public function isCreate(): bool
-    {
-        return $this->isCreateMode();
-    }
-
-    /**
-     * Verifica se o formulário está em modo de edição (alias para isEditMode)
-     */
-    public function isEdit(): bool
-    {
-        return $this->isEditMode();
-    }
-
-    /**
-     * Verifica se o formulário está em modo de visualização (alias para isShowMode)
-     */
-    public function isShow(): bool
-    {
-        return $this->isShowMode();
-    }
-
-    /**
-     * Verifica se o formulário está em modo de exclusão (alias para isDeleteMode)
-     */
-    public function isDelete(): bool
-    {
-        return $this->isDeleteMode();
-    }
-
-    /**
      * Verifica se o formulário precisa de token CSRF (@csrf)
      *
      * Todos os métodos exceto GET precisam de proteção CSRF
      */
     public function needsCsrf(): bool
     {
-        return $this->mode->formMethod() != 'GET';
+        // getMethod() trata o modo ainda não definido (subclasses que não chamam o construtor).
+        return $this->getMethod() !== 'GET';
     }
 
     // ========================================
@@ -688,56 +657,5 @@ class FormBuilder
             ButtonBuilder::delete('Excluir'),
             ButtonBuilder::cancel('Voltar')
         );
-    }
-
-    // ========================================
-    // Magic Methods
-    // ========================================
-
-    /**
-     * Permite acesso às propriedades privadas como se fossem públicas (somente leitura)
-     *
-     * Este método permite acessar propriedades usando $formBuilder->title
-     * em vez de $formBuilder->getTitle()
-     *
-     * @param  string  $name  Nome da propriedade
-     * @return mixed Valor da propriedade ou null se não existir
-     */
-    public function __get(string $name): mixed
-    {
-        return match ($name) {
-            'mode' => $this->mode->value,
-            'title', 'caption', 'captionIcon', 'route', 'enctype', 'buttons', 'modelClass', 'baseRoute', 'action', 'primaryKey' => $this->$name,
-            default => null
-        };
-    }
-
-    /**
-     * Verifica se uma propriedade existe
-     *
-     * @param  string  $name  Nome da propriedade
-     */
-    public function __isset(string $name): bool
-    {
-        return property_exists($this, $name);
-    }
-
-    /**
-     * Trata chamadas dinâmicas a métodos de conveniência ou aliases
-     *
-     * @param  string  $name  Nome do método chamado
-     * @param  array  $arguments  Argumentos passados
-     *
-     * @throws \BadMethodCallException Se o método não existir
-     */
-    public function __call(string $name, array $arguments): mixed
-    {
-        return match ($name) {
-            'isShow' => $this->isShowMode(),
-            'isCreate' => $this->isCreateMode(),
-            'isEdit' => $this->isEditMode(),
-            'isDelete' => $this->isDeleteMode(),
-            default => throw new \BadMethodCallException(sprintf('Call to undefined method %s::%s()', static::class, $name)),
-        };
     }
 }

@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -56,13 +58,17 @@ class Image extends BaseFieldComponent
         bool $onlyView = false,
         public ?string $src = null,
         public ?string $alt = null,
-        public ?string $title = 'Visualização da Imagem',
-        public string $placeholderText = 'Nenhuma imagem carregada',
+        public ?string $title = I18n::AUTO,
+        public string $placeholderText = I18n::AUTO,
         public string $maxWidth = '260px',
         public string $maxHeight = '120px',
         public string $minHeight = '160px',
         public bool $preview = true,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->title = I18n::auto($this->title, 'components.image.title');
+        $this->placeholderText = (string) I18n::auto($this->placeholderText, 'components.image.empty');
+
         parent::__construct(
             nameField: $nameField,
             name: $name,
@@ -80,7 +86,7 @@ class Image extends BaseFieldComponent
             onlyView: $onlyView,
         );
 
-        $target = $id ?? ($nameField ?? ($name ?? \Select\Components\Support\StringSupport::nameRandom()));
+        $target = $id ?? ($nameField ?? ($name ?? ComponentIdPrefixEnum::PREVIEW_IMAGE->generateName()));
         $this->targetId = (string) $target;
         $this->id_image = 'preview_img_' . $this->targetId;
         $this->id_container = 'preview_container_' . $this->targetId;
@@ -120,6 +126,6 @@ class Image extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.image');
+        return view('blade-essentials::field.image');
     }
 }

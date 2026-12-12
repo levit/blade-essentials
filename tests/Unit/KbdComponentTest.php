@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
-use Select\Components\Support\Forms\ButtonBuilder;
-use Select\Components\Support\Forms\FormBuilder;
-use Select\Components\Components\Field\Button;
-use Select\Components\Components\Misc\Kbd;
+use Softtan\BladeEssentials\Support\Forms\ButtonBuilder;
+use Softtan\BladeEssentials\Support\Forms\FormBuilder;
+use Softtan\BladeEssentials\Components\Misc\Kbd;
 use Illuminate\Support\Facades\Blade;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class KbdComponentTest extends TestCase
 {
@@ -113,4 +112,3 @@ class KbdComponentTest extends TestCase
         $this->assertStringContainsString('Alt+V', $html);
     }
 }
-

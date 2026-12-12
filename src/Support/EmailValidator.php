@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Support;
+namespace Softtan\BladeEssentials\Support;
 
 /**
  * Utilitário especializado em validação semântica, diagnóstico de erros
  * e sugestão inteligente de correções para endereços de e-mail.
  */
-class EmailValidator
+final class EmailValidator
 {
     /**
      * Expressão regular padrão W3C/HTML5 para formato geral de e-mail.
@@ -246,4 +246,3 @@ class EmailValidator
         return null;
     }
 }
-

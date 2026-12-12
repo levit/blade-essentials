@@ -1,13 +1,13 @@
 <?php
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
 use App\Models\Instituicao;
 use App\Models\User;
 use App\Services\MenuService;
 use Illuminate\Support\ViewErrorBag;
 use Mockery;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class HomeLogoViewTest extends TestCase
 {
@@ -15,7 +15,7 @@ class HomeLogoViewTest extends TestCase
     {
         parent::setUp();
 
-        view()->share('errors', new ViewErrorBag);
+        view()->share('errors', new ViewErrorBag());
 
         $mockMenu = Mockery::mock(MenuService::class)->shouldIgnoreMissing();
         $mockMenu->shouldReceive('getModulosDisponiveisParaUsuario')->andReturn(collect());
@@ -94,4 +94,3 @@ class HomeLogoViewTest extends TestCase
         $this->assertMatchesRegularExpression('/<p[^>]*class="[^"]*text-center[^"]*fs-6[^"]*text-body[^"]*"[^>]*>\s*Módulo Concursos\s*<\/p>/', $html);
     }
 }
-

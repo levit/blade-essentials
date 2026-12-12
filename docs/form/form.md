@@ -31,15 +31,32 @@ Container `<form>` que trata automaticamente:
 
 ## `<x-form.actions>`
 
-Barra inferior para agrupamento e alinhamento dos botões de ação do formulário (Salvar, Cancelar, Limpar).
+Coluna com os botões do `FormBuilder` (Salvar, Cancelar, Voltar...). Cada botão vira um `<x-field.button>` com a URL resolvida pelo `ButtonRouteResolver` configurado.
 
 ### Atributos
 
 | Atributo | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `align` | `string` | `'end'` | Alinhamento dos botões: `'end'` (à direita), `'start'` (à esquerda), `'center'` ou `'between'`. |
-| `class` | `string` | `''` | Classes adicionais do container. |
-| `wrapperClass` | `string` | `'d-flex gap-2'` | Classes de flexbox aplicadas ao grupo de botões. |
+| `form` | `FormBuilder\|null` | `null` | Formulário com os botões (`addButton()`, `createDefaultButtons()`...). Sem ele, nada é exibido. |
+| `titulo` | `string` | traduzido (`Opções`) | Título da seção de ações. |
+| `useIconHeader` | `bool` | `false` | Exibe ícone no título. |
+
+Atributos extras (`class`, `id`...) vão para a coluna que envolve os botões.
+
+### URL de cada botão
+
+| Situação | URL |
+| :--- | :--- |
+| Ação absoluta (`https://...`, `/painel`) | Usada como está. |
+| Botão com chave primária (`usePrimaryKey`) e formulário com registro | `route("{baseRoute}.{action}", $primaryKey)` |
+| Ação `list` com filtros guardados na sessão | `route("{baseRoute}.list", $filtros)`, para voltar à listagem filtrada. Chave em `form.list_filters_session_key` (padrão `{route}_filtros`; `null` desliga). |
+| Demais casos | `route("{baseRoute}.{action}")` |
+
+Para outra convenção de rotas, implemente `ButtonRouteResolver` e aponte `form.button_route_resolver` para a sua classe. Veja [Arquitetura](../arquitetura.md#rotas-dos-botões-de-formulário). A mesma URL está disponível em PHP com `$button->url($form)`.
+
+Os botões usam `formmethod="GET"` ou `POST`: o HTML não aceita outros métodos, então PUT/PATCH/DELETE seguem por POST com o `_method` do formulário.
+
+> ⚠️ **Removido na 2.0:** o acesso por propriedade no `FormBuilder` (`$form->title`, `$form->mode`) e os métodos `isCreate()`, `isEdit()`, `isShow()` e `isDelete()`. Use os getters (`getTitle()`, `getModeValue()`) e `isCreateMode()`, `isEditMode()`, `isShowMode()`, `isDeleteMode()`. Veja o [UPGRADE.md](../../UPGRADE.md#10-apis-removidas).
 
 ---
 
@@ -65,21 +82,30 @@ Barra inferior para agrupamento e alinhamento dos botões de ação do formulár
         </x-box.row>
     </x-box.content>
 
-    {{-- Barra de Ações --}}
-    <x-form.actions align="end" class="mt-3">
-        <x-field.button
-            label="Cancelar"
-            color="secondary"
-            href="{{ route('clientes.index') }}"
-        />
-        <x-field.button
-            type="submit"
-            label="Salvar Alterações"
-            icon="bi-check-lg"
-            color="primary"
-            shortcut="S"
-        />
-    </x-form.actions>
+    {{-- Botões soltos: use <x-field.button> dentro de uma linha. --}}
+    <x-box.row class="justify-content-end mt-3">
+        <x-box.col sizeMd="auto">
+            <x-field.button label="Cancelar" color="secondary" type="link" :route="route('clientes.index')" />
+            <x-field.button type="submit" label="Salvar Alterações" icon="bi-check-lg" color="primary" shortcut="S" />
+        </x-box.col>
+    </x-box.row>
 
 </x-form.form>
 ```
+
+### Botões a partir do `FormBuilder`
+
+`<x-form.actions>` não usa o conteúdo entre as tags: ele exibe os botões configurados no `FormBuilder`, com as URLs resolvidas pela convenção de rotas.
+
+```php
+// No controller
+$form = FormBuilder::edit('Clientes', 'Editar cliente', $cliente, 'clientes', $cliente->id)
+    ->editDefaultButtons();
+
+return view('clientes.edit', ['form' => $form]);
+```
+
+```blade
+<x-form.actions :form="$form" class="mt-3" />
+```
+

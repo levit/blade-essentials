@@ -8,17 +8,6 @@
  */
 --}}
 
-@php
-    $attributes ??= new \Illuminate\View\ComponentAttributeBag;
-    $for ??= null;
-    $label ??= null;
-    $labelClass ??= 'small mb-1';
-    $isRequired ??= ($required ?? false);
-    $groupClasses ??= ('input-group ' . ($class ?? ''));
-    $hasError ??= false;
-    $errorMessage ??= null;
-@endphp
-
 <x-misc.label :for="$for" :label="$label" :required="$isRequired" :labelClass="$labelClass" />
 
 <div class="{{ $groupClasses }}" {{ $attributes }}>
@@ -33,6 +22,4 @@
     @endif
 </div>
 
-@if($hasError)
-    <div class="invalid-feedback d-block">{{ $errorMessage }}</div>
-@endif
+@include('blade-essentials::field.partials.error')

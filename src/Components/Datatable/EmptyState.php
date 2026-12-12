@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Datatable;
+namespace Softtan\BladeEssentials\Components\Datatable;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -24,9 +25,12 @@ class EmptyState extends Component
      */
     public function __construct(
         public string|int|null $colspan = null,
-        public string $message = 'Nenhum registro encontrado.',
+        public string $message = I18n::AUTO,
         public string $icon = 'inbox',
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->message = (string) I18n::auto($this->message, 'components.datatable.empty');
+
     }
 
     /**
@@ -34,6 +38,6 @@ class EmptyState extends Component
      */
     public function render(): View
     {
-        return view('components.datatable.empty');
+        return view('blade-essentials::datatable.empty');
     }
 }

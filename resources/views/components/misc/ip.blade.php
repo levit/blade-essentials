@@ -1,14 +1,3 @@
-@php
-    $isEmpty = $isEmpty ?? (empty($ip ?? $value) || ($ip ?? $value) === '-');
-    $resolvedIp = $resolvedIp ?? ($isEmpty ? '-' : trim((string)($ip ?? $value)));
-    $isLocal = $isLocal ?? false;
-    $isPrivate = $isPrivate ?? false;
-    $geoUrl = $geoUrl ?? "https://ipinfo.io/{$resolvedIp}";
-    $resolvedIcon = $resolvedIcon ?? ($isLocal ? 'bi-server' : ($isPrivate ? 'bi-router' : 'bi-geo-alt-fill'));
-    $resolvedTitle = $resolvedTitle ?? ($title ?? null);
-    $serverSuffix = $serverSuffix ?? (($isLocal && filter_var($showServerLabel ?? true, FILTER_VALIDATE_BOOLEAN)) ? "(".($serverLabel ?? 'Servidor').")" : '');
-@endphp
-
 @if($isEmpty)
     <span {{ $attributes->class(['text-muted']) }}>-</span>
 @elseif($as === 'badge')

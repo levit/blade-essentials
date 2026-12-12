@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Datatable;
+namespace Softtan\BladeEssentials\Components\Datatable;
 
-use Select\Components\Enums\ComponentIdPrefixEnum;
-use Select\Components\Support\StringSupport;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Contracts\Pagination\Paginator;
+use Softtan\BladeEssentials\Support\Datatable\Column;
+use Softtan\BladeEssentials\Support\I18n;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\View\Component;
@@ -24,6 +23,13 @@ class Table extends Component
      * Flag indicando se a listagem está vazia.
      */
     public bool $isEmpty;
+
+    /**
+     * Colunas normalizadas a partir de `headers` (texto, Htmlable, array ou Column).
+     *
+     * @var list<Column>
+     */
+    public array $columns = [];
 
     /**
      * Configuração de colunas para o simple-datatables.
@@ -43,7 +49,7 @@ class Table extends Component
      * Cria uma nova instância do componente Table.
      *
      * @param string|null $id Identificador HTML da tabela.
-     * @param array|Collection $headers Lista de cabeçalhos de coluna e suas configurações.
+     * @param array|Collection $headers Colunas: Column, texto, Htmlable ou array (chaves em Column::KEYS).
      * @param mixed $items Coleção ou paginador de itens exibidos na listagem.
      * @param int|null $qtdRegistros Quantidade explícita de registros (se nulo, computado).
      * @param string $emptyMessage Mensagem de feedback caso a tabela esteja vazia.
@@ -64,7 +70,7 @@ class Table extends Component
         public array|Collection $headers = [],
         public mixed $items = null,
         public ?int $qtdRegistros = null,
-        public string $emptyMessage = 'Nenhum registro encontrado.',
+        public string $emptyMessage = I18n::AUTO,
         public array $datatableOptions = [],
         public string $class = '',
         public bool $paginacao = false,
@@ -77,8 +83,12 @@ class Table extends Component
         public string $responsiveClass = 'd-inline-block w-100 table-responsive',
         public ?string $responsiveStyle = null,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->emptyMessage = (string) I18n::auto($this->emptyMessage, 'components.datatable.empty');
+
         $this->id = ComponentIdPrefixEnum::DATATABLE->generateId($this->id);
         $this->headers = $this->headers instanceof Collection ? $this->headers->all() : (array) $this->headers;
+        $this->columns = array_map(Column::from(...), array_values($this->headers));
 
         if ($this->qtdRegistros === null && $this->items !== null) {
             $this->qtdRegistros = is_countable($this->items) ? count($this->items) : 0;
@@ -97,22 +107,11 @@ class Table extends Component
      */
     protected function buildColumnsJs(): array
     {
-        $columns = [];
-
-        foreach ($this->headers as $index => $header) {
-            if (!is_array($header)) {
-                $header = ['label' => (string) $header];
-            }
-
-            $columns[] = [
-                'select' => $index,
-                'width' => $header['width'] ?? 'auto',
-                'type' => $header['type'] ?? 'string',
-                'sortable' => $this->ordenavel ? (isset($header['type']) && in_array($header['type'], ['string', 'number', 'date'], true)) : false,
-            ];
-        }
-
-        return $columns;
+        return array_map(
+            fn (Column $column, int $index): array => $column->toDatatable($index, $this->ordenavel),
+            $this->columns,
+            array_keys($this->columns),
+        );
     }
 
     /**
@@ -127,18 +126,7 @@ class Table extends Component
             'paging' => $this->paginacao,
             'perPage' => $this->paginacao ? $this->registrosPorPagina : 0,
             'sortable' => $this->ordenavel,
-            'labels' => [
-                'placeholder' => 'Pesquisar...',
-                'perPage' => 'registros por página',
-                'noRows' => 'Nenhum registro encontrado',
-                'info' => 'Mostrando {start} até {end} de {rows} registros',
-                'searchTitle' => 'Pesquisar registros',
-                'pageTitle' => 'Página {page}',
-                'noResults' => 'Nenhum resultado encontrado em sua pesquisa',
-                'sortBy' => 'Ordenar por',
-                'sortAsc' => 'Ordem crescente',
-                'sortDesc' => 'Ordem decrescente',
-            ],
+            'labels' => I18n::group('components.datatable.labels'),
         ];
 
         if (!empty($this->columnsJs)) {
@@ -148,13 +136,11 @@ class Table extends Component
         return $options;
     }
 
-
-
     /**
      * Obter a visualização que representa o componente.
      */
     public function render(): View
     {
-        return view('components.datatable.table');
+        return view('blade-essentials::datatable.table');
     }
 }

@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Datatable;
+namespace Softtan\BladeEssentials\Components\Datatable;
 
-use Select\Components\Enums\IconeEnum;
+use Softtan\BladeEssentials\Support\I18n;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Enums\IconeEnum;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -19,6 +21,9 @@ class Actions extends Component
     public string|int|null $resolvedRecordId;
 
     public string $resolvedLib;
+
+    /** Sufixo dos nomes dos botões: o id do registro ou, sem ele, um nome sequencial. */
+    public string $buttonSuffix;
 
     public ?string $urlView;
 
@@ -38,9 +43,9 @@ class Actions extends Component
         public string $iconView = 'eye',
         public string $iconEdit = 'pencil-square',
         public string $iconDelete = 'trash',
-        public string $tooltipView = 'Visualizar',
-        public string $tooltipEdit = 'Editar',
-        public string $tooltipDelete = 'Excluir',
+        public string $tooltipView = I18n::AUTO,
+        public string $tooltipEdit = I18n::AUTO,
+        public string $tooltipDelete = I18n::AUTO,
         public bool $showView = true,
         public bool $showEdit = true,
         public bool $showDelete = true,
@@ -48,7 +53,15 @@ class Actions extends Component
         public ?string $editRoute = null,
         public ?string $deleteRoute = null,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->tooltipView = (string) I18n::auto($this->tooltipView, 'components.datatable.view');
+        $this->tooltipEdit = (string) I18n::auto($this->tooltipEdit, 'components.datatable.edit');
+        $this->tooltipDelete = (string) I18n::auto($this->tooltipDelete, 'components.datatable.delete');
+
         $this->resolvedRecordId = $this->recordId ?? $this->id;
+        $this->buttonSuffix = $this->resolvedRecordId !== null && $this->resolvedRecordId !== ''
+            ? (string) $this->resolvedRecordId
+            : ComponentIdPrefixEnum::BUTTON->generateName();
         $libEnum = IconeEnum::resolveLibrary('', $this->iconLibrary);
         $this->resolvedLib = $libEnum->value;
 
@@ -71,6 +84,6 @@ class Actions extends Component
      */
     public function render(): View
     {
-        return view('components.datatable.actions');
+        return view('blade-essentials::datatable.actions');
     }
 }

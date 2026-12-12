@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
-use Select\Components\Components\Misc\Link;
+use Softtan\BladeEssentials\Components\Misc\Link;
 use Illuminate\Support\Facades\Blade;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class LinkComponentTest extends TestCase
 {
@@ -56,4 +56,3 @@ class LinkComponentTest extends TestCase
         $this->assertStringContainsString('<span>Texto do Slot</span>', $html);
     }
 }
-

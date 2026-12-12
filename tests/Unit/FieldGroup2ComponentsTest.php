@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ViewErrorBag;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class FieldGroup2ComponentsTest extends TestCase
 {
     protected function setUp(): void
     {
         parent::setUp();
-        view()->share('errors', new ViewErrorBag);
+        view()->share('errors', new ViewErrorBag());
     }
 
     public function test_datepicker_component_renders_correctly(): void
@@ -31,8 +31,7 @@ class FieldGroup2ComponentsTest extends TestCase
         $this->assertStringContainsString('required', $html);
         $this->assertStringContainsString('Data de Nascimento', $html);
         $this->assertStringContainsString('flatpickr', $html);
-        $this->assertStringContainsString('formatDateMask', $html);
-        $this->assertStringContainsString('datepicker-native-fallback', $html);
+        $this->assertRendersScript($html, 'datepicker', ['formatDateMask', 'datepicker-native-fallback']);
         $this->assertStringContainsString('input-group', $html);
         $this->assertStringContainsString('class="btn btn-primary datepicker-toggle"', $html);
         $this->assertStringContainsString('data-datepicker-toggle="#datepicker_data-nascimento_id"', $html);
@@ -132,7 +131,7 @@ class FieldGroup2ComponentsTest extends TestCase
         $this->assertStringContainsString('placeholder="00000-000"', $html);
         $this->assertStringContainsString('maxlength="9"', $html);
         $this->assertStringContainsString('CEP Residencial', $html);
-        $this->assertStringContainsString('formatCep', $html);
+        $this->assertRendersScript($html, 'cep', ['formatCep']);
     }
 
     public function test_cpf_cnpj_component_renders_default_both(): void
@@ -178,7 +177,7 @@ class FieldGroup2ComponentsTest extends TestCase
         $this->assertStringContainsString('R$', $html);
         $this->assertStringContainsString('data-money="true"', $html);
         $this->assertStringContainsString('data-decimals="2"', $html);
-        $this->assertStringContainsString('formatMoney', $html);
+        $this->assertRendersScript($html, 'money', ['formatMoney']);
     }
 
     public function test_number_component_renders_correctly(): void
@@ -207,7 +206,7 @@ class FieldGroup2ComponentsTest extends TestCase
         $this->assertStringContainsString('maxlength="15"', $html);
         $this->assertStringContainsString('data-phone="true"', $html);
         $this->assertStringContainsString('data-phone-type="mobile"', $html);
-        $this->assertStringContainsString('formatPhone', $html);
+        $this->assertRendersScript($html, 'phone', ['formatPhone']);
     }
 
     public function test_phone_component_fixed_type(): void

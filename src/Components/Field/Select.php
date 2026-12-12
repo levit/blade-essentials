@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Field;
+namespace Softtan\BladeEssentials\Components\Field;
 
-use Select\Components\Enums\ComponentIdPrefixEnum;
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Support\Ui\Tokens;
+use Softtan\BladeEssentials\Support\I18n;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Support\StringSupport;
 use BackedEnum;
 use Illuminate\Contracts\View\View;
 
@@ -117,13 +119,13 @@ class Select extends BaseFieldComponent
         string $inputClass = 'form-select',
         public string $selectClass = 'form-select',
         public ?string $wrapperClass = null,
-        public ?string $size = null,
+        public string|BackedEnum|int|null $size = null,
         public mixed $selected = null,
-        public ?string $placeholder = 'Selecione uma opção',
+        public ?string $placeholder = I18n::AUTO,
         public ?string $apiUrl = null,
         public ?string $urlParam = null,
         public mixed $options = [],
-        public string $emptyMessage = 'Nenhum item disponível',
+        public string $emptyMessage = I18n::AUTO,
         public ?string $dependsOn = null,
         public ?string $targetUpdate = null,
         public bool $loadOnInit = true,
@@ -136,6 +138,10 @@ class Select extends BaseFieldComponent
         bool $disabled = false,
         bool $onlyView = false,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->placeholder = I18n::auto($this->placeholder, 'components.select.placeholder');
+        $this->emptyMessage = (string) I18n::auto($this->emptyMessage, 'components.select.empty');
+
         parent::__construct(
             nameField: $nameField,
             name: $name,
@@ -173,6 +179,12 @@ class Select extends BaseFieldComponent
         $this->value = $this->selectedValue;
         $this->selected = $this->selectedValue;
 
+        // 'sm'/'lg' (ou SizeEnum) = tamanho visual; número = linhas visíveis (atributo HTML size).
+        if (is_int($this->size) || (is_string($this->size) && ctype_digit(trim($this->size)))) {
+            $this->size = trim((string) $this->size);
+        } else {
+            $this->size = Tokens::oneOf($this->size, 'size', ['sm', 'lg']);
+        }
         $this->isHtmlSize = $this->size !== null && !in_array($this->size, ['sm', 'lg'], true);
 
         $baseClasses = $this->selectClass;
@@ -203,16 +215,13 @@ class Select extends BaseFieldComponent
             $rawSelected = ($this->selectedValue instanceof BackedEnum) ? $this->selectedValue->value : $this->selectedValue;
             if ($this->hasOptions) {
                 foreach ($this->options as $optVal => $optLabel) {
-                    $optKey = ($optVal instanceof BackedEnum) ? $optVal->value : $optVal;
-                    if ((string) $optKey === (string) $rawSelected) {
+                    if ((string) $optVal === (string) $rawSelected) {
                         $selectedText = (string) $optLabel;
                         break;
                     }
                 }
             } elseif ($this->selectedValue instanceof BackedEnum && method_exists($this->selectedValue, 'label')) {
-                /** @var object $enumObj */
-                $enumObj = $this->selectedValue;
-                $selectedText = (string) $enumObj->label();
+                $selectedText = (string) $this->selectedValue->label();
             }
             if ($selectedText === '' && StringSupport::hasValue($rawSelected)) {
                 $selectedText = (string) $rawSelected;
@@ -237,6 +246,6 @@ class Select extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.select');
+        return view('blade-essentials::field.select');
     }
 }

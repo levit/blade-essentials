@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Modal;
+namespace Softtan\BladeEssentials\Components\Modal;
 
-use Select\Components\Enums\ComponentIdPrefixEnum;
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Support\Ui\Tokens;
+use BackedEnum;
+use Softtan\BladeEssentials\Support\I18n;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Support\StringSupport;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -80,16 +83,16 @@ class Modal extends Component
         public string $title = '',
         public string $titleClass = '',
         public ?string $icon = null,
-        public ?string $iconColor = null,
+        public string|BackedEnum|null $iconColor = null,
         public string $iconClass = 'me-2 fs-5',
-        public ?string $size = null,
+        public string|BackedEnum|null $size = null,
         public bool $centered = true,
         public bool $scrollable = true,
         public bool $fade = true,
         public bool $static = false,
         public string|bool|null $backdrop = null,
         public string|bool|null $keyboard = null,
-        public string $color = 'primary',
+        public string|BackedEnum|null $color = 'primary',
         public ?string $headerClass = null,
         public string $bodyClass = '',
         public string $footerClass = 'bg-light border-top',
@@ -97,18 +100,28 @@ class Modal extends Component
         public string $dialogClass = '',
         public bool $showHeader = true,
         public bool $dismissible = true,
-        public string $closeLabel = 'Fechar',
+        public string $closeLabel = I18n::AUTO,
         public bool $rawBody = false,
         public ?string $formAction = null,
         public string $formMethod = 'POST',
         public ?string $formEnctype = null,
         public ?string $cancelLabel = null,
-        public string $cancelColor = 'secondary',
+        public string|BackedEnum|null $cancelColor = 'secondary',
         public ?string $cancelIcon = null,
         public ?string $submitLabel = null,
-        public string $submitColor = 'primary',
+        public string|BackedEnum|null $submitColor = 'primary',
         public ?string $submitIcon = null,
     ) {
+        // Cores e tamanhos: texto ou enum, validados (Support\Ui\Tokens).
+        $this->iconColor = Tokens::color($this->iconColor, 'iconColor', null);
+        $this->color = Tokens::color($this->color, 'color', 'primary');
+        $this->cancelColor = Tokens::color($this->cancelColor, 'cancelColor', 'secondary');
+        $this->submitColor = Tokens::color($this->submitColor, 'submitColor', 'primary');
+        $this->size = self::normalizeSize($this->size);
+
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->closeLabel = (string) I18n::auto($this->closeLabel, 'components.common.close');
+
         $this->id = StringSupport::hasValue($id)
             ? (string) $id
             : ($this->name ? "modal_{$this->name}" : ComponentIdPrefixEnum::MODAL->generateId());
@@ -116,30 +129,53 @@ class Modal extends Component
         $this->contentId = $contentId ?? "{$this->id}Content";
         $this->labelId = $labelId ?? "{$this->id}Label";
 
-        $this->sizeClass = match ($this->size) {
-            'sm' => 'modal-sm',
-            'lg' => 'modal-lg',
-            'xl' => 'modal-xl',
-            'fullscreen' => 'modal-fullscreen',
-            'fullscreen-sm-down' => 'modal-fullscreen-sm-down',
-            'fullscreen-md-down' => 'modal-fullscreen-md-down',
-            'fullscreen-lg-down' => 'modal-fullscreen-lg-down',
-            'fullscreen-xl-down' => 'modal-fullscreen-xl-down',
-            'fullscreen-xxl-down' => 'modal-fullscreen-xxl-down',
-            default => $this->size ? (str_starts_with($this->size, 'modal-') ? $this->size : "modal-{$this->size}") : '',
-        };
+        $this->sizeClass = self::sizeClassFor($this->size);
+        $this->bsBackdrop = self::bootstrapOption($this->backdrop, $this->static, 'static');
+        $this->bsKeyboard = self::bootstrapOption($this->keyboard, $this->static, 'false');
+    }
 
-        if ($this->backdrop !== null) {
-            $this->bsBackdrop = is_bool($this->backdrop) ? ($this->backdrop ? 'true' : 'false') : (string) $this->backdrop;
-        } else {
-            $this->bsBackdrop = $this->static ? 'static' : null;
+    /** Tamanhos do modal do Bootstrap 5 (aceitos também com o prefixo 'modal-'). */
+    public const SIZES = ['sm', 'lg', 'xl', 'fullscreen', 'fullscreen-sm-down', 'fullscreen-md-down', 'fullscreen-lg-down', 'fullscreen-xl-down', 'fullscreen-xxl-down'];
+
+    /**
+     * Tamanho validado, sem o prefixo 'modal-' (texto ou SizeEnum).
+     */
+    public static function normalizeSize(string|BackedEnum|null $size): ?string
+    {
+        if ($size instanceof BackedEnum) {
+            $size = (string) $size->value;
         }
 
-        if ($this->keyboard !== null) {
-            $this->bsKeyboard = is_bool($this->keyboard) ? ($this->keyboard ? 'true' : 'false') : (string) $this->keyboard;
-        } else {
-            $this->bsKeyboard = $this->static ? 'false' : null;
+        if (is_string($size) && str_starts_with(trim($size), 'modal-')) {
+            $size = substr(trim($size), 6);
         }
+
+        return Tokens::oneOf($size, 'size', self::SIZES);
+    }
+
+    /**
+     * Classe Bootstrap do tamanho ('lg' => 'modal-lg'; 'modal-*' passa direto).
+     */
+    public static function sizeClassFor(?string $size): string
+    {
+        if ($size === null || $size === '') {
+            return '';
+        }
+
+        return str_starts_with($size, 'modal-') ? $size : 'modal-' . $size;
+    }
+
+    /**
+     * Valor de data-bs-backdrop / data-bs-keyboard: explícito, ou o valor do modo
+     * estático quando $static = true, ou null (padrão do Bootstrap).
+     */
+    public static function bootstrapOption(string|bool|null $value, bool $static, string $staticValue): ?string
+    {
+        if ($value !== null) {
+            return is_bool($value) ? ($value ? 'true' : 'false') : $value;
+        }
+
+        return $static ? $staticValue : null;
     }
 
     /**
@@ -147,6 +183,6 @@ class Modal extends Component
      */
     public function render(): View
     {
-        return view('components.modal');
+        return view('blade-essentials::modal');
     }
 }

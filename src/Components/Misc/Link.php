@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Components\Misc;
+namespace Softtan\BladeEssentials\Components\Misc;
 
-use Select\Components\Enums\ComponentIdPrefixEnum;
-use Select\Components\Support\StringSupport;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Support\StringSupport;
+use Softtan\BladeEssentials\Support\UrlSupport;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Str;
 use Illuminate\View\Component;
 
 /**
@@ -39,10 +39,10 @@ class Link extends Component
         public ?string $label = null,
         ?string $rel = null,
     ) {
-        $this->href = StringSupport::hasValue($this->href) ? (string) $this->href : '#';
+        $this->href = UrlSupport::safeHref($this->href);
         $this->target = StringSupport::hasValue($this->target) ? (string) $this->target : '_self';
         $hasExplicitName = StringSupport::hasValue($this->name);
-        $this->name = $this->name ?? StringSupport::nameRandom();
+        $this->name = $this->name ?? ComponentIdPrefixEnum::LINK->generateName();
         $this->id = StringSupport::hasValue($id)
             ? (string) $id
             : ($hasExplicitName ? "link_{$this->name}_id" : ComponentIdPrefixEnum::LINK->generateId());
@@ -54,6 +54,6 @@ class Link extends Component
      */
     public function render(): View
     {
-        return view('components.misc.link');
+        return view('blade-essentials::misc.link');
     }
 }

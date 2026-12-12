@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Support;
+namespace Softtan\BladeEssentials\Support;
 
 /**
  * Classe de Suporte para parsing e identificação de User-Agents HTTP.
@@ -10,8 +10,13 @@ namespace Select\Components\Support;
  * Extrai Sistema Operacional, Navegador Web, ferramentas de CLI/API e bots/crawlers,
  * mapeando automaticamente os ícones correspondentes do Bootstrap Icons.
  */
-class UserAgentSupport
+final class UserAgentSupport
 {
+    private const CACHE_LIMIT = 512;
+
+    /** @var array<string, array{os: string, os_icon: string, browser: string, browser_icon: string, full: string, is_bot: bool, is_cli: bool}> */
+    private static array $parsed = [];
+
     /**
      * Analisa a string de User-Agent e extrai metadados do Sistema Operacional e Navegador,
      * incluindo nomes amigáveis e classes de ícones Bootstrap Icons correspondentes.
@@ -30,11 +35,32 @@ class UserAgentSupport
     {
         $raw = trim((string) $userAgent);
 
+        // Tabelas de log repetem o mesmo User-Agent em muitas linhas: memoiza o resultado
+        // (limitado, para não crescer sem fim em workers de longa duração).
+        // A chave inclui o idioma: os nomes genéricos ('Desconhecido') são traduzidos.
+        $key = I18n::locale() . '|' . $raw;
+        if (array_key_exists($key, self::$parsed)) {
+            return self::$parsed[$key];
+        }
+
+        if (count(self::$parsed) >= self::CACHE_LIMIT) {
+            self::$parsed = [];
+        }
+
+        return self::$parsed[$key] = self::parseUncached($raw);
+    }
+
+    /**
+     * @return array{os: string, os_icon: string, browser: string, browser_icon: string, full: string, is_bot: bool, is_cli: bool}
+     */
+    private static function parseUncached(string $raw): array
+    {
+
         if ($raw === '' || $raw === 'N/A' || $raw === '-') {
             return [
-                'os' => 'Desconhecido',
+                'os' => I18n::get('components.user_agent.unknown'),
                 'os_icon' => 'bi-pc',
-                'browser' => 'Desconhecido',
+                'browser' => I18n::get('components.user_agent.unknown'),
                 'browser_icon' => 'bi-globe',
                 'full' => $raw !== '' ? $raw : 'N/A',
                 'is_bot' => false,
@@ -286,7 +312,7 @@ class UserAgentSupport
         }
 
         return [
-            'name' => 'Navegador Web',
+            'name' => I18n::get('components.user_agent.web_browser'),
             'icon' => 'bi-globe',
             'is_bot' => false,
             'is_cli' => false,

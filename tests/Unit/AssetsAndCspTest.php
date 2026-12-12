@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Select\Components\Tests\Unit;
+namespace Softtan\BladeEssentials\Tests\Unit;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ViewErrorBag;
-use Select\Components\Enums\IconeEnum;
-use Select\Components\Support\AssetSupport;
-use Select\Components\Tests\TestCase;
+use Softtan\BladeEssentials\Enums\IconeEnum;
+use Softtan\BladeEssentials\Support\AssetSupport;
+use Softtan\BladeEssentials\Support\Icons\IconAssetCatalog;
+use Softtan\BladeEssentials\Tests\TestCase;
 
 class AssetsAndCspTest extends TestCase
 {
@@ -61,7 +62,7 @@ class AssetsAndCspTest extends TestCase
     {
         $this->assertSame('https://cdn.jsdelivr.net/npm/flatpickr', AssetSupport::url('flatpickr.js'));
 
-        config(['select-components.assets.flatpickr.js' => 'vendor/flatpickr/flatpickr.min.js']);
+        config(['blade-essentials.assets.flatpickr.js' => 'vendor/flatpickr/flatpickr.min.js']);
 
         $this->assertSame(asset('vendor/flatpickr/flatpickr.min.js'), AssetSupport::url('flatpickr.js'));
     }
@@ -69,7 +70,7 @@ class AssetsAndCspTest extends TestCase
     public function test_url_null_desativa_e_chave_ausente_cai_no_padrao_do_pacote(): void
     {
         // Config da aplicação com 'assets' parcial: mergeConfigFrom não mescla níveis internos.
-        config(['select-components.assets' => ['flatpickr' => ['css' => null]]]);
+        config(['blade-essentials.assets' => ['flatpickr' => ['css' => null]]]);
 
         $this->assertNull(AssetSupport::url('flatpickr.css'));
         $this->assertSame('https://cdn.jsdelivr.net/npm/flatpickr', AssetSupport::url('flatpickr.js'));
@@ -81,21 +82,21 @@ class AssetsAndCspTest extends TestCase
         $this->assertStringStartsWith('sha384-', (string) AssetSupport::integrity('easymde.js'));
         $this->assertCount(2, AssetSupport::list('easymde.icon_css'));
 
-        config(['select-components.assets.easymde.icon_css' => []]);
+        config(['blade-essentials.assets.easymde.icon_css' => []]);
         $this->assertSame([], AssetSupport::list('easymde.icon_css'));
 
-        config(['select-components.assets.easymde.icon_css' => 'vendor/fa/all.css']);
+        config(['blade-essentials.assets.easymde.icon_css' => 'vendor/fa/all.css']);
         $this->assertSame([['url' => asset('vendor/fa/all.css'), 'integrity' => null]], AssetSupport::list('easymde.icon_css'));
     }
 
     public function test_icon_usa_padrao_do_enum_com_sri_e_respeita_sobrescrita(): void
     {
         $padrao = AssetSupport::icon(IconeEnum::FEATHER, 'js');
-        $this->assertSame(IconeEnum::FEATHER->jsFile(), $padrao['url']);
-        $this->assertSame(IconeEnum::FEATHER->integrity(), $padrao['integrity']);
+        $this->assertSame(IconAssetCatalog::jsFile(IconeEnum::FEATHER), $padrao['url']);
+        $this->assertSame(IconAssetCatalog::integrity(IconeEnum::FEATHER), $padrao['integrity']);
         $this->assertSame(['url' => null, 'integrity' => null], AssetSupport::icon(IconeEnum::FEATHER, 'css'));
 
-        config(['select-components.assets.icons' => [
+        config(['blade-essentials.assets.icons' => [
             'feather' => ['js' => null],
             'fontawesome' => ['css' => null, 'js' => 'vendor/font-awesome/js/all.min.js'],
         ]]);
@@ -117,13 +118,13 @@ class AssetsAndCspTest extends TestCase
         $html = $this->renderWithStacks('<x-misc.icone icon="fea-user" />');
 
         $this->assertStringContainsString('nonce="' . self::NONCE . '"', $html);
-        $this->assertStringContainsString('src="' . IconeEnum::FEATHER->jsFile() . '"', $html);
-        $this->assertStringContainsString('integrity="' . IconeEnum::FEATHER->integrity() . '"', $html);
+        $this->assertStringContainsString('src="' . IconAssetCatalog::jsFile(IconeEnum::FEATHER) . '"', $html);
+        $this->assertStringContainsString('integrity="' . IconAssetCatalog::integrity(IconeEnum::FEATHER) . '"', $html);
     }
 
     public function test_icone_nao_carrega_asset_desativado_na_config(): void
     {
-        config(['select-components.assets.icons' => ['feather' => ['js' => null]]]);
+        config(['blade-essentials.assets.icons' => ['feather' => ['js' => null]]]);
 
         $html = $this->renderWithStacks('<x-misc.icone icon="fea-user" />');
 
@@ -134,10 +135,9 @@ class AssetsAndCspTest extends TestCase
     public function test_datepicker_usa_assets_configurados_e_nonce(): void
     {
         View::share('cspNonce', self::NONCE);
-        config(['select-components.assets.flatpickr' => [
+        config(['blade-essentials.assets.flatpickr' => [
             'css' => 'vendor/flatpickr/flatpickr.min.css',
             'js' => 'vendor/flatpickr/flatpickr.min.js',
-            'locale_pt' => null,
         ]]);
 
         $html = $this->renderWithStacks('<x-field.datepicker name="data_prova" />');
@@ -147,7 +147,7 @@ class AssetsAndCspTest extends TestCase
         $this->assertStringNotContainsString('l10n/pt.js', $html);
         $this->assertStringNotContainsString('cdn.jsdelivr.net', $html);
         $this->assertStringContainsString('<script nonce="' . self::NONCE . '"', $html);
-        $this->assertStringContainsString('getCursorPositionAfterMask', $html);
+        $this->assertRendersScript($html, 'datepicker', ['getCursorPositionAfterMask']);
     }
 
     public function test_datepicker_sem_nonce_nao_emite_atributo_vazio(): void
@@ -161,7 +161,7 @@ class AssetsAndCspTest extends TestCase
     public function test_markdown_usa_assets_configurados_com_sri_e_nonce(): void
     {
         View::share('cspNonce', self::NONCE);
-        config(['select-components.assets.easymde.icon_css' => []]);
+        config(['blade-essentials.assets.easymde.icon_css' => []]);
 
         $html = $this->renderWithStacks('<x-field.markdown name="conteudo" />');
 
@@ -175,7 +175,7 @@ class AssetsAndCspTest extends TestCase
     public function test_datatable_table_usa_assets_configurados_e_nonce(): void
     {
         View::share('cspNonce', self::NONCE);
-        config(['select-components.assets.simple_datatables' => [
+        config(['blade-essentials.assets.simple_datatables' => [
             'css' => 'vendor/simple-datatables/style.css',
             'js' => 'vendor/simple-datatables/simple-datatables.js',
         ]]);
@@ -195,7 +195,7 @@ class AssetsAndCspTest extends TestCase
 
     public function test_filters_nao_emite_toggle_quando_desativado_na_config(): void
     {
-        config(['select-components.datatable.filters_toggle_script' => false]);
+        config(['blade-essentials.datatable.filters_toggle_script' => false]);
 
         $html = $this->renderWithStacks('<x-datatable.filters action="/cargos" />');
 
@@ -223,5 +223,66 @@ class AssetsAndCspTest extends TestCase
 
         $this->assertStringContainsString('<style nonce="' . self::NONCE . '"', $html);
         $this->assertStringContainsString('<script nonce="' . self::NONCE . '"', $html);
+    }
+
+    // ── Cobertura de nonce em todos os componentes com script/style ────────
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function componentesComAssets(): array
+    {
+        return [
+            'phone' => ['<x-field.phone name="telefone" />'],
+            'tags' => ['<x-field.tags name="tags" value="a, b" />'],
+            'cep' => ['<x-field.cep name="cep" />'],
+            'file' => ['<x-field.file name="anexo" accept=".pdf" :allowRemove="true" />'],
+            'select-checkbox' => ['<x-field.select-checkbox name="perfis" :options="[\'a\' => \'A\']" />'],
+            'money' => ['<x-field.money name="valor" />'],
+            'select' => ['<x-field.select name="uf" :options="[\'SP\' => \'São Paulo\']" apiUrl="/api/:param" targetUpdate="cidade" />'],
+            'cpf-cnpj' => ['<x-field.cpf-cnpj name="documento" />'],
+            'email' => ['<x-field.email name="email" />'],
+            'maps' => ['<x-maps name="local" latitude="-23.5" longitude="-46.6" />'],
+            'markdown' => ['<x-field.markdown name="texto" placeholder="D\'Ávila" />'],
+            'datepicker' => ['<x-field.datepicker name="data" />'],
+            'datatable' => ['<x-datatable.table :headers="[\'Nome\']">x</x-datatable.table>'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('componentesComAssets')]
+    public function test_toda_tag_de_asset_recebe_nonce_e_nao_ha_handler_inline(string $template): void
+    {
+        View::share('cspNonce', self::NONCE);
+
+        $html = $this->renderWithStacks($template);
+
+        preg_match_all('/<(script|style|link)\b[^>]*>/i', $html, $tags);
+        $this->assertNotEmpty($tags[0], 'O componente deveria emitir ao menos um asset.');
+
+        foreach ($tags[0] as $tag) {
+            $this->assertStringContainsString('nonce="' . self::NONCE . '"', $tag, "Tag sem nonce: {$tag}");
+        }
+
+        $this->assertDoesNotMatchRegularExpression('/\son[a-z]+\s*=\s*["\']/i', $html, 'Handlers inline são bloqueados pelo CSP.');
+    }
+
+    public function test_diretiva_essentials_nonce_sem_nonce_nao_emite_atributo(): void
+    {
+        $this->assertSame('<script >', Blade::render('<script @essentialsNonce>'));
+    }
+
+    public function test_diretiva_essentials_nonce_aceita_nonce_explicito_e_escapa(): void
+    {
+        $this->assertSame('<script nonce="a&quot;b">', Blade::render('<script @essentialsNonce($n)>', ['n' => 'a"b']));
+    }
+
+    public function test_markdown_configura_editor_por_atributos_e_sanitiza_preview(): void
+    {
+        $html = $this->renderWithStacks('<x-field.markdown name="texto" placeholder="D\'Ávila" readonly />');
+
+        $this->assertStringContainsString('placeholder="D&#039;Ávila"', $html);
+        $this->assertStringContainsString('data-be-markdown-readonly="true"', $html);
+        $this->assertStringContainsString('dompurify@3.5.1/dist/purify.min.js', $html);
+        $this->assertRendersScript($html, 'markdown', ['sanitizerFunction: sanitize', 'DOMPurify.sanitize', 'return escapeHtml(item.math)']);
     }
 }

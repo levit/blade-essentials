@@ -1,22 +1,24 @@
+@use('Softtan\BladeEssentials\Support\I18n')
 @php
-    $cspNonce = ($cspNonce ?? null) ?: \Select\Components\Support\AssetSupport::nonce();
+    $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
     $mdStyles = array_merge(
-        \Select\Components\Support\AssetSupport::list('easymde.css'),
-        \Select\Components\Support\AssetSupport::list('easymde.icon_css'),
-        \Select\Components\Support\AssetSupport::list('katex.css'),
+        \Softtan\BladeEssentials\Support\AssetSupport::list('easymde.css'),
+        \Softtan\BladeEssentials\Support\AssetSupport::list('easymde.icon_css'),
+        \Softtan\BladeEssentials\Support\AssetSupport::list('katex.css'),
     );
     $mdScripts = array_merge(
-        \Select\Components\Support\AssetSupport::list('easymde.js'),
-        \Select\Components\Support\AssetSupport::list('katex.js'),
-        \Select\Components\Support\AssetSupport::list('katex.auto_render'),
+        \Softtan\BladeEssentials\Support\AssetSupport::list('dompurify.js'),
+        \Softtan\BladeEssentials\Support\AssetSupport::list('easymde.js'),
+        \Softtan\BladeEssentials\Support\AssetSupport::list('katex.js'),
+        \Softtan\BladeEssentials\Support\AssetSupport::list('katex.auto_render'),
     );
 @endphp
 @push('styles')
     @once
         @foreach($mdStyles as $asset)
-            <link rel="stylesheet" href="{{ $asset['url'] }}" @if($asset['integrity']) integrity="{{ $asset['integrity'] }}" crossorigin="anonymous" @endif>
+            <link @essentialsNonce rel="stylesheet" href="{{ $asset['url'] }}" @if($asset['integrity']) integrity="{{ $asset['integrity'] }}" crossorigin="anonymous" @endif>
         @endforeach
-        <style @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif>
+        <style @essentialsNonce($cspNonce)>
             .EasyMDEContainer .CodeMirror {
                 font-family: var(--bs-font-monospace, monospace);
                 font-size: 0.95rem;
@@ -152,26 +154,6 @@
     @endonce
 @endpush
 
-@php
-    $attributes ??= new \Illuminate\View\ComponentAttributeBag;
-    $id ??= 'markdown_' . \Illuminate\Support\Str::slug($nameField ?? ($name ?? 'markdown'), '_') . '_id';
-    $nameField = $nameField ?? ($name ?? 'markdown');
-    $label ??= '';
-    $labelClass ??= 'small mb-1 fw-bold';
-    $rows ??= 12;
-    $placeholder ??= 'Digite o texto em markdown ou insira fórmulas matemáticas...';
-    $resolvedValue ??= ($value ?? '');
-    $isRequired ??= ($required ?? false);
-    $disabled ??= false;
-    $readonly ??= false;
-    $isReadOnlyOrDisabled ??= ($readonly || $disabled);
-    $showMdBadge ??= false;
-    $showMathBadge ??= false;
-    $helpText ??= '';
-    $hasError ??= false;
-    $errorMessage ??= null;
-@endphp
-
 <div class="mb-3">
     @if ($label)
         <div class="d-flex justify-content-between align-items-center mb-1">
@@ -183,7 +165,7 @@
                     </x-misc.badge>
                 @endif
                 @if ($showMathBadge)
-                    <x-misc.badge color="light" class="text-primary border font-monospace small" title="Fórmulas matemáticas com KaTeX / LaTeX">
+                    <x-misc.badge color="light" class="text-primary border font-monospace small" :title="I18n::get('components.markdown.math_badge_title')">
                         <x-misc.icone icon="bi-calculator" class="me-1" />LaTeX/KaTeX
                     </x-misc.badge>
                 @endif
@@ -196,215 +178,29 @@
         name="{{ $nameField }}"
         rows="{{ $rows }}"
         placeholder="{{ $placeholder }}"
+        data-be-markdown
+        data-be-markdown-readonly="{{ $isReadOnlyOrDisabled ? 'true' : 'false' }}"
         @disabled($disabled)
         @readonly($readonly)
         class="form-control {{ $hasError ? 'is-invalid' : '' }}"
+        {{ $ariaAttributes(helpId: ($helpText && !$isReadOnlyOrDisabled) ? $id.'_help' : null) }}
         {{ $attributes }}
     >{{ $resolvedValue }}</textarea>
 
     @if ($helpText && !$isReadOnlyOrDisabled)
-        <div class="form-text text-muted small mt-1">
+        <div id="{{ $id }}_help" class="form-text text-muted small mt-1">
             <x-misc.icone icon="bi-info-circle" class="me-1" />{{ $helpText }}
         </div>
     @endif
 
-    @if($hasError)
-        <div class="invalid-feedback d-block">{{ $errorMessage }}</div>
-    @endif
+    @include('blade-essentials::field.partials.error')
 </div>
 
 @push('scripts')
     @once
         @foreach($mdScripts as $asset)
-            <script @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif src="{{ $asset['url'] }}" @if($asset['integrity']) integrity="{{ $asset['integrity'] }}" crossorigin="anonymous" @endif></script>
+            <script @essentialsNonce($cspNonce) src="{{ $asset['url'] }}" @if($asset['integrity']) integrity="{{ $asset['integrity'] }}" crossorigin="anonymous" @endif></script>
         @endforeach
+        @essentialsScript('markdown')
     @endonce
-    <script @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif>
-        document.addEventListener('DOMContentLoaded', function () {
-            const textarea = document.getElementById('{{ $id }}');
-            if (!textarea || textarea.dataset.easymdeInitialized) {
-                return;
-            }
-            textarea.dataset.easymdeInitialized = 'true';
-
-            const isReadOnly = {{ $isReadOnlyOrDisabled ? 'true' : 'false' }};
-
-            // Função para envolver seleção ou inserir fórmula
-            function insertMathSnippet(editor, prefix, defaultCode, suffix) {
-                const cm = editor.codemirror;
-                const selection = cm.getSelection();
-                if (selection) {
-                    cm.replaceSelection(prefix + selection + suffix);
-                } else {
-                    cm.replaceSelection(prefix + defaultCode + suffix);
-                }
-                cm.focus();
-            }
-
-            const toolbarConfig = isReadOnly ? false : [
-                'bold', 'italic', 'heading', '|',
-                'quote', 'unordered-list', 'ordered-list', '|',
-                'link', 'image',
-                {
-                    name: 'table-grid',
-                    action: EasyMDE.drawTable,
-                    className: 'fa fa-table',
-                    title: 'Inserir Tabela',
-                },
-                'horizontal-rule', '|',
-                {
-                    name: 'math-block',
-                    action: function (editor) {
-                        insertMathSnippet(editor, "$$\n", "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}", "\n$$");
-                    },
-                    className: 'btn-math-sqrt',
-                    title: 'Fórmula em Bloco / Equação ($$ ... $$)',
-                },
-                {
-                    name: 'math-fraction',
-                    action: function (editor) {
-                        insertMathSnippet(editor, "\\frac{", "a", "}{b}");
-                    },
-                    className: 'btn-math-fraction',
-                    title: 'Fração Matemática (\\frac{a}{b})',
-                },
-                {
-                    name: 'math-sigma',
-                    action: function (editor) {
-                        insertMathSnippet(editor, "$$\n", "\\sum_{i=1}^{n} x_i", "\n$$");
-                    },
-                    className: 'btn-math-sigma',
-                    title: 'Somatório / Expressão (\\sum)',
-                },
-                {
-                    name: 'math-integral',
-                    action: function (editor) {
-                        insertMathSnippet(editor, "$$\n", "\\int_{a}^{b} f(x) \\, dx = F(b) - F(a)", "\n$$");
-                    },
-                    className: 'btn-math-integral',
-                    title: 'Integral Definida (\\int_{a}^{b} f(x) dx)',
-                },
-                {
-                    name: 'math-matrix',
-                    action: function (editor) {
-                        insertMathSnippet(editor, "$$\n", "A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}", "\n$$");
-                    },
-                    className: 'btn-math-matrix',
-                    title: 'Matriz (\\begin{pmatrix} ... \\end{pmatrix})',
-                },
-                {
-                    name: 'math-inline',
-                    action: function (editor) {
-                        insertMathSnippet(editor, "$", "f(x) = y", "$");
-                    },
-                    className: 'fa fa-superscript',
-                    title: 'Fórmula em Linha ($ ... $)',
-                },
-                '|',
-                'preview', 'side-by-side', 'fullscreen', '|',
-                'guide'
-            ];
-
-            const easyMDE = new EasyMDE({
-                element: textarea,
-                spellChecker: false,
-                autosave: { enabled: false },
-                placeholder: '{{ $placeholder }}',
-                status: ["lines", "words", "cursor"],
-                toolbar: toolbarConfig,
-                tabSize: 4,
-                autoDownloadFontAwesome: true,
-                readOnly: isReadOnly,
-                minHeight: '340px',
-                renderingConfig: {
-                    singleLineBreaks: false,
-                    codeSyntaxHighlighting: true,
-                },
-                previewRender: function (plainText, preview) {
-                    // 1. Extrai blocos ($$...$$ e \[...\]) e fórmulas inline ($...$ e \(...\)) preservando fórmulas intactas
-                    const mathBlocks = [];
-                    let placeholderCounter = 0;
-
-                    // Protege fórmulas em bloco $$...$$ e \[...\]
-                    let processedText = plainText.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\])/g, function (match) {
-                        const id = '@@MATH_BLOCK_' + (placeholderCounter++) + '@@';
-                        mathBlocks.push({ id: id, math: match, isBlock: true });
-                        return id;
-                    });
-
-                    // Protege fórmulas inline $...$ e \(...\)
-                    processedText = processedText.replace(/(\$(?!\$)((?:\\.|[^$\\\n])+?)\$|\\\(((?:\\.|[^\\])+?)\\\))/g, function (match) {
-                        const id = '@@MATH_INLINE_' + (placeholderCounter++) + '@@';
-                        mathBlocks.push({ id: id, math: match, isBlock: false });
-                        return id;
-                    });
-
-                    // 2. Compila markdown puro sem corromper backslashes \\ de matrizes ou underscores _ de integrais
-                    let html = this.parent.markdown(processedText);
-
-                    // 3. Renderiza os blocos matemáticos com KaTeX de forma protegida
-                    mathBlocks.forEach(function (item) {
-                        let renderedMath = null;
-                        if (window.katex && window.katex.renderToString) {
-                            try {
-                                let formula = item.math;
-                                if (item.isBlock) {
-                                    formula = formula.replace(/^\$\$|^\\\[/, '').replace(/\$\$$|\\\]$/, '').trim();
-                                    renderedMath = '<div class="katex-display my-2 text-center">' + window.katex.renderToString(formula, { displayMode: true, throwOnError: false }) + '</div>';
-                                } else {
-                                    formula = formula.replace(/^\$|^\\\(|\$$|\\\)$/g, '').trim();
-                                    renderedMath = window.katex.renderToString(formula, { displayMode: false, throwOnError: false });
-                                }
-                            } catch (e) {
-                                renderedMath = item.math;
-                            }
-                        }
-                        const replacement = renderedMath || item.math;
-                        html = html.replace(item.id, function () { return replacement; });
-                    });
-
-                    // 4. Executa auto-render caso reste alguma expressão no DOM
-                    setTimeout(function () {
-                        if (window.renderMathInElement && preview) {
-                            window.renderMathInElement(preview, {
-                                delimiters: [
-                                    { left: '$$', right: '$$', display: true },
-                                    { left: '$', right: '$', display: false },
-                                    { left: '\\(', right: '\\)', display: false },
-                                    { left: '\\[', right: '\\]', display: true }
-                                ],
-                                throwOnError: false
-                            });
-                        }
-                    }, 40);
-
-                    return html;
-                },
-            });
-
-            // Expõe a instância do EasyMDE no elemento textarea para integrações externas
-            textarea.easyMDE = easyMDE;
-
-            // Se for modo somente leitura, ativa o preview renderizado automaticamente com as fórmulas
-            if (isReadOnly) {
-                setTimeout(function () {
-                    if (!easyMDE.isPreviewActive()) {
-                        easyMDE.togglePreview();
-                    }
-                }, 100);
-            }
-
-            // Sincroniza alterações em tempo real para o textarea
-            easyMDE.codemirror.on('change', function () {
-                textarea.value = easyMDE.value();
-            });
-
-            // Garante que o form envie o valor atualizado no submit
-            if (textarea.form) {
-                textarea.form.addEventListener('submit', function () {
-                    textarea.value = easyMDE.value();
-                });
-            }
-        });
-    </script>
 @endpush
