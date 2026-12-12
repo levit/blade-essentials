@@ -104,6 +104,6 @@ class Datetime extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.datetime');
+        return view('blade-essentials::field.datetime');
     }
 }

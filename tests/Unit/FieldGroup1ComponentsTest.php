@@ -55,7 +55,7 @@ class FieldGroup1ComponentsTest extends TestCase
 
     public function test_checkbox_direct_view_rendering(): void
     {
-        $html = view('components.field.checkbox', [
+        $html = view('blade-essentials::field.checkbox', [
             'id' => 'checkTodosModal',
             'checkboxClass' => 'form-check-input m-0',
             'wrapperClass' => 'd-flex justify-content-center',
@@ -109,8 +109,7 @@ class FieldGroup1ComponentsTest extends TestCase
         $this->assertStringContainsString('data-target-update="filtro_cidade"', $html);
         $this->assertStringContainsString('data-api-url="/api/cidades/:param"', $html);
         $this->assertStringContainsString('data-depends-on="filtro_pais"', $html);
-        $this->assertStringContainsString('buildApiUrl', $html);
-        $this->assertStringContainsString('resetCascade', $html);
+        $this->assertRendersScript($html, 'select', ['buildApiUrl', 'resetCascade']);
     }
 
     public function test_select_checkbox_component_renders_correctly(): void

@@ -49,7 +49,8 @@
 
 @once
     @push('scripts')
-        <script>
+        <script @essentialsNonce>
+        @verbatim
             (function() {
                 'use strict';
 
@@ -68,7 +69,7 @@
 
                 function applyFieldValue(element, value) {
                     if (!element || value === undefined || value === null) return;
-                    
+
                     const strVal = String(value);
                     if (element.tagName === 'SELECT') {
                         let matched = false;
@@ -175,7 +176,7 @@
                         } else {
                             estadoEl.value = data.estado_uf;
                         }
-                        
+
                         // Dispara change no Estado para acionar cascata de cidades caso exista
                         estadoEl.dispatchEvent(new Event('change', { bubbles: true }));
                     }
@@ -209,7 +210,7 @@
                 function showCepWarning(cepInput, message) {
                     clearCepWarning(cepInput);
                     cepInput.classList.add('border-warning');
-                    
+
                     const warningEl = cepInput.parentNode ? (cepInput.parentNode.querySelector('.cep-warning-feedback') || document.getElementById(cepInput.id + '_warning')) : null;
                     if (warningEl) {
                         const msgSpan = warningEl.querySelector('.cep-warning-message') || warningEl;
@@ -360,6 +361,7 @@
 
                 window.initCepFields = setupAllCepInputs;
             })();
+        @endverbatim
         </script>
     @endpush
 @endonce

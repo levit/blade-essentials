@@ -125,6 +125,6 @@ class InputGroup extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.input-group');
+        return view('blade-essentials::field.input-group');
     }
 }

@@ -72,7 +72,7 @@ class StructureAndLayoutComponentsTest extends TestCase
 
     public function test_box_content_direct_view_rendering(): void
     {
-        $html = view('components.box.content', [
+        $html = view('blade-essentials::box.content', [
             'name' => 'direto',
             'id' => 'box_direto_id',
             'title' => 'Box Direta',
@@ -100,7 +100,7 @@ class StructureAndLayoutComponentsTest extends TestCase
 
     public function test_box_row_direct_view_rendering(): void
     {
-        $html = view('components.box.row', [
+        $html = view('blade-essentials::box.row', [
             'name' => 'row_teste',
             'id' => 'row_custom_id',
             'bottom_space' => 'mb-2',
@@ -206,7 +206,7 @@ class StructureAndLayoutComponentsTest extends TestCase
 
     public function test_modal_content_component_direct_rendering(): void
     {
-        $html = view('components.modal.content', [
+        $html = view('blade-essentials::modal.content', [
             'id' => 'customModalContent',
             'title' => 'Conteúdo Parcial',
             'color' => 'danger',
@@ -304,7 +304,7 @@ class StructureAndLayoutComponentsTest extends TestCase
         $this->expectException(\Throwable::class);
         $this->expectExceptionMessage("A variável 'form' deve ser fornecida para construção do formulário.");
 
-        view('components.window.crud')->render();
+        view('blade-essentials::window.crud')->render();
     }
 
     public function test_window_crud_initializes_active_form_and_getters(): void
@@ -339,14 +339,12 @@ class StructureAndLayoutComponentsTest extends TestCase
 
         $formBuilder = FormBuilder::create('Novo Cadastro', 'Criar Registro', 'usuarios');
 
-        $html = view('components.window.crud', [
+        $html = view('blade-essentials::window.crud', [
             'form' => $formBuilder,
             'slot' => '<input type="text" name="nome" id="input_nome" />',
         ])->render();
 
-        $this->assertStringContainsString('aplicarFocoPrimeiroCampo', $html);
-        $this->assertStringContainsString('input:not([type="hidden"])', $html);
-        $this->assertStringContainsString('button:not([disabled])', $html);
+        $this->assertRendersScript($html, 'crud-focus', ['aplicarFocoPrimeiroCampo', 'input:not([type="hidden"])', 'button:not([disabled])']);
     }
 
     // ==========================================
@@ -454,13 +452,19 @@ class StructureAndLayoutComponentsTest extends TestCase
     {
         $html = Blade::render(
             '<x-maps name="local" height="400px" width="100%" latitude="-23.55052" longitude="-46.633308" zoom="15" />'
+            . "\n@stack('styles')\n@stack('scripts')"
         );
 
         $this->assertStringContainsString('id="maps_local_id_wrapper"', $html);
+        $this->assertStringContainsString('data-be-maps-reload="maps_local_id"', $html);
+        $this->assertStringNotContainsString('onclick=', $html);
+        $this->assertStringContainsString('unpkg.com/leaflet@1.9.4/dist/leaflet.js', $html);
         $this->assertStringContainsString('id="container_maps_local_id"', $html);
         $this->assertStringContainsString('height: 400px;', $html);
         $this->assertStringContainsString('width: 100%;', $html);
-        $this->assertStringContainsString('recarregarMapa_maps_local_id', $html);
+        $this->assertStringContainsString('data-be-maps="{&quot;id&quot;:&quot;maps_local_id&quot;', $html);
+        $this->assertStringContainsString('&quot;lat&quot;:-23.55052', $html);
+        $this->assertRendersScript($html, 'maps', ['recarregarMapa_', 'escapeHtml']);
         $this->assertStringContainsString('OpenStreetMap', $html);
     }
 
@@ -488,7 +492,7 @@ class StructureAndLayoutComponentsTest extends TestCase
 
     public function test_maps_direct_view_rendering(): void
     {
-        $html = view('components.maps', [
+        $html = view('blade-essentials::maps', [
             'name' => 'direto_mapa',
             'id' => 'maps_direto_id',
             'height' => '300px',

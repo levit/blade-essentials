@@ -37,6 +37,6 @@ class Row extends Component
      */
     public function render(): View
     {
-        return view('components.datatable.row');
+        return view('blade-essentials::datatable.row');
     }
 }

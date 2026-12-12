@@ -38,7 +38,7 @@
 @once('icon-lib-' . $enumLib->value)
     @if (!empty($cssFile))
         @push('styles')
-            <link rel="stylesheet" href="{{ $cssFile }}" @if(!empty($cssIntegrity)) integrity="{{ $cssIntegrity }}" crossorigin="anonymous" @endif>
+            <link @essentialsNonce($cspNonce) rel="stylesheet" href="{{ $cssFile }}" @if(!empty($cssIntegrity)) integrity="{{ $cssIntegrity }}" crossorigin="anonymous" @endif>
         @endpush
     @endif
 

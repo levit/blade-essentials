@@ -42,6 +42,6 @@ class UserAgent extends Component
      */
     public function render(): View
     {
-        return view('components.misc.user-agent');
+        return view('blade-essentials::misc.user-agent');
     }
 }

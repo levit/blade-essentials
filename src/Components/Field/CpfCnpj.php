@@ -112,6 +112,6 @@ class CpfCnpj extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.cpf-cnpj');
+        return view('blade-essentials::field.cpf-cnpj');
     }
 }

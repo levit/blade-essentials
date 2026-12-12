@@ -152,6 +152,6 @@ class Table extends Component
      */
     public function render(): View
     {
-        return view('components.datatable.table');
+        return view('blade-essentials::datatable.table');
     }
 }

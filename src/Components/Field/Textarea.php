@@ -102,6 +102,6 @@ class Textarea extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.textarea');
+        return view('blade-essentials::field.textarea');
     }
 }

@@ -84,6 +84,6 @@ class Hidden extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.hidden');
+        return view('blade-essentials::field.hidden');
     }
 }

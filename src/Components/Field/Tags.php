@@ -115,6 +115,6 @@ class Tags extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.tags');
+        return view('blade-essentials::field.tags');
     }
 }

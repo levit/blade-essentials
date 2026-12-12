@@ -34,6 +34,6 @@ class EmptyState extends Component
      */
     public function render(): View
     {
-        return view('components.datatable.empty');
+        return view('blade-essentials::datatable.empty');
     }
 }

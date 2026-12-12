@@ -198,11 +198,11 @@ class FormBuilder
      */
     public function getRoute(): string
     {
-        if (is_null($this->getBaseRoute()) || empty($this->getBaseRoute())) {
+        if ($this->getBaseRoute() === '') {
             throw new \InvalidArgumentException('Necessário definir a base de URL para construção da rota.');
         }
 
-        if (is_null($this->getAction()) || empty($this->getAction())) {
+        if ($this->getAction() === '') {
             throw new \InvalidArgumentException('Necessário definir a ação para construção da rota.');
         }
 

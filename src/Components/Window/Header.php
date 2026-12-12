@@ -93,6 +93,6 @@ class Header extends Component
      */
     public function render(): View
     {
-        return view('components.window.header');
+        return view('blade-essentials::window.header');
     }
 }

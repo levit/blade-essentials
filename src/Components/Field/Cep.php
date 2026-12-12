@@ -106,7 +106,7 @@ class Cep extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.cep', [
+        return view('blade-essentials::field.cep', [
             'resolvedSearchUrl' => $this->getResolvedSearchUrl(),
         ]);
     }

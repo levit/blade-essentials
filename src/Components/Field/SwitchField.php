@@ -135,6 +135,6 @@ class SwitchField extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.switch');
+        return view('blade-essentials::field.switch');
     }
 }

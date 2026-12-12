@@ -20,6 +20,6 @@ class Modal extends BaseModal
      */
     public function render(): View
     {
-        return view('components.window.modal');
+        return view('blade-essentials::window.modal');
     }
 }

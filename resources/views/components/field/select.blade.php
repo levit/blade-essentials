@@ -87,7 +87,8 @@
 @if($hasUrl || $targetUpdate || $dependsOn)
     @once
         @push('scripts')
-        <script>
+        <script @essentialsNonce>
+        @verbatim
             (function() {
                 'use strict';
 
@@ -97,7 +98,7 @@
                 function buildApiUrl(baseUrl, paramValue, urlParamName) {
                     if (!baseUrl) return '';
                     const encoded = encodeURIComponent(paramValue);
-                    
+
                     if (baseUrl.includes(':param')) {
                         return baseUrl.replace(':param', encoded);
                     }
@@ -119,6 +120,16 @@
                 }
 
                 /**
+                 * Substitui as opções por uma única opção vazia (texto via Option: sem interpretar HTML)
+                 */
+                function resetOptions(select, text) {
+                    select.replaceChildren(new Option(text, ''));
+                }
+
+                // Requisição em andamento por select: uma troca rápida do pai cancela a anterior.
+                const pendingRequests = new WeakMap();
+
+                /**
                  * Limpa recursivamente os selects descendentes em cascata
                  */
                 function resetCascade(select) {
@@ -129,7 +140,7 @@
                     if (!targetSelect) return;
 
                     const placeholder = targetSelect.dataset.placeholder || 'Selecione uma opção';
-                    targetSelect.innerHTML = `<option value="">${placeholder}</option>`;
+                    resetOptions(targetSelect, placeholder);
                     targetSelect.value = '';
                     targetSelect.dataset.selected = '';
 
@@ -142,11 +153,17 @@
                  */
                 function loadOptions(select, url, selectedValue = null) {
                     const placeholder = select.dataset.placeholder || 'Selecione uma opção';
-                    
-                    select.innerHTML = `<option value="">Carregando...</option>`;
+
+                    resetOptions(select, 'Carregando...');
                     select.disabled = true;
 
+                    const previous = pendingRequests.get(select);
+                    if (previous) previous.abort();
+                    const controller = new AbortController();
+                    pendingRequests.set(select, controller);
+
                     fetch(url, {
+                        signal: controller.signal,
                         headers: {
                             'Accept': 'application/json',
                             'X-Requested-With': 'XMLHttpRequest'
@@ -157,8 +174,8 @@
                             return response.json();
                         })
                         .then(data => {
-                            select.innerHTML = `<option value="">${placeholder}</option>`;
-                            
+                            resetOptions(select, placeholder);
+
                             // Popula as opções retornadas
                             Object.entries(data).forEach(([key, value]) => {
                                 const isSelected = selectedValue !== null && selectedValue !== '' && String(key) === String(selectedValue);
@@ -167,6 +184,7 @@
                             });
 
                             select.disabled = false;
+                            pendingRequests.delete(select);
 
                             // Se houver valor selecionado após preencher e tiver dependente, notifica
                             if (select.value && select.dataset.targetUpdate) {
@@ -174,8 +192,9 @@
                             }
                         })
                         .catch(error => {
+                            if (error.name === 'AbortError') return;
                             console.error('Erro ao carregar opções do campo ' + (select.name || select.id) + ':', error);
-                            select.innerHTML = `<option value="">${placeholder}</option>`;
+                            resetOptions(select, placeholder);
                             select.disabled = false;
                         });
                 }
@@ -191,7 +210,7 @@
                     if (!targetSelect) return;
 
                     const value = sourceSelect.value;
-                    
+
                     if (!value) {
                         resetCascade(sourceSelect);
                         return;
@@ -203,7 +222,7 @@
                     const url = buildApiUrl(baseUrl, value, targetSelect.dataset.urlParam);
                     const targetVal = targetSelect.dataset.selected || targetSelect.value;
                     loadOptions(targetSelect, url, targetVal);
-                    
+
                     targetSelect.dataset.selected = '';
                 }
 
@@ -255,6 +274,7 @@
                     document.querySelectorAll('[data-dynamic-select="true"]').forEach(initDynamicSelect);
                 };
             })();
+        @endverbatim
         </script>
         @endpush
     @endonce

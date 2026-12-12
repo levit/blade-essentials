@@ -24,7 +24,6 @@ enum MessageTypeEnum: string
             self::INFO => 'Info',
             self::LIGHT => 'Light',
             self::DARK => 'Dark',
-            default => 'Unknown'
         };
     }
 
@@ -39,7 +38,6 @@ enum MessageTypeEnum: string
             self::INFO => 'info',
             self::LIGHT => 'sun',
             self::DARK => 'cloud',
-            default => 'star'
         };
     }
 
@@ -54,7 +52,6 @@ enum MessageTypeEnum: string
             self::INFO => 'info',
             self::LIGHT => 'light',
             self::DARK => 'dark',
-            default => 'primary'
         };
     }
 

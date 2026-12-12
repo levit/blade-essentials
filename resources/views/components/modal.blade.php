@@ -4,21 +4,10 @@
     $contentId = $contentId ?? ($component->contentId ?? "{$id}Content");
     $labelId = $labelId ?? ($component->labelId ?? "{$id}Label");
 
-    $sizeClass = $sizeClass ?? ($component->sizeClass ?? match ($size ?? null) {
-        'sm' => 'modal-sm',
-        'lg' => 'modal-lg',
-        'xl' => 'modal-xl',
-        'fullscreen' => 'modal-fullscreen',
-        'fullscreen-sm-down' => 'modal-fullscreen-sm-down',
-        'fullscreen-md-down' => 'modal-fullscreen-md-down',
-        'fullscreen-lg-down' => 'modal-fullscreen-lg-down',
-        'fullscreen-xl-down' => 'modal-fullscreen-xl-down',
-        'fullscreen-xxl-down' => 'modal-fullscreen-xxl-down',
-        default => ($size ?? null) ? (str_starts_with((string)$size, 'modal-') ? $size : "modal-{$size}") : '',
-    });
-
-    $bsBackdrop = $bsBackdrop ?? ($component->bsBackdrop ?? (isset($backdrop) ? (is_bool($backdrop) ? ($backdrop ? 'true' : 'false') : (string)$backdrop) : (isset($static) && $static ? 'static' : null)));
-    $bsKeyboard = $bsKeyboard ?? ($component->bsKeyboard ?? (isset($keyboard) ? (is_bool($keyboard) ? ($keyboard ? 'true' : 'false') : (string)$keyboard) : (isset($static) && $static ? 'false' : null)));
+    $modalClass = \Softtan\BladeEssentials\Components\Modal\Modal::class;
+    $sizeClass = $sizeClass ?? ($component->sizeClass ?? $modalClass::sizeClassFor($size ?? null));
+    $bsBackdrop = $bsBackdrop ?? ($component->bsBackdrop ?? $modalClass::bootstrapOption($backdrop ?? null, (bool) ($static ?? false), 'static'));
+    $bsKeyboard = $bsKeyboard ?? ($component->bsKeyboard ?? $modalClass::bootstrapOption($keyboard ?? null, (bool) ($static ?? false), 'false'));
 
     $fade = $fade ?? ($component->fade ?? true);
     $centered = $centered ?? ($component->centered ?? true);

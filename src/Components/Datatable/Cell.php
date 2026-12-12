@@ -51,6 +51,6 @@ class Cell extends Component
      */
     public function render(): View
     {
-        return view('components.datatable.cell');
+        return view('blade-essentials::datatable.cell');
     }
 }

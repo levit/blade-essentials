@@ -86,6 +86,6 @@ class Money extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.money');
+        return view('blade-essentials::field.money');
     }
 }

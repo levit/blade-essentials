@@ -146,6 +146,6 @@ class Checkbox extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.checkbox');
+        return view('blade-essentials::field.checkbox');
     }
 }

@@ -53,6 +53,6 @@ class Label extends Component
      */
     public function render(): View
     {
-        return view('components.misc.label');
+        return view('blade-essentials::misc.label');
     }
 }

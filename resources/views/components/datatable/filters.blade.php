@@ -99,8 +99,8 @@
                 document.addEventListener("DOMContentLoaded", function () {
 
                     const urlParams = new URLSearchParams(window.location.search);
-                    const toggleBtn = document.getElementById('{{ $ButtonToggleId }}');
-                    const filterSection = document.getElementById('{{ $DivFilterId }}');
+                    const toggleBtn = document.getElementById(@js($ButtonToggleId));
+                    const filterSection = document.getElementById(@js($DivFilterId));
                     const toggleBtnIcon = toggleBtn?.querySelector('i');
                     const hasActiveFilters = Array.from(urlParams.keys()).some(k => k !== 'page' && urlParams.get(k) !== '');
 

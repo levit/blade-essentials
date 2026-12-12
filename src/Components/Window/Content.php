@@ -30,6 +30,6 @@ class Content extends Component
      */
     public function render(): View
     {
-        return view('components.window.content');
+        return view('blade-essentials::window.content');
     }
 }

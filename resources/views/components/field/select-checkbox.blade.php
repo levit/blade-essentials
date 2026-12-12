@@ -84,7 +84,8 @@
 
 @once
 @push('scripts')
-<script>
+<script @essentialsNonce>
+@verbatim
     document.addEventListener('DOMContentLoaded', function () {
         function updateSelectCheckboxDropdown(wrapper) {
             const placeholder = wrapper.getAttribute('data-placeholder') || 'Selecione...';
@@ -167,6 +168,7 @@
             }
         });
     });
+@endverbatim
 </script>
 @endpush
 @endonce

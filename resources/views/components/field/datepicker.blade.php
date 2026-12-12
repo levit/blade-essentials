@@ -140,7 +140,8 @@
             <script src="{{ $flatpickrLocalePt }}" @if(!empty($cspNonceValue))nonce="{{ $cspNonceValue }}"@endif></script>
         @endif
         
-        <script @if(!empty($cspNonceValue))nonce="{{ $cspNonceValue }}"@endif>
+        <script @essentialsNonce>
+        @verbatim
             (function() {
                 // Localização em Português autônoma (garante funcionamento mesmo se o pt.js externo falhar)
                 const ptLocaleInline = {
@@ -196,7 +197,7 @@
 
                 function initDatepickers() {
                     const datepickers = document.querySelectorAll('[data-datepicker="true"]');
-                    
+
                     datepickers.forEach(function(input) {
                         if (input._datepickerInitialized) return;
                         input._datepickerInitialized = true;
@@ -367,6 +368,7 @@
                 window.addEventListener('load', initDatepickers);
                 document.addEventListener('blade-essentials:init-datepicker', initDatepickers);
             })();
+        @endverbatim
         </script>
     @endpush
 @endonce

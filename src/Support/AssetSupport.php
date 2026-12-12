@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Softtan\BladeEssentials\Support;
 
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Vite;
 use Softtan\BladeEssentials\Enums\IconeEnum;
-use Throwable;
+use Softtan\BladeEssentials\Support\Csp\NonceResolver;
 
 /**
- * Resolve o nonce do CSP e as URLs dos assets de terceiros usados pelos componentes.
+ * Fachada estática para os assets de terceiros (URLs, SRI) e o nonce do CSP.
+ * A resolução do nonce fica em Csp\NonceResolver; os scripts do pacote em Assets\ScriptRegistry.
  *
  * As URLs vêm de config('blade-essentials.assets'). Uma chave ausente na config
  * da aplicação cai no padrão do pacote (mergeConfigFrom só mescla o 1º nível);
@@ -26,34 +26,18 @@ class AssetSupport
      */
     public static function nonce(): ?string
     {
-        $csp = self::config('csp');
+        return app(NonceResolver::class)->resolve();
+    }
 
-        $candidates = [
-            static fn (): mixed => app('view')->shared((string) ($csp['view_share_key'] ?? 'cspNonce')),
-            static fn (): mixed => app()->bound('request')
-                ? request()->attributes->get((string) ($csp['request_attribute'] ?? 'csp_nonce'))
-                : null,
-            static function () use ($csp): mixed {
-                $binding = (string) ($csp['container_binding'] ?? 'csp-nonce');
+    /**
+     * Atributo HTML `nonce="..."` (escapado) ou string vazia quando não há nonce.
+     * Base da diretiva @essentialsNonce: <script @essentialsNonce>...</script>.
+     */
+    public static function nonceAttribute(?string $nonce = null): string
+    {
+        $nonce = is_string($nonce) && $nonce !== '' ? $nonce : self::nonce();
 
-                return app()->bound($binding) ? app($binding) : null;
-            },
-            static fn (): mixed => class_exists(Vite::class) ? Vite::cspNonce() : null,
-        ];
-
-        foreach ($candidates as $candidate) {
-            try {
-                $value = $candidate();
-            } catch (Throwable) {
-                continue;
-            }
-
-            if (is_string($value) && $value !== '') {
-                return $value;
-            }
-        }
-
-        return null;
+        return $nonce === null ? '' : 'nonce="' . e($nonce) . '"';
     }
 
     /**

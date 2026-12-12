@@ -6,6 +6,62 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Layout das telas CRUD (<x-window.crud>)
+    |--------------------------------------------------------------------------
+    |
+    | View estendida pelo componente window.crud. Quando a view não existe na
+    | aplicação, o pacote usa o layout mínimo 'blade-essentials::layouts.app'.
+    |
+    */
+    'layout' => 'layouts.app',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Inferência de campos obrigatórios (required)
+    |--------------------------------------------------------------------------
+    |
+    | sources: fontes consultadas em ordem quando a view não informa :required.
+    | A primeira com resposta decide. Para outra fonte, implemente
+    | Softtan\BladeEssentials\Support\Forms\Required\RequiredSource.
+    | ignored_columns: colunas técnicas que nunca são inferidas como obrigatórias
+    | pelo schema do banco.
+    |
+    */
+    'required' => [
+        'sources' => [
+            \Softtan\BladeEssentials\Support\Forms\Required\ValidationRulesSource::class,
+            \Softtan\BladeEssentials\Support\Forms\Required\DatabaseSchemaSource::class,
+        ],
+        'ignored_columns' => [
+            'id',
+            'uuid',
+            'instituicao_id',
+            'created_at',
+            'updated_at',
+            'deleted_at',
+            'remember_token',
+            'email_verified_at',
+            'created_by',
+            'updated_by',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Segurança
+    |--------------------------------------------------------------------------
+    |
+    | allowed_url_schemes: esquemas aceitos em href de <x-misc.link> e
+    | <x-field.button>. Qualquer outro (javascript:, data:, vbscript:...) vira '#'.
+    | URLs relativas e âncoras são sempre aceitas.
+    |
+    */
+    'security' => [
+        'allowed_url_schemes' => ['http', 'https', 'mailto', 'tel', 'sms'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Content Security Policy (nonce)
     |--------------------------------------------------------------------------
     |
@@ -40,6 +96,21 @@ return [
             'locale_pt' => 'https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js',
         ],
 
+        'leaflet' => [
+            'css' => [
+                'url' => 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+                'integrity' => 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=',
+            ],
+            'js' => [
+                'url' => 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+                'integrity' => 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=',
+            ],
+            // Pasta com marker-icon.png, marker-icon-2x.png e marker-shadow.png.
+            'images' => 'https://unpkg.com/leaflet@1.9.4/dist/images',
+            // Servidor de tiles ({z}/{x}/{y}). Respeite a política de uso do provedor.
+            'tiles' => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        ],
+
         'simple_datatables' => [
             'css' => 'https://cdn.jsdelivr.net/npm/simple-datatables@10/dist/style.min.css',
             'js' => 'https://cdn.jsdelivr.net/npm/simple-datatables@10',
@@ -64,6 +135,15 @@ return [
                     'url' => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
                     'integrity' => 'sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g',
                 ],
+            ],
+        ],
+
+        // Sanitiza o HTML do preview do <x-field.markdown>. Com null, o componente usa
+        // um filtro interno mais simples; mantenha o DOMPurify sempre que possível.
+        'dompurify' => [
+            'js' => [
+                'url' => 'https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js',
+                'integrity' => 'sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV',
             ],
         ],
 

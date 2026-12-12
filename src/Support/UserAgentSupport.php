@@ -12,6 +12,11 @@ namespace Softtan\BladeEssentials\Support;
  */
 class UserAgentSupport
 {
+    private const CACHE_LIMIT = 512;
+
+    /** @var array<string, array{os: string, os_icon: string, browser: string, browser_icon: string, full: string, is_bot: bool, is_cli: bool}> */
+    private static array $parsed = [];
+
     /**
      * Analisa a string de User-Agent e extrai metadados do Sistema Operacional e Navegador,
      * incluindo nomes amigáveis e classes de ícones Bootstrap Icons correspondentes.
@@ -29,6 +34,25 @@ class UserAgentSupport
     public static function parse(?string $userAgent): array
     {
         $raw = trim((string) $userAgent);
+
+        // Tabelas de log repetem o mesmo User-Agent em muitas linhas: memoiza o resultado
+        // (limitado, para não crescer sem fim em workers de longa duração).
+        if (array_key_exists($raw, self::$parsed)) {
+            return self::$parsed[$raw];
+        }
+
+        if (count(self::$parsed) >= self::CACHE_LIMIT) {
+            self::$parsed = [];
+        }
+
+        return self::$parsed[$raw] = self::parseUncached($raw);
+    }
+
+    /**
+     * @return array{os: string, os_icon: string, browser: string, browser_icon: string, full: string, is_bot: bool, is_cli: bool}
+     */
+    private static function parseUncached(string $raw): array
+    {
 
         if ($raw === '' || $raw === 'N/A' || $raw === '-') {
             return [

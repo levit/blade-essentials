@@ -120,6 +120,6 @@ class Image extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.image');
+        return view('blade-essentials::field.image');
     }
 }

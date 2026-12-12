@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Softtan\BladeEssentials\Components\Window;
 
 use Softtan\BladeEssentials\Support\Forms\FormBuilder;
-use Softtan\BladeEssentials\Support\FormSupport;
+use Softtan\BladeEssentials\Support\AssetSupport;
+use Softtan\BladeEssentials\Support\Forms\FormContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\View\Component;
@@ -15,7 +16,7 @@ use Throwable;
 /**
  * Componente Blade para Janela CRUD Completa (Crud).
  *
- * Envelopa a tela de formulário no layout padrão (layouts.app), configurando título,
+ * Envelopa a tela de formulário no layout configurado em blade-essentials.layout (padrão: layouts.app), configurando título,
  * cabeçalho (window.header), container de conteúdo (window.content) e formulário integrado.
  */
 class Crud extends Component
@@ -41,9 +42,10 @@ class Crud extends Component
                 throw new InvalidArgumentException("A variável 'modelClass' do formulário deve ser uma instância de uma classe que seja extendida de Illuminate\Database\Eloquent\Model.");
             }
 
-            FormSupport::setActiveForm($this->form);
+            $context = app(FormContext::class);
+            $context->setForm($this->form);
             if ($modelClass) {
-                FormSupport::setActiveModel($modelClass);
+                $context->setModel($modelClass);
             }
         }
     }
@@ -105,6 +107,21 @@ class Crud extends Component
      */
     public function render(): View
     {
-        return view('components.window.crud');
+        return view('blade-essentials::window.crud', ['layout' => $this->resolveLayout()]);
+    }
+
+    /**
+     * Layout estendido pela tela: config('blade-essentials.layout') quando a view existe
+     * na aplicação, ou o layout mínimo do pacote como fallback.
+     */
+    protected function resolveLayout(): string
+    {
+        $configured = AssetSupport::config('layout');
+
+        if (is_string($configured) && $configured !== '' && view()->exists($configured)) {
+            return $configured;
+        }
+
+        return 'blade-essentials::layouts.app';
     }
 }

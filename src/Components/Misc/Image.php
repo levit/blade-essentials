@@ -57,6 +57,6 @@ class Image extends Component
      */
     public function render(): View
     {
-        return view('components.misc.image');
+        return view('blade-essentials::misc.image');
     }
 }

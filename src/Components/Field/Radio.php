@@ -133,6 +133,6 @@ class Radio extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.radio');
+        return view('blade-essentials::field.radio');
     }
 }

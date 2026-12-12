@@ -74,6 +74,6 @@ class Filters extends Component
      */
     public function render(): View
     {
-        return view('components.datatable.filters');
+        return view('blade-essentials::datatable.filters');
     }
 }

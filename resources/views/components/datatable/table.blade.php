@@ -43,6 +43,7 @@
                                 @endphp
                                 <th{!! $thAttrString !!}>
                                     @if(is_array($header) && isset($header['html']))
+                                        {{-- Conteúdo confiável, sem escape. Para dados do usuário use 'label' ou Htmlable. --}}
                                         {!! $header['html'] !!}
                                     @else
                                         {{ is_array($header) ? ($header['label'] ?? '') : $header }}
@@ -96,7 +97,7 @@
     @endphp
     @if($dtCss)
         @push('styles')
-            <link href="{{ $dtCss }}" rel="stylesheet" />
+            <link @essentialsNonce href="{{ $dtCss }}" rel="stylesheet" />
         @endpush
     @endif
 
@@ -106,7 +107,7 @@
         @endif
         <script @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif>
             document.addEventListener("DOMContentLoaded", function () {
-                const dataTable = document.getElementById('{{ $id }}');
+                const dataTable = document.getElementById(@js($id));
                 if (dataTable) {
                     const options = @json($defaultOptions);
                     const mergedOptions = Object.assign({}, options, @json($datatableOptions));

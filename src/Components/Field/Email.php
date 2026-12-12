@@ -104,6 +104,6 @@ class Email extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.email');
+        return view('blade-essentials::field.email');
     }
 }

@@ -118,6 +118,6 @@ class Maps extends Component
      */
     public function render(): View
     {
-        return view('components.maps');
+        return view('blade-essentials::maps');
     }
 }

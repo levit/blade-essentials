@@ -45,6 +45,20 @@ abstract class TestCase extends OrchestraTestCase
         Route::get('/cargos/create', fn () => 'create')->name('cargos.create');
     }
 
+    /**
+     * Garante que o HTML contém o script do componente com os trechos esperados.
+     *
+     * @param  list<string>  $needles
+     */
+    protected function assertRendersScript(string $html, string $name, array $needles = []): void
+    {
+        $this->assertStringContainsString('<script', $html, "O HTML deveria conter o script de '{$name}'.");
+
+        foreach ($needles as $needle) {
+            $this->assertStringContainsString($needle, $html, "O script de '{$name}' deveria conter '{$needle}'.");
+        }
+    }
+
     protected function getPackageProviders($app): array
     {
         return [

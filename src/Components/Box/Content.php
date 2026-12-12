@@ -118,6 +118,6 @@ class Content extends Component
      */
     public function render(): View
     {
-        return view('components.box.content');
+        return view('blade-essentials::box.content');
     }
 }

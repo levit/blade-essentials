@@ -97,6 +97,6 @@ class Markdown extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.markdown');
+        return view('blade-essentials::field.markdown');
     }
 }

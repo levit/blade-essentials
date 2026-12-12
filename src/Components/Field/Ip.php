@@ -150,6 +150,6 @@ class Ip extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.ip');
+        return view('blade-essentials::field.ip');
     }
 }

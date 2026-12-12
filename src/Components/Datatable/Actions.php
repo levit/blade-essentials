@@ -71,6 +71,6 @@ class Actions extends Component
      */
     public function render(): View
     {
-        return view('components.datatable.actions');
+        return view('blade-essentials::datatable.actions');
     }
 }

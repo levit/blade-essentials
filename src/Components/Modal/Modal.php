@@ -116,30 +116,35 @@ class Modal extends Component
         $this->contentId = $contentId ?? "{$this->id}Content";
         $this->labelId = $labelId ?? "{$this->id}Label";
 
-        $this->sizeClass = match ($this->size) {
-            'sm' => 'modal-sm',
-            'lg' => 'modal-lg',
-            'xl' => 'modal-xl',
-            'fullscreen' => 'modal-fullscreen',
-            'fullscreen-sm-down' => 'modal-fullscreen-sm-down',
-            'fullscreen-md-down' => 'modal-fullscreen-md-down',
-            'fullscreen-lg-down' => 'modal-fullscreen-lg-down',
-            'fullscreen-xl-down' => 'modal-fullscreen-xl-down',
-            'fullscreen-xxl-down' => 'modal-fullscreen-xxl-down',
-            default => $this->size ? (str_starts_with($this->size, 'modal-') ? $this->size : "modal-{$this->size}") : '',
-        };
+        $this->sizeClass = self::sizeClassFor($this->size);
+        $this->bsBackdrop = self::bootstrapOption($this->backdrop, $this->static, 'static');
+        $this->bsKeyboard = self::bootstrapOption($this->keyboard, $this->static, 'false');
+    }
 
-        if ($this->backdrop !== null) {
-            $this->bsBackdrop = is_bool($this->backdrop) ? ($this->backdrop ? 'true' : 'false') : (string) $this->backdrop;
-        } else {
-            $this->bsBackdrop = $this->static ? 'static' : null;
+    /**
+     * Classe Bootstrap do tamanho ('lg' => 'modal-lg'; 'modal-*' passa direto).
+     * Fonte única da regra: usada pelo construtor e pelas views renderizadas via view().
+     */
+    public static function sizeClassFor(?string $size): string
+    {
+        if ($size === null || $size === '') {
+            return '';
         }
 
-        if ($this->keyboard !== null) {
-            $this->bsKeyboard = is_bool($this->keyboard) ? ($this->keyboard ? 'true' : 'false') : (string) $this->keyboard;
-        } else {
-            $this->bsKeyboard = $this->static ? 'false' : null;
+        return str_starts_with($size, 'modal-') ? $size : 'modal-' . $size;
+    }
+
+    /**
+     * Valor de data-bs-backdrop / data-bs-keyboard: explícito, ou o valor do modo
+     * estático quando $static = true, ou null (padrão do Bootstrap).
+     */
+    public static function bootstrapOption(string|bool|null $value, bool $static, string $staticValue): ?string
+    {
+        if ($value !== null) {
+            return is_bool($value) ? ($value ? 'true' : 'false') : $value;
         }
+
+        return $static ? $staticValue : null;
     }
 
     /**
@@ -147,6 +152,6 @@ class Modal extends Component
      */
     public function render(): View
     {
-        return view('components.modal');
+        return view('blade-essentials::modal');
     }
 }

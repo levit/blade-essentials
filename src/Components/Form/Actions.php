@@ -86,6 +86,6 @@ class Actions extends Component
      */
     public function render(): View
     {
-        return view('components.form.actions');
+        return view('blade-essentials::form.actions');
     }
 }

@@ -115,6 +115,6 @@ class File extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.file');
+        return view('blade-essentials::field.file');
     }
 }

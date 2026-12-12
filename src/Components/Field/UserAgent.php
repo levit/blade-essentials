@@ -68,7 +68,7 @@ class UserAgent extends BaseFieldComponent
 
         $rawAgent = $this->resolvedValue ?? $this->agent;
         $this->parsed = \Softtan\BladeEssentials\Support\UserAgentSupport::parse($rawAgent);
-        $this->fullText = (string) ($this->parsed['full'] ?? '');
+        $this->fullText = (string) \Illuminate\Support\Arr::get($this->parsed, 'full', '');
     }
 
     /**
@@ -102,6 +102,6 @@ class UserAgent extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.user-agent');
+        return view('blade-essentials::field.user-agent');
     }
 }

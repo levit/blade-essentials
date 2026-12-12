@@ -4,8 +4,16 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials;
 
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Softtan\BladeEssentials\Support\AssetSupport;
+use Softtan\BladeEssentials\Support\Csp\NonceResolver;
+use Softtan\BladeEssentials\Support\Forms\FormContext;
+use Softtan\BladeEssentials\Support\Forms\Required\DatabaseSchemaSource;
+use Softtan\BladeEssentials\Support\Forms\Required\RequiredFieldResolver;
+use Softtan\BladeEssentials\Support\Forms\Required\RequiredSource;
+use Softtan\BladeEssentials\Support\Forms\Required\ValidationRulesSource;
 
 class BladeEssentialsServiceProvider extends ServiceProvider
 {
@@ -92,14 +100,38 @@ class BladeEssentialsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__ . '/../config/blade-essentials.php', 'blade-essentials');
+
+        // CSP: resolvido a cada uso (barato) para respeitar o nonce da requisição corrente.
+        $this->app->bind(NonceResolver::class, static fn (Application $app): NonceResolver => new NonceResolver(
+            $app,
+            (array) AssetSupport::config('csp'),
+        ));
+
+        // Formulários: estado e memoização por requisição ('scoped' é renovado pelo Octane e pelas filas).
+        $this->app->scoped(FormContext::class);
+        $this->app->scoped(ValidationRulesSource::class);
+        $this->app->singleton(DatabaseSchemaSource::class, static fn (Application $app): DatabaseSchemaSource => new DatabaseSchemaSource(
+            $app->make('cache')->store(),
+            array_values((array) AssetSupport::config('required.ignored_columns')),
+        ));
+        $this->app->scoped(RequiredFieldResolver::class, static fn (Application $app): RequiredFieldResolver => new RequiredFieldResolver(
+            $app->make(FormContext::class),
+            array_map(
+                static fn (string $source): RequiredSource => $app->make($source),
+                array_values((array) AssetSupport::config('required.sources')),
+            ),
+        ));
     }
 
     public function boot(): void
     {
-        // 1. Carrega as views e registra o diretório de componentes para resolução direta de view('components.*')
-        $this->loadViewsFrom(__DIR__ . '/../resources/views/components', 'blade-essentials');
-        $this->loadViewsFrom(__DIR__ . '/../resources/views', 'blade-essentials');
-        $this->app['view']->addLocation(__DIR__ . '/../resources/views');
+        // 1. Views do pacote no namespace 'blade-essentials' (ex.: view('blade-essentials::field.input')).
+        //    A pasta components/ vem primeiro; resources/views atende 'blade-essentials::layouts.app'.
+        //    Overrides da aplicação em resources/views/vendor/blade-essentials têm precedência.
+        $this->loadViewsFrom([
+            __DIR__ . '/../resources/views/components',
+            __DIR__ . '/../resources/views',
+        ], 'blade-essentials');
 
         // 2. Registro explícito de aliases no Blade (<x-field.*>, <x-misc.*>, <x-badge>, etc.)
         foreach ($this->components as $alias => $class) {
@@ -115,20 +147,21 @@ class BladeEssentialsServiceProvider extends ServiceProvider
         Blade::componentNamespace('Softtan\\BladeEssentials\\Components\\Form', 'form');
         Blade::componentNamespace('Softtan\\BladeEssentials\\Components\\Modal', 'modal');
 
-        // 4. Publicações via vendor:publish
+        // 4. @essentialsNonce: emite nonce="..." do CSP em <script>/<style>/<link> (vazio sem nonce).
+        //    Aceita um nonce explícito opcional: @essentialsNonce($cspNonce ?? null).
+        Blade::directive('essentialsNonce', static fn (string $expression): string => '<?php echo \\' . AssetSupport::class
+            . '::nonceAttribute(' . ($expression !== '' ? $expression : 'null') . '); ?>');
+
+        // 5. Publicações via vendor:publish
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__ . '/../config/blade-essentials.php' => config_path('blade-essentials.php'),
             ], 'blade-essentials-config');
 
             $this->publishes([
-                __DIR__ . '/../resources/views' => resource_path('views/vendor/blade-essentials'),
+                __DIR__ . '/../resources/views/components' => resource_path('views/vendor/blade-essentials'),
+                __DIR__ . '/../resources/views/layouts' => resource_path('views/vendor/blade-essentials/layouts'),
             ], 'blade-essentials-views');
-
-            $this->publishes([
-                __DIR__ . '/../resources/css' => public_path('vendor/blade-essentials/css'),
-                __DIR__ . '/../resources/js' => public_path('vendor/blade-essentials/js'),
-            ], 'blade-essentials-assets');
         }
     }
 }

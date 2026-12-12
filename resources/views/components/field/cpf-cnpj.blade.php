@@ -40,7 +40,8 @@
 
 @once
     @push('scripts')
-        <script>
+        <script @essentialsNonce>
+        @verbatim
             document.addEventListener('DOMContentLoaded', function() {
                 function validarCpf(cpf) {
                     const digits = (cpf || '').replace(/\D/g, '');
@@ -257,6 +258,7 @@
                     }
                 });
             });
+        @endverbatim
         </script>
     @endpush
 @endonce

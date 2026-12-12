@@ -7,6 +7,7 @@ namespace Softtan\BladeEssentials\Components\Field;
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Softtan\BladeEssentials\Enums\IconeEnum;
 use Softtan\BladeEssentials\Support\StringSupport;
+use Softtan\BladeEssentials\Support\UrlSupport;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -198,6 +199,8 @@ class Button extends Component
 
         if ($this->isDisabled) {
             $this->route = '';
+        } elseif ($this->route !== '') {
+            $this->route = UrlSupport::safeHref($this->route);
         }
 
         $this->routeMethod = $this->routeMethod ? strtoupper($this->routeMethod) : null;
@@ -242,6 +245,6 @@ class Button extends Component
      */
     public function render(): View
     {
-        return view('components.field.button');
+        return view('blade-essentials::field.button');
     }
 }

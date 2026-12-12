@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Softtan\BladeEssentials\Components\Field;
 
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
-use Softtan\BladeEssentials\Support\FormSupport;
+use Softtan\BladeEssentials\Support\Forms\FieldName;
+use Softtan\BladeEssentials\Support\Forms\Required\RequiredFieldResolver;
 use Softtan\BladeEssentials\Support\StringSupport;
+use Illuminate\Contracts\Support\MessageBag;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\ViewErrorBag;
 use Illuminate\Support\Str;
 use Illuminate\View\Component;
 
@@ -67,8 +70,9 @@ abstract class BaseFieldComponent extends Component
      * @param bool $useOldValue Se deve buscar valor em old() da sessão após validação.
      * @param mixed $value Valor inicial ou pré-preenchido do campo.
      * @param bool|null $required Flag explícita de obrigatoriedade (se null, inferido).
-     * @param mixed $model Model Eloquent para inferência de regras.
-     * @param mixed $form FormRequest ou formulário para inferência de regras.
+     * @param mixed $model Model Eloquent (instância ou class-string) para inferência via schema.
+     * @param mixed $form Origem das regras de validação: FormRequest (instância ou class-string),
+     *                    FormBuilder ou array de regras.
      * @param bool $readonly Se o campo deve estar em modo somente leitura.
      * @param bool $disabled Se o campo deve estar desabilitado.
      * @param bool $onlyView Se o campo está em modo de visualização estrita (browse/show).
@@ -95,7 +99,7 @@ abstract class BaseFieldComponent extends Component
         $resolvedRawName = (string) ($this->nameField ?? '');
 
         // Normalização de dot notation para arrays e matrizes (ex: 'contatos[0][email]' -> 'contatos.0.email')
-        $this->dotName = trim(str_replace(['[', ']'], ['.', ''], $resolvedRawName), '.');
+        $this->dotName = FieldName::toDot($resolvedRawName);
 
         // Geração do ID HTML sanitizado
         if (StringSupport::hasValue($id)) {
@@ -115,7 +119,7 @@ abstract class BaseFieldComponent extends Component
         // Inferência em cascata de obrigatoriedade (FormSupport)
         $this->isRequired = ($this->readonly || $this->disabled)
             ? false
-            : FormSupport::isRequired($resolvedRawName, $this->model, $this->form, $this->required);
+            : app(RequiredFieldResolver::class)->resolve($resolvedRawName, $this->model, $this->form, $this->required);
         $this->required = $this->isRequired;
 
         // Resolução do valor computado
@@ -154,7 +158,11 @@ abstract class BaseFieldComponent extends Component
             $errorBag = View::shared('errors');
         }
 
-        if ($errorBag && is_callable([$errorBag, 'has'])) {
+        if ($errorBag instanceof ViewErrorBag) {
+            $errorBag = $errorBag->getBag('default');
+        }
+
+        if ($errorBag instanceof MessageBag) {
             if ($resolvedRawName !== '' && $errorBag->has($resolvedRawName)) {
                 $this->hasError = true;
                 $this->errorMessage = $errorBag->first($resolvedRawName);

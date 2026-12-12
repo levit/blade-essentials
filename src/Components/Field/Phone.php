@@ -109,6 +109,6 @@ class Phone extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.phone');
+        return view('blade-essentials::field.phone');
     }
 }

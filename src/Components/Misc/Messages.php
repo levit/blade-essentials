@@ -81,6 +81,6 @@ class Messages extends Component
      */
     public function render(): View
     {
-        return view('components.misc.messages');
+        return view('blade-essentials::misc.messages');
     }
 }

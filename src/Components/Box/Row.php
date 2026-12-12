@@ -47,6 +47,6 @@ class Row extends Component
      */
     public function render(): View
     {
-        return view('components.box.row');
+        return view('blade-essentials::box.row');
     }
 }

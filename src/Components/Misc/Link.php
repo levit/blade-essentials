@@ -6,6 +6,7 @@ namespace Softtan\BladeEssentials\Components\Misc;
 
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Softtan\BladeEssentials\Support\StringSupport;
+use Softtan\BladeEssentials\Support\UrlSupport;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -38,7 +39,7 @@ class Link extends Component
         public ?string $label = null,
         ?string $rel = null,
     ) {
-        $this->href = StringSupport::hasValue($this->href) ? (string) $this->href : '#';
+        $this->href = UrlSupport::safeHref($this->href);
         $this->target = StringSupport::hasValue($this->target) ? (string) $this->target : '_self';
         $hasExplicitName = StringSupport::hasValue($this->name);
         $this->name = $this->name ?? StringSupport::nameRandom();
@@ -53,6 +54,6 @@ class Link extends Component
      */
     public function render(): View
     {
-        return view('components.misc.link');
+        return view('blade-essentials::misc.link');
     }
 }

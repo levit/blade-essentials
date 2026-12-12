@@ -6,6 +6,7 @@
         \Softtan\BladeEssentials\Support\AssetSupport::list('katex.css'),
     );
     $mdScripts = array_merge(
+        \Softtan\BladeEssentials\Support\AssetSupport::list('dompurify.js'),
         \Softtan\BladeEssentials\Support\AssetSupport::list('easymde.js'),
         \Softtan\BladeEssentials\Support\AssetSupport::list('katex.js'),
         \Softtan\BladeEssentials\Support\AssetSupport::list('katex.auto_render'),
@@ -14,9 +15,9 @@
 @push('styles')
     @once
         @foreach($mdStyles as $asset)
-            <link rel="stylesheet" href="{{ $asset['url'] }}" @if($asset['integrity']) integrity="{{ $asset['integrity'] }}" crossorigin="anonymous" @endif>
+            <link @essentialsNonce rel="stylesheet" href="{{ $asset['url'] }}" @if($asset['integrity']) integrity="{{ $asset['integrity'] }}" crossorigin="anonymous" @endif>
         @endforeach
-        <style @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif>
+        <style @essentialsNonce($cspNonce)>
             .EasyMDEContainer .CodeMirror {
                 font-family: var(--bs-font-monospace, monospace);
                 font-size: 0.95rem;
@@ -196,6 +197,8 @@
         name="{{ $nameField }}"
         rows="{{ $rows }}"
         placeholder="{{ $placeholder }}"
+        data-be-markdown
+        data-be-markdown-readonly="{{ $isReadOnlyOrDisabled ? 'true' : 'false' }}"
         @disabled($disabled)
         @readonly($readonly)
         class="form-control {{ $hasError ? 'is-invalid' : '' }}"
@@ -216,195 +219,219 @@
 @push('scripts')
     @once
         @foreach($mdScripts as $asset)
-            <script @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif src="{{ $asset['url'] }}" @if($asset['integrity']) integrity="{{ $asset['integrity'] }}" crossorigin="anonymous" @endif></script>
+            <script @essentialsNonce($cspNonce) src="{{ $asset['url'] }}" @if($asset['integrity']) integrity="{{ $asset['integrity'] }}" crossorigin="anonymous" @endif></script>
         @endforeach
-    @endonce
-    <script @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif>
-        document.addEventListener('DOMContentLoaded', function () {
-            const textarea = document.getElementById('{{ $id }}');
-            if (!textarea || textarea.dataset.easymdeInitialized) {
-                return;
-            }
-            textarea.dataset.easymdeInitialized = 'true';
+        <script @essentialsNonce>
+        @verbatim
+            (function () {
+                'use strict';
 
-            const isReadOnly = {{ $isReadOnlyOrDisabled ? 'true' : 'false' }};
-
-            // Função para envolver seleção ou inserir fórmula
-            function insertMathSnippet(editor, prefix, defaultCode, suffix) {
-                const cm = editor.codemirror;
-                const selection = cm.getSelection();
-                if (selection) {
-                    cm.replaceSelection(prefix + selection + suffix);
-                } else {
-                    cm.replaceSelection(prefix + defaultCode + suffix);
+                if (window.BladeEssentials && window.BladeEssentials.markdown) {
+                    return;
                 }
-                cm.focus();
-            }
 
-            const toolbarConfig = isReadOnly ? false : [
-                'bold', 'italic', 'heading', '|',
-                'quote', 'unordered-list', 'ordered-list', '|',
-                'link', 'image',
-                {
-                    name: 'table-grid',
-                    action: EasyMDE.drawTable,
-                    className: 'fa fa-table',
-                    title: 'Inserir Tabela',
-                },
-                'horizontal-rule', '|',
-                {
-                    name: 'math-block',
-                    action: function (editor) {
-                        insertMathSnippet(editor, "$$\n", "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}", "\n$$");
-                    },
-                    className: 'btn-math-sqrt',
-                    title: 'Fórmula em Bloco / Equação ($$ ... $$)',
-                },
-                {
-                    name: 'math-fraction',
-                    action: function (editor) {
-                        insertMathSnippet(editor, "\\frac{", "a", "}{b}");
-                    },
-                    className: 'btn-math-fraction',
-                    title: 'Fração Matemática (\\frac{a}{b})',
-                },
-                {
-                    name: 'math-sigma',
-                    action: function (editor) {
-                        insertMathSnippet(editor, "$$\n", "\\sum_{i=1}^{n} x_i", "\n$$");
-                    },
-                    className: 'btn-math-sigma',
-                    title: 'Somatório / Expressão (\\sum)',
-                },
-                {
-                    name: 'math-integral',
-                    action: function (editor) {
-                        insertMathSnippet(editor, "$$\n", "\\int_{a}^{b} f(x) \\, dx = F(b) - F(a)", "\n$$");
-                    },
-                    className: 'btn-math-integral',
-                    title: 'Integral Definida (\\int_{a}^{b} f(x) dx)',
-                },
-                {
-                    name: 'math-matrix',
-                    action: function (editor) {
-                        insertMathSnippet(editor, "$$\n", "A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}", "\n$$");
-                    },
-                    className: 'btn-math-matrix',
-                    title: 'Matriz (\\begin{pmatrix} ... \\end{pmatrix})',
-                },
-                {
-                    name: 'math-inline',
-                    action: function (editor) {
-                        insertMathSnippet(editor, "$", "f(x) = y", "$");
-                    },
-                    className: 'fa fa-superscript',
-                    title: 'Fórmula em Linha ($ ... $)',
-                },
-                '|',
-                'preview', 'side-by-side', 'fullscreen', '|',
-                'guide'
-            ];
+                function escapeHtml(value) {
+                    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+                        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+                    }[char]));
+                }
 
-            const easyMDE = new EasyMDE({
-                element: textarea,
-                spellChecker: false,
-                autosave: { enabled: false },
-                placeholder: '{{ $placeholder }}',
-                status: ["lines", "words", "cursor"],
-                toolbar: toolbarConfig,
-                tabSize: 4,
-                autoDownloadFontAwesome: true,
-                readOnly: isReadOnly,
-                minHeight: '340px',
-                renderingConfig: {
-                    singleLineBreaks: false,
-                    codeSyntaxHighlighting: true,
-                },
-                previewRender: function (plainText, preview) {
-                    // 1. Extrai blocos ($$...$$ e \[...\]) e fórmulas inline ($...$ e \(...\)) preservando fórmulas intactas
-                    const mathBlocks = [];
-                    let placeholderCounter = 0;
+                /**
+                 * Sanitiza o HTML do preview. Usa o DOMPurify (assets.dompurify) quando carregado;
+                 * sem ele, aplica um filtro conservador: remove elementos ativos, handlers on* e
+                 * URLs javascript:/vbscript:/data: (exceto data:image em <img>).
+                 */
+                const BLOCKED_TAGS = 'script,iframe,frame,frameset,object,embed,applet,link,meta,base,form,style,template,noscript';
+                const URL_ATTRIBUTES = ['href', 'src', 'xlink:href', 'action', 'formaction', 'poster', 'srcset'];
 
-                    // Protege fórmulas em bloco $$...$$ e \[...\]
-                    let processedText = plainText.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\])/g, function (match) {
-                        const id = '@@MATH_BLOCK_' + (placeholderCounter++) + '@@';
-                        mathBlocks.push({ id: id, math: match, isBlock: true });
-                        return id;
-                    });
+                function fallbackSanitize(html) {
+                    const template = document.createElement('template');
+                    template.innerHTML = html;
 
-                    // Protege fórmulas inline $...$ e \(...\)
-                    processedText = processedText.replace(/(\$(?!\$)((?:\\.|[^$\\\n])+?)\$|\\\(((?:\\.|[^\\])+?)\\\))/g, function (match) {
-                        const id = '@@MATH_INLINE_' + (placeholderCounter++) + '@@';
-                        mathBlocks.push({ id: id, math: match, isBlock: false });
-                        return id;
-                    });
+                    template.content.querySelectorAll(BLOCKED_TAGS).forEach((node) => node.remove());
+                    template.content.querySelectorAll('*').forEach((element) => {
+                        Array.from(element.attributes).forEach((attribute) => {
+                            const name = attribute.name.toLowerCase();
+                            const value = attribute.value.replace(/[\u0000- ]/g, '').toLowerCase();
 
-                    // 2. Compila markdown puro sem corromper backslashes \\ de matrizes ou underscores _ de integrais
-                    let html = this.parent.markdown(processedText);
-
-                    // 3. Renderiza os blocos matemáticos com KaTeX de forma protegida
-                    mathBlocks.forEach(function (item) {
-                        let renderedMath = null;
-                        if (window.katex && window.katex.renderToString) {
-                            try {
-                                let formula = item.math;
-                                if (item.isBlock) {
-                                    formula = formula.replace(/^\$\$|^\\\[/, '').replace(/\$\$$|\\\]$/, '').trim();
-                                    renderedMath = '<div class="katex-display my-2 text-center">' + window.katex.renderToString(formula, { displayMode: true, throwOnError: false }) + '</div>';
-                                } else {
-                                    formula = formula.replace(/^\$|^\\\(|\$$|\\\)$/g, '').trim();
-                                    renderedMath = window.katex.renderToString(formula, { displayMode: false, throwOnError: false });
-                                }
-                            } catch (e) {
-                                renderedMath = item.math;
+                            if (name.startsWith('on')) {
+                                element.removeAttribute(attribute.name);
+                                return;
                             }
-                        }
-                        const replacement = renderedMath || item.math;
-                        html = html.replace(item.id, function () { return replacement; });
+
+                            if (URL_ATTRIBUTES.includes(name)) {
+                                const isImageData = element.tagName === 'IMG' && name === 'src' && value.startsWith('data:image/');
+                                if (/^(javascript|vbscript|data):/.test(value) && !isImageData) {
+                                    element.removeAttribute(attribute.name);
+                                }
+                            }
+                        });
                     });
 
-                    // 4. Executa auto-render caso reste alguma expressão no DOM
-                    setTimeout(function () {
+                    return template.innerHTML;
+                }
+
+                function sanitize(html) {
+                    if (window.DOMPurify && typeof window.DOMPurify.sanitize === 'function') {
+                        return window.DOMPurify.sanitize(html);
+                    }
+                    return fallbackSanitize(html);
+                }
+
+                // Envolve a seleção (ou insere um exemplo) com os delimitadores da fórmula.
+                function insertMathSnippet(editor, prefix, defaultCode, suffix) {
+                    const cm = editor.codemirror;
+                    const selection = cm.getSelection();
+                    cm.replaceSelection(prefix + (selection || defaultCode) + suffix);
+                    cm.focus();
+                }
+
+                function mathButton(name, className, title, prefix, code, suffix) {
+                    return { name, className, title, action: (editor) => insertMathSnippet(editor, prefix, code, suffix) };
+                }
+
+                function toolbar() {
+                    return [
+                        'bold', 'italic', 'heading', '|',
+                        'quote', 'unordered-list', 'ordered-list', '|',
+                        'link', 'image',
+                        { name: 'table-grid', action: EasyMDE.drawTable, className: 'fa fa-table', title: 'Inserir Tabela' },
+                        'horizontal-rule', '|',
+                        mathButton('math-block', 'btn-math-sqrt', 'Fórmula em Bloco / Equação ($$ ... $$)', '$$\n', 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}', '\n$$'),
+                        mathButton('math-fraction', 'btn-math-fraction', 'Fração Matemática (\\frac{a}{b})', '\\frac{', 'a', '}{b}'),
+                        mathButton('math-sigma', 'btn-math-sigma', 'Somatório / Expressão (\\sum)', '$$\n', '\\sum_{i=1}^{n} x_i', '\n$$'),
+                        mathButton('math-integral', 'btn-math-integral', 'Integral Definida (\\int_{a}^{b} f(x) dx)', '$$\n', '\\int_{a}^{b} f(x) \\, dx = F(b) - F(a)', '\n$$'),
+                        mathButton('math-matrix', 'btn-math-matrix', 'Matriz (\\begin{pmatrix} ... \\end{pmatrix})', '$$\n', 'A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}', '\n$$'),
+                        mathButton('math-inline', 'fa fa-superscript', 'Fórmula em Linha ($ ... $)', '$', 'f(x) = y', '$'),
+                        '|',
+                        'preview', 'side-by-side', 'fullscreen', '|',
+                        'guide',
+                    ];
+                }
+
+                function renderMath(item) {
+                    if (!window.katex || !window.katex.renderToString) {
+                        return escapeHtml(item.math);
+                    }
+
+                    try {
+                        if (item.isBlock) {
+                            const formula = item.math.replace(/^\$\$|^\\\[/, '').replace(/\$\$$|\\\]$/, '').trim();
+                            return '<div class="katex-display my-2 text-center">'
+                                + window.katex.renderToString(formula, { displayMode: true, throwOnError: false })
+                                + '</div>';
+                        }
+
+                        const formula = item.math.replace(/^\$|^\\\(|\$$|\\\)$/g, '').trim();
+                        return window.katex.renderToString(formula, { displayMode: false, throwOnError: false });
+                    } catch (error) {
+                        return escapeHtml(item.math);
+                    }
+                }
+
+                /**
+                 * Preview: protege as fórmulas, compila o markdown, sanitiza o HTML e só então
+                 * insere o KaTeX (gerado pela própria biblioteca, sem conteúdo bruto do usuário).
+                 */
+                function previewRender(plainText, preview) {
+                    const mathBlocks = [];
+                    let counter = 0;
+                    const protect = (isBlock) => (match) => {
+                        const id = `@@MATH_${isBlock ? 'BLOCK' : 'INLINE'}_${counter++}@@`;
+                        mathBlocks.push({ id, math: match, isBlock });
+                        return id;
+                    };
+
+                    let text = plainText.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\])/g, protect(true));
+                    text = text.replace(/(\$(?!\$)((?:\\.|[^$\\\n])+?)\$|\\\(((?:\\.|[^\\])+?)\\\))/g, protect(false));
+
+                    let html = sanitize(this.parent.markdown(text));
+
+                    mathBlocks.forEach((item) => {
+                        const rendered = renderMath(item);
+                        html = html.replace(item.id, () => rendered);
+                    });
+
+                    setTimeout(() => {
                         if (window.renderMathInElement && preview) {
                             window.renderMathInElement(preview, {
                                 delimiters: [
                                     { left: '$$', right: '$$', display: true },
                                     { left: '$', right: '$', display: false },
                                     { left: '\\(', right: '\\)', display: false },
-                                    { left: '\\[', right: '\\]', display: true }
+                                    { left: '\\[', right: '\\]', display: true },
                                 ],
-                                throwOnError: false
+                                throwOnError: false,
                             });
                         }
                     }, 40);
 
                     return html;
-                },
-            });
+                }
 
-            // Expõe a instância do EasyMDE no elemento textarea para integrações externas
-            textarea.easyMDE = easyMDE;
-
-            // Se for modo somente leitura, ativa o preview renderizado automaticamente com as fórmulas
-            if (isReadOnly) {
-                setTimeout(function () {
-                    if (!easyMDE.isPreviewActive()) {
-                        easyMDE.togglePreview();
+                function initEditor(textarea) {
+                    if (textarea.dataset.easymdeInitialized || typeof EasyMDE === 'undefined') {
+                        return;
                     }
-                }, 100);
-            }
+                    textarea.dataset.easymdeInitialized = 'true';
 
-            // Sincroniza alterações em tempo real para o textarea
-            easyMDE.codemirror.on('change', function () {
-                textarea.value = easyMDE.value();
-            });
+                    const isReadOnly = textarea.dataset.beMarkdownReadonly === 'true';
 
-            // Garante que o form envie o valor atualizado no submit
-            if (textarea.form) {
-                textarea.form.addEventListener('submit', function () {
-                    textarea.value = easyMDE.value();
-                });
-            }
-        });
-    </script>
+                    const editor = new EasyMDE({
+                        element: textarea,
+                        spellChecker: false,
+                        autosave: { enabled: false },
+                        placeholder: textarea.getAttribute('placeholder') || '',
+                        status: ['lines', 'words', 'cursor'],
+                        toolbar: isReadOnly ? false : toolbar(),
+                        tabSize: 4,
+                        autoDownloadFontAwesome: true,
+                        readOnly: isReadOnly,
+                        minHeight: '340px',
+                        renderingConfig: {
+                            singleLineBreaks: false,
+                            codeSyntaxHighlighting: true,
+                            sanitizerFunction: sanitize,
+                        },
+                        previewRender,
+                    });
+
+                    // Instância exposta no textarea para integrações externas.
+                    textarea.easyMDE = editor;
+
+                    if (isReadOnly) {
+                        setTimeout(() => {
+                            if (!editor.isPreviewActive()) {
+                                editor.togglePreview();
+                            }
+                        }, 100);
+                    }
+
+                    editor.codemirror.on('change', () => {
+                        textarea.value = editor.value();
+                    });
+
+                    if (textarea.form) {
+                        textarea.form.addEventListener('submit', () => {
+                            textarea.value = editor.value();
+                        });
+                    }
+                }
+
+                function init(scope) {
+                    (scope || document).querySelectorAll('textarea[data-be-markdown]').forEach(initEditor);
+                }
+
+                window.BladeEssentials = window.BladeEssentials || {};
+                window.BladeEssentials.markdown = { init, sanitize };
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', () => init());
+                } else {
+                    init();
+                }
+            })();
+        @endverbatim
+        </script>
+    @endonce
 @endpush

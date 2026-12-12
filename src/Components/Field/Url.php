@@ -78,6 +78,6 @@ class Url extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.url');
+        return view('blade-essentials::field.url');
     }
 }

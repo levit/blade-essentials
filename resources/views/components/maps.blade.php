@@ -34,9 +34,11 @@
 {{-- Inclusão de Estilos do Leaflet (Open-Source e 100% Gratuito) --}}
 @once
     @push('styles')
-        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-            integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-        <style>
+        @if ($leafletCss = \Softtan\BladeEssentials\Support\AssetSupport::url('leaflet.css'))
+            <link @essentialsNonce rel="stylesheet" href="{{ $leafletCss }}"
+                @if ($leafletCssSri = \Softtan\BladeEssentials\Support\AssetSupport::integrity('leaflet.css')) integrity="{{ $leafletCssSri }}" crossorigin="" @endif />
+        @endif
+        <style @essentialsNonce>
             .leaflet-container {
                 font-family: inherit;
                 background-color: #f8f9fa;
@@ -54,7 +56,26 @@
     @endpush
 @endonce
 
-<div id="{{ $id }}_wrapper" @class([
+@php
+    $mapsConfig = [
+        'id' => $id,
+        'containerId' => $containerId,
+        'loaderId' => $id . '_loader',
+        'statusId' => $statusId,
+        'addressInfoId' => $addressInfoId,
+        'externalLinkId' => $externalLinkId,
+        'zoom' => (int) $zoom,
+        'locked' => (bool) $locked,
+        'lat' => $currentLat,
+        'lng' => $currentLng,
+        'address' => $addressData,
+        'syncFields' => (object) $syncFields,
+        'tileUrl' => (string) (\Softtan\BladeEssentials\Support\AssetSupport::url('leaflet.tiles') ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+        'imagesUrl' => rtrim((string) \Softtan\BladeEssentials\Support\AssetSupport::url('leaflet.images'), '/') . '/',
+    ];
+@endphp
+
+<div id="{{ $id }}_wrapper" data-be-maps="{{ json_encode($mapsConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) }}" @class([
     'maps-component-card',
     'w-100 h-100 d-flex flex-column' => $height === '100%',
     $class => !empty($class),
@@ -87,7 +108,7 @@
             <div class="d-flex align-items-center gap-2">
                 <x-field.button type="button" color="secondary" class="py-0 px-2" icon="bi-arrow-clockwise"
                     label="Atualizar" tooltip="Recarregar localização no mapa"
-                    onclick="window['recarregarMapa_{{ $id }}']()" />
+                    data-be-maps-reload="{{ $id }}" />
 
                 @if ($showExternalLink)
                     <x-misc.link id="{{ $externalLinkId }}" href="https://www.openstreetmap.org" target="_blank"
@@ -104,469 +125,400 @@
 {{-- Inclusão de Scripts do Leaflet e Motor de Georreferenciamento --}}
 @once
     @push('scripts')
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+        @if ($leafletJs = \Softtan\BladeEssentials\Support\AssetSupport::url('leaflet.js'))
+            <script @essentialsNonce src="{{ $leafletJs }}"
+                @if ($leafletJsSri = \Softtan\BladeEssentials\Support\AssetSupport::integrity('leaflet.js')) integrity="{{ $leafletJsSri }}" crossorigin="" @endif></script>
+        @endif
     @endpush
 @endonce
 
-@push('scripts')
-    <script>
-        (function() {
-            // Configurações e Estado do Mapa
-            const mapContainer = document.getElementById('{{ $containerId }}');
-            const loader = document.getElementById('{{ $id }}_loader');
-            const statusBadge = document.getElementById('{{ $statusId }}');
-            const addressInfo = document.getElementById('{{ $addressInfoId }}');
-            const externalLink = document.getElementById('{{ $externalLinkId }}');
+@once
+    @push('scripts')
+        <script @essentialsNonce>
+        @verbatim
+            (function () {
+                'use strict';
 
-            let map = null;
-            let marker = null;
-            let initialZoom = {{ (int) $zoom }};
-            let isLocked = @json((bool) $locked);
-
-            // Coordenadas iniciais padrão (Centro do Brasil - Brasília como fallback)
-            const fallbackLat = -15.793889;
-            const fallbackLng = -47.882778;
-            let currentLat = {{ !is_null($currentLat) ? $currentLat : 'null' }};
-            let currentLng = {{ !is_null($currentLng) ? $currentLng : 'null' }};
-
-            // Dados de endereço recebidos do Blade / PHP Component
-            let dadosEndereco = @json($addressData);
-
-            // Inicializa o Leaflet Map
-            function initMap() {
-                if (!mapContainer || typeof L === 'undefined') return;
-
-                const startLat = currentLat !== null ? currentLat : fallbackLat;
-                const startLng = currentLng !== null ? currentLng : fallbackLng;
-                const startZoom = currentLat !== null ? initialZoom : 4;
-
-                map = L.map('{{ $containerId }}', {
-                    center: [startLat, startLng],
-                    zoom: startZoom,
-                    scrollWheelZoom: true,
-                    zoomControl: true
-                });
-
-                // Camada de Tiles 100% Gratuita do OpenStreetMap
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'
-                }).addTo(map);
-
-                // Ícone padrão com sombra
-                const customIcon = L.icon({
-                    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-                    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-                    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-                    iconSize: [25, 41],
-                    iconAnchor: [12, 41],
-                    popupAnchor: [1, -34],
-                    shadowSize: [41, 41]
-                });
-
-                marker = L.marker([startLat, startLng], {
-                    icon: customIcon
-                }).addTo(map);
-
-                if (loader) loader.style.display = 'none';
-
-                // Aplica o estado de trava inicial (modo estático/foto se locked=true)
-                aplicarEstadoTrava(isLocked);
-
-                // Dispara geocodificação ou centralização
-                resolverLocalizacao();
-
-                // Garante que o mapa redesenhe seus tiles quando exibido após abas/collapse
-                setTimeout(() => {
-                    if (map) map.invalidateSize();
-                }, 300);
-            }
-
-            // Aplica ou remove a trava de interação do mapa Leaflet
-            function aplicarEstadoTrava(travar) {
-                isLocked = travar;
-                if (!map) return;
-
-                if (isLocked) {
-                    map.dragging.disable();
-                    map.touchZoom.disable();
-                    map.doubleClickZoom.disable();
-                    map.scrollWheelZoom.disable();
-                    map.boxZoom.disable();
-                    map.keyboard.disable();
-                    const zoomCtrl = mapContainer.querySelector('.leaflet-control-zoom');
-                    if (zoomCtrl) zoomCtrl.style.display = 'none';
-                    mapContainer.style.cursor = 'default';
-                } else {
-                    map.dragging.enable();
-                    map.touchZoom.enable();
-                    map.doubleClickZoom.enable();
-                    map.scrollWheelZoom.enable();
-                    map.boxZoom.enable();
-                    map.keyboard.enable();
-                    const zoomCtrl = mapContainer.querySelector('.leaflet-control-zoom');
-                    if (zoomCtrl) zoomCtrl.style.display = '';
-                    mapContainer.style.cursor = 'grab';
-                }
-            }
-
-            // Atualiza o Marcador e Popup no Mapa
-            function posicionarNoMapa(lat, lng, zoomLevel, fonte, infoTexto) {
-                currentLat = lat;
-                currentLng = lng;
-
-                if (!map || !marker) return;
-
-                map.setView([lat, lng], zoomLevel);
-                marker.setLatLng([lat, lng]);
-
-                // Conteúdo do Popup
-                const cepFormatado = dadosEndereco.cep ? dadosEndereco.cep.replace(/\D/g, '').replace(/^(\d{5})(\d)/,
-                    '$1-$2') : '';
-                const popupHtml = `
-            <div style="min-width: 180px; font-size: 13px;">
-                <strong style="color: #0d6efd; display: block; margin-bottom: 3px;">
-                    <i class="bi bi-geo-alt-fill"></i> ${dadosEndereco.titulo}
-                </strong>
-                ${cepFormatado ? `<div><strong>CEP:</strong> ${cepFormatado}</div>` : ''}
-                ${dadosEndereco.logradouro ? `<div><strong>Endereço:</strong> ${dadosEndereco.logradouro}</div>` : ''}
-                ${dadosEndereco.bairro ? `<div><strong>Bairro:</strong> ${dadosEndereco.bairro}</div>` : ''}
-                ${(dadosEndereco.cidade || dadosEndereco.uf) ? `<div><strong>Cidade:</strong> ${dadosEndereco.cidade || ''}/${dadosEndereco.uf || ''}</div>` : ''}
-                <div style="margin-top: 6px; padding-top: 4px; border-top: 1px solid #eee; font-size: 11px; color: #6c757d;">
-                    ${lat.toFixed(5)}, ${lng.toFixed(5)} (${fonte})
-                </div>
-            </div>
-        `;
-                marker.bindPopup(popupHtml).openPopup();
-
-                // Atualiza elementos visuais da toolbar
-                if (statusBadge) {
-                    statusBadge.className =
-                        'badge bg-success-subtle text-success border border-success-subtle py-1 px-2';
-                    statusBadge.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Localizado (${fonte})`;
-                }
-
-                if (addressInfo) {
-                    addressInfo.textContent = infoTexto ||
-                        `${dadosEndereco.logradouro || ''} - ${dadosEndereco.cidade || ''}/${dadosEndereco.uf || ''}`;
-                }
-
-                if (externalLink) {
-                    externalLink.href =
-                        `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=${zoomLevel}/${lat}/${lng}`;
-                }
-
-                // Dispara evento global notificando as coordenadas atualizadas para componentes externos (ex: botão Google Maps)
-                window.dispatchEvent(new CustomEvent('mapaCoordenadasAtualizadas_{{ $id }}', {
-                    detail: {
-                        lat: lat,
-                        lng: lng,
-                        zoom: zoomLevel,
-                        fonte: fonte,
-                        infoTexto: infoTexto ||
-                            `${dadosEndereco.logradouro || ''} - ${dadosEndereco.cidade || ''}/${dadosEndereco.uf || ''}`
-                    }
-                }));
-            }
-
-            // Funções auxiliares para consulta assíncrona ao Nominatim
-            async function consultarNominatim(query) {
-                try {
-                    const url =
-                        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=br&limit=1`;
-                    const response = await fetch(url, {
-                        headers: {
-                            'Accept': 'application/json'
-                        }
-                    });
-                    if (response.ok) {
-                        const data = await response.json();
-                        if (Array.isArray(data) && data.length > 0) {
-                            return data[0];
-                        }
-                    }
-                } catch (err) {
-                    console.warn('[Maps Component] Falha ao consultar Nominatim:', err);
-                }
-                return null;
-            }
-
-            async function consultarNominatimPostalCode(postcode) {
-                try {
-                    const url =
-                        `https://nominatim.openstreetmap.org/search?postalcode=${encodeURIComponent(postcode)}&countrycodes=br&format=json&limit=1`;
-                    const response = await fetch(url, {
-                        headers: {
-                            'Accept': 'application/json'
-                        }
-                    });
-                    if (response.ok) {
-                        const data = await response.json();
-                        if (Array.isArray(data) && data.length > 0) {
-                            return data[0];
-                        }
-                    }
-                } catch (err) {
-                    console.warn('[Maps Component] Falha ao consultar Nominatim por CEP:', err);
-                }
-                return null;
-            }
-
-            // Mecanismo em Cascata de Geocodificação de Alta Precisão (100% Gratuito)
-            async function resolverLocalizacao() {
-                // 1. Se coordenadas foram passadas diretamente via atributo (ex: CRUD Cidades)
-                if (currentLat !== null && currentLng !== null) {
-                    posicionarNoMapa(currentLat, currentLng, initialZoom, 'Coordenadas Fixas',
-                        'Posição pré-definida');
+                if (window.BladeEssentials && window.BladeEssentials.maps) {
                     return;
                 }
 
-                const cepLimpo = dadosEndereco.cep ? dadosEndereco.cep.replace(/\D/g, '') : '';
-                const cepFormatado = (cepLimpo && cepLimpo.length === 8) ? cepLimpo.replace(/^(\d{5})(\d{3})$/,
-                    '$1-$2') : '';
-                let brasilApiFallbackCoords = null;
+                // Coordenadas padrão (centro do Brasil - Brasília) quando nada é localizado.
+                const FALLBACK = { lat: -15.793889, lng: -47.882778 };
+                const instances = new Map();
 
-                // Se NÃO temos logradouro ou cidade definidos, mas temos CEP, consulta BrasilAPI v2 para enriquecer os dados
-                if ((!dadosEndereco.logradouro || !dadosEndereco.cidade) && cepLimpo.length === 8) {
-                    if (statusBadge) {
-                        statusBadge.className =
-                        'badge bg-info-subtle text-info border border-info-subtle py-1 px-2';
-                        statusBadge.innerHTML =
-                            '<span class="spinner-border spinner-border-sm me-1"></span>Consultando CEP (BrasilAPI)...';
+                function escapeHtml(value) {
+                    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+                        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+                    }[char]));
+                }
+
+                function setStatus(badge, variant, iconHtml, text) {
+                    if (!badge) {
+                        return;
+                    }
+                    badge.className = `badge bg-${variant}-subtle text-${variant === 'secondary' ? 'muted' : variant} border border-${variant}-subtle py-1 px-2`;
+                    badge.innerHTML = iconHtml;
+                    badge.append(document.createTextNode(text));
+                }
+
+                const SPINNER = '<span class="spinner-border spinner-border-sm me-1"></span>';
+
+                async function fetchJson(url) {
+                    try {
+                        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+                        return response.ok ? await response.json() : null;
+                    } catch (error) {
+                        console.warn('[Maps Component] Falha na consulta:', url, error);
+                        return null;
+                    }
+                }
+
+                async function nominatim(params) {
+                    const query = new URLSearchParams({ format: 'json', countrycodes: 'br', limit: '1', ...params });
+                    const data = await fetchJson(`https://nominatim.openstreetmap.org/search?${query}`);
+                    return Array.isArray(data) && data.length > 0 ? data[0] : null;
+                }
+
+                function brasilApiCep(cep) {
+                    return fetchJson(`https://brasilapi.com.br/api/cep/v2/${encodeURIComponent(cep)}`);
+                }
+
+                function brasilApiCoords(data) {
+                    const coords = data && data.location && data.location.coordinates;
+                    if (!coords || !coords.latitude || !coords.longitude) {
+                        return null;
+                    }
+                    const lat = parseFloat(coords.latitude);
+                    const lng = parseFloat(coords.longitude);
+                    return Number.isNaN(lat) || Number.isNaN(lng) ? null : { lat, lng };
+                }
+
+                function shortName(item) {
+                    return String(item.display_name || '').split(',').slice(0, 3).join(', ');
+                }
+
+                function createInstance(root, config) {
+                    const byId = (id) => (id ? document.getElementById(id) : null);
+                    const container = byId(config.containerId);
+                    const loader = byId(config.loaderId);
+                    const statusBadge = byId(config.statusId);
+                    const addressInfo = byId(config.addressInfoId);
+                    const externalLink = byId(config.externalLinkId);
+                    const address = Object.assign({ cep: '', logradouro: '', bairro: '', cidade: '', uf: '', titulo: 'Localização' }, config.address || {});
+
+                    let map = null;
+                    let marker = null;
+                    let isLocked = Boolean(config.locked);
+                    let current = { lat: config.lat ?? null, lng: config.lng ?? null };
+                    let lookupId = 0;
+
+                    function addressLine() {
+                        return `${address.logradouro || ''} - ${address.cidade || ''}/${address.uf || ''}`;
                     }
 
-                    try {
-                        const response = await fetch(`https://brasilapi.com.br/api/cep/v2/${cepLimpo}`);
-                        if (response.ok) {
-                            const data = await response.json();
-                            if (!dadosEndereco.logradouro && data.street) dadosEndereco.logradouro = data.street;
-                            if (!dadosEndereco.bairro && data.neighborhood) dadosEndereco.bairro = data
-                            .neighborhood;
-                            if (!dadosEndereco.cidade && data.city) dadosEndereco.cidade = data.city;
-                            if (!dadosEndereco.uf && data.state) dadosEndereco.uf = data.state;
+                    function applyLock(lock) {
+                        isLocked = lock;
+                        if (!map) {
+                            return;
+                        }
+                        const handlers = [map.dragging, map.touchZoom, map.doubleClickZoom, map.scrollWheelZoom, map.boxZoom, map.keyboard];
+                        handlers.forEach((handler) => (lock ? handler.disable() : handler.enable()));
+                        const zoomControl = container.querySelector('.leaflet-control-zoom');
+                        if (zoomControl) {
+                            zoomControl.style.display = lock ? 'none' : '';
+                        }
+                        container.style.cursor = lock ? 'default' : 'grab';
+                    }
 
-                            if (data.location && data.location.coordinates && data.location.coordinates.latitude &&
-                                data.location.coordinates.longitude) {
-                                brasilApiFallbackCoords = {
-                                    lat: parseFloat(data.location.coordinates.latitude),
-                                    lng: parseFloat(data.location.coordinates.longitude)
-                                };
+                    function popupHtml(lat, lng, source) {
+                        const digits = String(address.cep || '').replace(/\D/g, '');
+                        const cep = digits ? digits.replace(/^(\d{5})(\d)/, '$1-$2') : '';
+                        const row = (label, value) => (value ? `<div><strong>${label}:</strong> ${escapeHtml(value)}</div>` : '');
+                        const city = address.cidade || address.uf ? `${address.cidade || ''}/${address.uf || ''}` : '';
+
+                        return `<div style="min-width: 180px; font-size: 13px;">`
+                            + `<strong style="color: #0d6efd; display: block; margin-bottom: 3px;"><i class="bi bi-geo-alt-fill"></i> ${escapeHtml(address.titulo)}</strong>`
+                            + row('CEP', cep) + row('Endereço', address.logradouro) + row('Bairro', address.bairro) + row('Cidade', city)
+                            + `<div style="margin-top: 6px; padding-top: 4px; border-top: 1px solid #eee; font-size: 11px; color: #6c757d;">`
+                            + `${lat.toFixed(5)}, ${lng.toFixed(5)} (${escapeHtml(source)})</div></div>`;
+                    }
+
+                    function placeOnMap(lat, lng, zoom, source, info) {
+                        current = { lat, lng };
+                        if (!map || !marker) {
+                            return;
+                        }
+
+                        map.setView([lat, lng], zoom);
+                        marker.setLatLng([lat, lng]);
+                        marker.bindPopup(popupHtml(lat, lng, source)).openPopup();
+
+                        setStatus(statusBadge, 'success', '<i class="bi bi-check-circle-fill me-1"></i>', `Localizado (${source})`);
+
+                        const infoText = info || addressLine();
+                        if (addressInfo) {
+                            addressInfo.textContent = infoText;
+                        }
+                        if (externalLink) {
+                            externalLink.href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=${zoom}/${lat}/${lng}`;
+                        }
+
+                        // Notifica integrações externas (ex.: botão "abrir no Google Maps").
+                        window.dispatchEvent(new CustomEvent(`mapaCoordenadasAtualizadas_${config.id}`, {
+                            detail: { lat, lng, zoom, fonte: source, infoTexto: infoText },
+                        }));
+                    }
+
+                    // Cascata de geocodificação: coordenadas fixas > rua (Nominatim) > CEP (Nominatim) > BrasilAPI > cidade.
+                    async function locate() {
+                        const ticket = ++lookupId;
+                        const stale = () => ticket !== lookupId;
+
+                        if (current.lat !== null && current.lng !== null) {
+                            placeOnMap(current.lat, current.lng, config.zoom, 'Coordenadas Fixas', 'Posição pré-definida');
+                            return;
+                        }
+
+                        const cep = String(address.cep || '').replace(/\D/g, '');
+                        const hasCep = cep.length === 8;
+                        let brasilApiFallback = null;
+                        let brasilApiQueried = false;
+
+                        if ((!address.logradouro || !address.cidade) && hasCep) {
+                            setStatus(statusBadge, 'info', SPINNER, 'Consultando CEP (BrasilAPI)...');
+                            const data = await brasilApiCep(cep);
+                            brasilApiQueried = true;
+                            if (stale()) return;
+                            if (data) {
+                                address.logradouro = address.logradouro || data.street || '';
+                                address.bairro = address.bairro || data.neighborhood || '';
+                                address.cidade = address.cidade || data.city || '';
+                                address.uf = address.uf || data.state || '';
+                                brasilApiFallback = brasilApiCoords(data);
                             }
                         }
-                    } catch (err) {
-                        console.warn('[Maps Component] Falha ao consultar BrasilAPI v2:', err);
-                    }
-                }
 
-                // 2. Prioridade Máxima: Geocodificar por Logradouro / Rua via OpenStreetMap Nominatim
-                if (dadosEndereco.logradouro && (dadosEndereco.cidade || dadosEndereco.uf)) {
-                    if (statusBadge) {
-                        statusBadge.className =
-                            'badge bg-warning-subtle text-warning border border-warning-subtle py-1 px-2';
-                        statusBadge.innerHTML =
-                            '<span class="spinner-border spinner-border-sm me-1"></span>Localizando rua no mapa...';
-                    }
+                        if (address.logradouro && (address.cidade || address.uf)) {
+                            setStatus(statusBadge, 'warning', SPINNER, 'Localizando rua no mapa...');
+                            const attempts = [
+                                [address.logradouro, address.bairro, address.cidade, address.uf, 'Brasil'],
+                                address.bairro ? [address.logradouro, address.cidade, address.uf, 'Brasil'] : null,
+                            ];
+                            const street = address.logradouro.split(/[,-]/)[0].trim();
+                            if (street && street !== address.logradouro) {
+                                attempts.push([street, address.cidade, address.uf, 'Brasil']);
+                            }
 
-                    // Tentativa A: Logradouro + Bairro + Cidade + UF + Brasil
-                    const partesA = [dadosEndereco.logradouro, dadosEndereco.bairro, dadosEndereco.cidade,
-                        dadosEndereco.uf, 'Brasil'
-                    ].filter(Boolean);
-                    let itemEncontrado = await consultarNominatim(partesA.join(', '));
-
-                    // Tentativa B: Logradouro + Cidade + UF + Brasil (sem bairro, comum quando bairro não bate exato no OSM)
-                    if (!itemEncontrado && dadosEndereco.bairro) {
-                        const partesB = [dadosEndereco.logradouro, dadosEndereco.cidade, dadosEndereco.uf, 'Brasil']
-                            .filter(Boolean);
-                        itemEncontrado = await consultarNominatim(partesB.join(', '));
-                    }
-
-                    // Tentativa C: Apenas nome da rua base (sem número ou complemento) + Cidade + UF + Brasil
-                    if (!itemEncontrado && (dadosEndereco.logradouro.includes(',') || dadosEndereco.logradouro
-                            .includes('-'))) {
-                        const ruaBase = dadosEndereco.logradouro.split(/[,-]/)[0].trim();
-                        if (ruaBase && ruaBase !== dadosEndereco.logradouro) {
-                            const partesC = [ruaBase, dadosEndereco.cidade, dadosEndereco.uf, 'Brasil'].filter(
-                                Boolean);
-                            itemEncontrado = await consultarNominatim(partesC.join(', '));
+                            for (const parts of attempts.filter(Boolean)) {
+                                const item = await nominatim({ q: parts.filter(Boolean).join(', ') });
+                                if (stale()) return;
+                                if (item) {
+                                    placeOnMap(parseFloat(item.lat), parseFloat(item.lon), 17, 'OpenStreetMap', shortName(item));
+                                    return;
+                                }
+                            }
                         }
-                    }
 
-                    if (itemEncontrado) {
-                        const lat = parseFloat(itemEncontrado.lat);
-                        const lng = parseFloat(itemEncontrado.lon);
-                        posicionarNoMapa(lat, lng, 17, 'OpenStreetMap', itemEncontrado.display_name.split(',')
-                            .slice(0, 3).join(', '));
-                        return;
-                    }
-                }
+                        if (hasCep) {
+                            const formatted = cep.replace(/^(\d{5})(\d{3})$/, '$1-$2');
+                            const item = (await nominatim({ postalcode: formatted })) || (await nominatim({ postalcode: cep }));
+                            if (stale()) return;
+                            if (item) {
+                                placeOnMap(parseFloat(item.lat), parseFloat(item.lon), 16, 'OSM CEP', shortName(item));
+                                return;
+                            }
 
-                // 3. Segunda Prioridade: Geocodificar por CEP via OpenStreetMap Nominatim
-                if (cepFormatado || (cepLimpo && cepLimpo.length === 8)) {
-                    const cepParaBusca = cepFormatado || cepLimpo;
-                    let itemCep = await consultarNominatimPostalCode(cepParaBusca);
-                    if (!itemCep && cepFormatado !== cepLimpo) {
-                        itemCep = await consultarNominatimPostalCode(cepLimpo);
-                    }
-                    if (itemCep) {
-                        const lat = parseFloat(itemCep.lat);
-                        const lng = parseFloat(itemCep.lon);
-                        posicionarNoMapa(lat, lng, 16, 'OSM CEP', itemCep.display_name.split(',').slice(0, 3).join(
-                            ', '));
-                        return;
-                    }
-                }
+                            if (!brasilApiQueried) {
+                                const data = await brasilApiCep(cep);
+                                if (stale()) return;
+                                brasilApiFallback = brasilApiCoords(data);
+                            }
+                        }
 
-                // 4. Terceira Prioridade: Fallback com coordenadas da BrasilAPI (se obtidas)
-                if (brasilApiFallbackCoords && !isNaN(brasilApiFallbackCoords.lat) && !isNaN(brasilApiFallbackCoords
-                        .lng)) {
-                    posicionarNoMapa(brasilApiFallbackCoords.lat, brasilApiFallbackCoords.lng, 15, 'BrasilAPI',
-                        `${dadosEndereco.logradouro || ''}, ${dadosEndereco.cidade || ''} - ${dadosEndereco.uf || ''}`
-                        );
-                    return;
-                }
+                        if (brasilApiFallback) {
+                            placeOnMap(brasilApiFallback.lat, brasilApiFallback.lng, 15, 'BrasilAPI', `${address.logradouro || ''}, ${address.cidade || ''} - ${address.uf || ''}`);
+                            return;
+                        }
 
-                // Se ainda não consultou a BrasilAPI (pois já tinha logradouro mas Nominatim não achou), tenta agora
-                if (cepLimpo.length === 8) {
-                    try {
-                        const response = await fetch(`https://brasilapi.com.br/api/cep/v2/${cepLimpo}`);
-                        if (response.ok) {
-                            const data = await response.json();
-                            if (data.location && data.location.coordinates && data.location.coordinates.latitude &&
-                                data.location.coordinates.longitude) {
-                                const lat = parseFloat(data.location.coordinates.latitude);
-                                const lng = parseFloat(data.location.coordinates.longitude);
-                                posicionarNoMapa(lat, lng, 15, 'BrasilAPI',
-                                    `${data.street || dadosEndereco.logradouro || ''}, ${data.city || dadosEndereco.cidade || ''}`
-                                    );
+                        if (address.cidade && address.uf) {
+                            const item = await nominatim({ q: `${address.cidade}, ${address.uf}, Brasil` });
+                            if (stale()) return;
+                            if (item) {
+                                placeOnMap(parseFloat(item.lat), parseFloat(item.lon), 12, 'OSM Cidade', `${address.cidade}/${address.uf}`);
                                 return;
                             }
                         }
-                    } catch (err) {
-                        console.warn('[Maps Component] Falha no fallback BrasilAPI:', err);
+
+                        setStatus(statusBadge, 'secondary', '<i class="bi bi-info-circle me-1"></i>', 'Localização não encontrada');
                     }
+
+                    function reload(newAddress) {
+                        if (newAddress && typeof newAddress === 'object') {
+                            Object.assign(address, newAddress);
+                        }
+                        current = { lat: null, lng: null };
+                        locate();
+                    }
+
+                    function initMap() {
+                        if (!container || typeof L === 'undefined' || map) {
+                            return;
+                        }
+
+                        const start = current.lat !== null ? current : FALLBACK;
+                        map = L.map(container, {
+                            center: [start.lat, start.lng],
+                            zoom: current.lat !== null ? config.zoom : 4,
+                            scrollWheelZoom: true,
+                            zoomControl: true,
+                        });
+
+                        L.tileLayer(config.tileUrl, {
+                            maxZoom: 19,
+                            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+                        }).addTo(map);
+
+                        const images = config.imagesUrl;
+                        marker = L.marker([start.lat, start.lng], {
+                            icon: L.icon({
+                                iconUrl: `${images}marker-icon.png`,
+                                iconRetinaUrl: `${images}marker-icon-2x.png`,
+                                shadowUrl: `${images}marker-shadow.png`,
+                                iconSize: [25, 41],
+                                iconAnchor: [12, 41],
+                                popupAnchor: [1, -34],
+                                shadowSize: [41, 41],
+                            }),
+                        }).addTo(map);
+
+                        window[`mapInstance_${config.id}`] = map;
+                        if (loader) {
+                            loader.style.display = 'none';
+                        }
+
+                        applyLock(isLocked);
+                        locate();
+
+                        // Redesenha os tiles quando o mapa aparece depois de abas/collapse.
+                        setTimeout(() => map.invalidateSize(), 300);
+                    }
+
+                    function bindSyncFields() {
+                        const sync = config.syncFields;
+                        if (!sync || typeof sync !== 'object') {
+                            return;
+                        }
+
+                        const fieldValue = (selector) => {
+                            const element = selector ? document.querySelector(selector) : null;
+                            if (!element) {
+                                return null;
+                            }
+                            return element.tagName === 'SELECT' && element.selectedIndex >= 0
+                                ? element.options[element.selectedIndex].text
+                                : element.value;
+                        };
+
+                        const mapping = {
+                            cep: sync.cep,
+                            logradouro: sync.logradouro,
+                            bairro: sync.bairro,
+                            uf: sync.estado_uf,
+                            cidade: sync.cidade || sync.cidade_id,
+                        };
+
+                        const capture = () => {
+                            let changed = false;
+                            Object.entries(mapping).forEach(([key, selector]) => {
+                                const value = fieldValue(selector);
+                                if (value !== null && value !== address[key] && (key !== 'cidade' || value !== '')) {
+                                    address[key] = value;
+                                    changed = true;
+                                }
+                            });
+                            if (changed) {
+                                reload();
+                            }
+                        };
+
+                        Object.values(sync).forEach((selector) => {
+                            const element = selector ? document.querySelector(selector) : null;
+                            if (element) {
+                                element.addEventListener('change', capture);
+                                element.addEventListener('blur', capture);
+                            }
+                        });
+                    }
+
+                    // API pública mantida por compatibilidade: window.recarregarMapa_<id>(), etc.
+                    window[`recarregarMapa_${config.id}`] = reload;
+                    window[`toggleTravaMapa_${config.id}`] = () => {
+                        applyLock(!isLocked);
+                        return isLocked;
+                    };
+                    window[`isMapaTravado_${config.id}`] = () => isLocked;
+
+                    bindSyncFields();
+                    initMap();
+
+                    return {
+                        reload,
+                        invalidate: () => map && map.invalidateSize(),
+                        get map() {
+                            return map;
+                        },
+                    };
                 }
 
-                // 5. Fallback final: Apenas Cidade / UF no Nominatim
-                if (dadosEndereco.cidade && dadosEndereco.uf) {
-                    const itemCidade = await consultarNominatim(
-                        `${dadosEndereco.cidade}, ${dadosEndereco.uf}, Brasil`);
-                    if (itemCidade) {
-                        const lat = parseFloat(itemCidade.lat);
-                        const lng = parseFloat(itemCidade.lon);
-                        posicionarNoMapa(lat, lng, 12, 'OSM Cidade', `${dadosEndereco.cidade}/${dadosEndereco.uf}`);
+                function init(scope) {
+                    (scope || document).querySelectorAll('[data-be-maps]').forEach((root) => {
+                        if (instances.has(root)) {
+                            return;
+                        }
+                        let config;
+                        try {
+                            config = JSON.parse(root.dataset.beMaps);
+                        } catch (error) {
+                            console.warn('[Maps Component] Configuração inválida:', error);
+                            return;
+                        }
+                        instances.set(root, createInstance(root, config));
+                    });
+                }
+
+                // Listeners únicos para todos os mapas da página.
+                document.addEventListener('click', (event) => {
+                    const target = event.target instanceof Element ? event.target : null;
+                    const reloadButton = target && target.closest('[data-be-maps-reload]');
+                    if (reloadButton) {
+                        const reload = window[`recarregarMapa_${reloadButton.dataset.beMapsReload}`];
+                        if (typeof reload === 'function') {
+                            reload();
+                        }
                         return;
                     }
-                }
-
-                // Se nada for encontrado
-                if (statusBadge) {
-                    statusBadge.className = 'badge bg-secondary-subtle text-muted border py-1 px-2';
-                    statusBadge.innerHTML = '<i class="bi bi-info-circle me-1"></i>Localização não encontrada';
-                }
-            }
-
-            // Função pública para forçar atualização do mapa
-            window['recarregarMapa_{{ $id }}'] = function(novosDados = null) {
-                if (novosDados) {
-                    dadosEndereco = Object.assign(dadosEndereco, novosDados);
-                }
-                currentLat = null;
-                currentLng = null;
-                resolverLocalizacao();
-            };
-
-            // Funções públicas para controle da trava de interação do mapa
-            window['toggleTravaMapa_{{ $id }}'] = function() {
-                aplicarEstadoTrava(!isLocked);
-                return isLocked;
-            };
-            window['isMapaTravado_{{ $id }}'] = function() {
-                return isLocked;
-            };
-            window['mapInstance_{{ $id }}'] = map;
-
-            // Sincronização Dinâmica com Campos de Formulário (se fornecido)
-            const syncMap = @json($syncFields);
-            if (syncMap && typeof syncMap === 'object') {
-                const capturarValoresFormulario = () => {
-                    let houveMudanca = false;
-
-                    if (syncMap.cep) {
-                        const elCep = document.querySelector(syncMap.cep);
-                        if (elCep && elCep.value !== dadosEndereco.cep) {
-                            dadosEndereco.cep = elCep.value;
-                            houveMudanca = true;
-                        }
-                    }
-                    if (syncMap.logradouro) {
-                        const elLog = document.querySelector(syncMap.logradouro);
-                        if (elLog && elLog.value !== dadosEndereco.logradouro) {
-                            dadosEndereco.logradouro = elLog.value;
-                            houveMudanca = true;
-                        }
-                    }
-                    if (syncMap.bairro) {
-                        const elBai = document.querySelector(syncMap.bairro);
-                        if (elBai && elBai.value !== dadosEndereco.bairro) {
-                            dadosEndereco.bairro = elBai.value;
-                            houveMudanca = true;
-                        }
-                    }
-                    if (syncMap.estado_uf) {
-                        const elUf = document.querySelector(syncMap.estado_uf);
-                        if (elUf && elUf.value !== dadosEndereco.uf) {
-                            dadosEndereco.uf = elUf.value;
-                            houveMudanca = true;
-                        }
-                    }
-                    if (syncMap.cidade || syncMap.cidade_id) {
-                        const elCid = document.querySelector(syncMap.cidade || syncMap.cidade_id);
-                        if (elCid) {
-                            const textoCidade = elCid.tagName === 'SELECT' && elCid.selectedIndex >= 0 ? elCid
-                                .options[elCid.selectedIndex].text : elCid.value;
-                            if (textoCidade && textoCidade !== dadosEndereco.cidade) {
-                                dadosEndereco.cidade = textoCidade;
-                                houveMudanca = true;
-                            }
-                        }
-                    }
-
-                    if (houveMudanca) {
-                        window['recarregarMapa_{{ $id }}']();
-                    }
-                };
-
-                // Escuta eventos change/blur nos inputs monitorados
-                Object.values(syncMap).forEach(seletor => {
-                    if (!seletor) return;
-                    const el = document.querySelector(seletor);
-                    if (el) {
-                        el.addEventListener('change', capturarValoresFormulario);
-                        el.addEventListener('blur', capturarValoresFormulario);
+                    if (target && target.closest('[data-bs-toggle="collapse"]')) {
+                        setTimeout(() => instances.forEach((instance) => instance.invalidate()), 350);
                     }
                 });
-            }
 
-            // Inicialização quando o DOM estiver pronto
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initMap);
-            } else {
-                initMap();
-            }
-
-            // Eventos de redimensionamento e expansão de card/collapse
-            window.addEventListener('resize', () => {
-                if (map) map.invalidateSize();
-            });
-
-            document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(trigger => {
-                trigger.addEventListener('click', () => {
-                    setTimeout(() => {
-                        if (map) map.invalidateSize();
-                    }, 350);
+                let resizeTimer = null;
+                window.addEventListener('resize', () => {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(() => instances.forEach((instance) => instance.invalidate()), 100);
                 });
-            });
-        })();
-    </script>
-@endpush
+
+                window.BladeEssentials = window.BladeEssentials || {};
+                window.BladeEssentials.maps = { init };
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', () => init());
+                } else {
+                    init();
+                }
+            })();
+        @endverbatim
+        </script>
+    @endpush
+@endonce

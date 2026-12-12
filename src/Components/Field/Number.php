@@ -84,6 +84,6 @@ class Number extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.number');
+        return view('blade-essentials::field.number');
     }
 }

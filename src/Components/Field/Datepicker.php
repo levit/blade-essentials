@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Softtan\BladeEssentials\Components\Field;
 
 use Illuminate\Contracts\View\View;
+use Softtan\BladeEssentials\Support\AssetSupport;
+use Softtan\BladeEssentials\Support\StringSupport;
 
 /**
  * Componente Blade para Campo de Formulário com Datepicker (Seleção de Data).
@@ -68,7 +70,7 @@ class Datepicker extends BaseFieldComponent
         public string $buttonClass = 'btn btn-primary',
         public ?string $cspNonce = null,
     ) {
-        $this->cspNonce ??= $this->resolveCspNonce();
+        $this->cspNonce = StringSupport::hasValue($this->cspNonce) ? $this->cspNonce : AssetSupport::nonce();
 
         parent::__construct(
             nameField: $nameField,
@@ -94,24 +96,6 @@ class Datepicker extends BaseFieldComponent
     }
 
     /**
-     * Resolve o nonce de CSP a partir da requisição, view compartilhada ou contexto.
-     */
-    protected function resolveCspNonce(): ?string
-    {
-        try {
-            if (function_exists('request') && request()?->attributes?->has('csp_nonce')) {
-                return (string) request()->attributes->get('csp_nonce');
-            }
-            if (function_exists('app') && app()->bound('view') && app('view')->shared('cspNonce')) {
-                return (string) app('view')->shared('cspNonce');
-            }
-        } catch (\Throwable) {
-        }
-
-        return null;
-    }
-
-    /**
      * Prefixo para geração de ID HTML automático.
      */
     protected function getIdPrefix(): string
@@ -124,6 +108,6 @@ class Datepicker extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.datepicker');
+        return view('blade-essentials::field.datepicker');
     }
 }

@@ -49,7 +49,8 @@
             @required($required)
             @disabled($isDisabled)
             data-max-size="{{ $maxSize }}"
-            onchange="handleUnifiedFileChange_{{ $id }}(this);"
+            data-be-file
+            data-be-file-target="{{ $targetPreviewId }}"
         />
 
         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -63,7 +64,7 @@
                     type="button"
                     id="btn_remove_{{ $id }}"
                     class="btn btn-sm btn-outline-danger mb-0 {{ $visibleButtons ? '' : 'd-none' }}"
-                    onclick="handleUnifiedFileRemove_{{ $id }}()">
+                    data-be-file-remove="{{ $id }}">
                     <x-misc.icone :icon="$removeIcon" color="danger" /> {{ $removeText }}
                 </button>
             @endif
@@ -93,134 +94,164 @@
     @endif
 </div>
 
-@push('scripts')
-    <script>
-        function handleUnifiedFileChange_{{ $id }}(input) {
-            const span = document.getElementById('filename_{{ $id }}');
-            const targetId = "{{ $targetPreviewId }}";
-            const removeInput = document.getElementById('{{ $id }}_remove');
+@once
+    @push('scripts')
+        <script @essentialsNonce>
+        @verbatim
+            (function () {
+                const byId = (id) => document.getElementById(id);
 
-            if (input.files && input.files.length > 0) {
-                const file = input.files[0];
+                function hideFileName(span) {
+                    if (span) {
+                        span.replaceChildren();
+                        span.style.display = 'none';
+                    }
+                }
 
-                // Validação client-side de tipo de arquivo
-                const accept = input.accept;
-                if (accept) {
-                    const acceptedTypes = accept.split(',').map(t => t.trim());
-                    const isValid = acceptedTypes.some(type => {
+                function rejectFile(input, span, message) {
+                    alert(message);
+                    input.value = '';
+                    hideFileName(span);
+                }
+
+                function isAccepted(file, accept) {
+                    if (!accept) {
+                        return true;
+                    }
+
+                    return accept.split(',').map((t) => t.trim()).filter(Boolean).some((type) => {
                         if (type.startsWith('.')) {
                             return file.name.toLowerCase().endsWith(type.toLowerCase());
                         }
-                        return file.type.match(type.replace('*', '.*'));
+
+                        return new RegExp('^' + type.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace('*', '.*') + '$').test(file.type);
                     });
-
-                    if (!isValid) {
-                        alert('Tipo de arquivo não permitido.');
-                        input.value = '';
-                        if (span) {
-                            span.textContent = '';
-                            span.style.display = 'none';
-                        }
-                        return;
-                    }
                 }
 
-                // Validação client-side de tamanho em MB
-                const maxSize = parseFloat(input.dataset.maxSize || 0);
-                if (maxSize > 0) {
-                    const fileSizeMB = file.size / (1024 * 1024);
-                    if (fileSizeMB > maxSize) {
-                        alert(`Arquivo muito grande. Tamanho máximo: ${maxSize} MB`);
-                        input.value = '';
-                        if (span) {
-                            span.textContent = '';
-                            span.style.display = 'none';
-                        }
-                        return;
-                    }
+                function previewElements(targetId) {
+                    return {
+                        img: byId('preview_img_' + targetId) || byId(targetId),
+                        container: byId('preview_container_' + targetId),
+                        placeholder: byId('preview_placeholder_' + targetId),
+                    };
                 }
 
-                // Exibe nome e tamanho do arquivo selecionado
-                if (span) {
-                    span.innerHTML = '<i class="bi bi-file-earmark-check me-1"></i><strong>Arquivo selecionado:</strong> ' + file.name + ' <span class="text-muted">(' + (file.size / (1024 * 1024)).toFixed(2) + ' MB)</span>';
+                function showFileName(span, file) {
+                    if (!span) {
+                        return;
+                    }
+
+                    const icon = document.createElement('i');
+                    icon.className = 'bi bi-file-earmark-check me-1';
+                    const label = document.createElement('strong');
+                    label.textContent = 'Arquivo selecionado:';
+                    const size = document.createElement('span');
+                    size.className = 'text-muted';
+                    size.textContent = '(' + (file.size / (1024 * 1024)).toFixed(2) + ' MB)';
+
+                    span.replaceChildren(icon, label, ' ' + file.name + ' ', size);
                     span.style.display = 'block';
                 }
 
-                // Se houver sinalização de remoção pendente, reseta para 0
-                if (removeInput) {
-                    removeInput.value = '0';
+                function handleChange(input) {
+                    const span = byId('filename_' + input.id);
+                    const removeInput = byId(input.id + '_remove');
+                    const targetId = input.dataset.beFileTarget || '';
+
+                    if (!input.files || input.files.length === 0) {
+                        hideFileName(span);
+                        return;
+                    }
+
+                    const file = input.files[0];
+
+                    // Validação client-side de tipo de arquivo
+                    if (!isAccepted(file, input.accept)) {
+                        rejectFile(input, span, 'Tipo de arquivo não permitido.');
+                        return;
+                    }
+
+                    // Validação client-side de tamanho em MB
+                    const maxSize = parseFloat(input.dataset.maxSize || 0);
+                    if (maxSize > 0 && file.size / (1024 * 1024) > maxSize) {
+                        rejectFile(input, span, `Arquivo muito grande. Tamanho máximo: ${maxSize} MB`);
+                        return;
+                    }
+
+                    showFileName(span, file);
+
+                    // Se houver sinalização de remoção pendente, reseta para 0
+                    if (removeInput) {
+                        removeInput.value = '0';
+                    }
+
+                    // Sincronização reativa com o componente de visualização x-field.image
+                    if (file.type.startsWith('image/') && targetId) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const preview = previewElements(targetId);
+                            if (preview.img) {
+                                preview.img.src = e.target.result;
+                            }
+                            if (preview.container) {
+                                preview.container.classList.remove('d-none');
+                                preview.container.style.display = 'block';
+                            }
+                            if (preview.placeholder) {
+                                preview.placeholder.classList.add('d-none');
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    }
                 }
 
-                // Sincronização reativa com o componente de visualização x-field.image
-                if (file.type.startsWith('image/') && targetId) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        const previewImg = document.getElementById('preview_img_' + targetId) || document.getElementById(targetId);
-                        const previewContainer = document.getElementById('preview_container_' + targetId);
-                        const previewPlaceholder = document.getElementById('preview_placeholder_' + targetId);
+                function handleRemove(button) {
+                    const id = button.dataset.beFileRemove;
+                    const fileInput = byId(id);
+                    const removeInput = byId(id + '_remove');
+                    const targetId = fileInput ? (fileInput.dataset.beFileTarget || '') : '';
 
-                        if (previewImg) {
-                            previewImg.src = e.target.result;
+                    // Sincronização com o componente de visualização x-field.image
+                    if (targetId) {
+                        const preview = previewElements(targetId);
+                        if (preview.container) {
+                            preview.container.classList.add('d-none');
+                            preview.container.style.display = 'none';
                         }
-                        if (previewContainer) {
-                            previewContainer.classList.remove('d-none');
-                            previewContainer.style.display = 'block';
+                        if (preview.img) {
+                            preview.img.src = '';
                         }
-                        if (previewPlaceholder) {
-                            previewPlaceholder.classList.add('d-none');
+                        if (preview.placeholder) {
+                            preview.placeholder.classList.remove('d-none');
                         }
-                    };
-                    reader.readAsDataURL(file);
-                }
-            } else {
-                if (span) {
-                    span.textContent = '';
-                    span.style.display = 'none';
-                }
-            }
-        }
+                    }
 
-        @if($allowRemove)
-        function handleUnifiedFileRemove_{{ $id }}() {
-            const targetId = "{{ $targetPreviewId }}";
-            const removeInput = document.getElementById('{{ $id }}_remove');
-            const fileInput = document.getElementById('{{ $id }}');
-            const span = document.getElementById('filename_{{ $id }}');
-            const btnRemove = document.getElementById('btn_remove_{{ $id }}');
-
-            // Sincronização com o componente de visualização x-field.image
-            if (targetId) {
-                const previewContainer = document.getElementById('preview_container_' + targetId);
-                const previewPlaceholder = document.getElementById('preview_placeholder_' + targetId);
-                const previewImg = document.getElementById('preview_img_' + targetId) || document.getElementById(targetId);
-
-                if (previewContainer) {
-                    previewContainer.classList.add('d-none');
-                    previewContainer.style.display = 'none';
+                    // Sinalização de exclusão e reset do controle
+                    if (removeInput) {
+                        removeInput.value = '1';
+                    }
+                    if (fileInput) {
+                        fileInput.value = '';
+                    }
+                    hideFileName(byId('filename_' + id));
+                    button.classList.add('d-none');
                 }
-                if (previewImg) {
-                    previewImg.src = '';
-                }
-                if (previewPlaceholder) {
-                    previewPlaceholder.classList.remove('d-none');
-                }
-            }
 
-            // Sinalização de exclusão e reset do controle
-            if (removeInput) {
-                removeInput.value = '1';
-            }
-            if (fileInput) {
-                fileInput.value = '';
-            }
-            if (span) {
-                span.textContent = '';
-                span.style.display = 'none';
-            }
-            if (btnRemove) {
-                btnRemove.classList.add('d-none');
-            }
-        }
-        @endif
-    </script>
-@endpush
+                // Delegação: atende instâncias renderizadas depois (modais, conteúdo dinâmico).
+                document.addEventListener('change', (event) => {
+                    if (event.target instanceof HTMLInputElement && event.target.matches('[data-be-file]')) {
+                        handleChange(event.target);
+                    }
+                });
+
+                document.addEventListener('click', (event) => {
+                    const button = event.target instanceof Element ? event.target.closest('[data-be-file-remove]') : null;
+                    if (button) {
+                        handleRemove(button);
+                    }
+                });
+            })();
+        @endverbatim
+        </script>
+    @endpush
+@endonce

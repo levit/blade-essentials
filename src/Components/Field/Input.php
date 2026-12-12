@@ -106,6 +106,6 @@ class Input extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.input');
+        return view('blade-essentials::field.input');
     }
 }

@@ -134,6 +134,6 @@ class Content extends Component
      */
     public function render(): View
     {
-        return view('components.modal.content');
+        return view('blade-essentials::modal.content');
     }
 }

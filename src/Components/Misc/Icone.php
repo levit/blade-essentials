@@ -112,6 +112,6 @@ class Icone extends Component
      */
     public function render(): View
     {
-        return view('components.misc.icone');
+        return view('blade-essentials::misc.icone');
     }
 }

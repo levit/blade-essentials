@@ -63,7 +63,8 @@
 
 @once
     @push('scripts')
-        <script>
+        <script @essentialsNonce>
+        @verbatim
             document.addEventListener('DOMContentLoaded', function() {
                 const emailRegex =
                     /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
@@ -433,6 +434,7 @@
                     }
                 });
             });
+        @endverbatim
         </script>
     @endpush
 @endonce

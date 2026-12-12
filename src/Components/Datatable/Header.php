@@ -30,6 +30,6 @@ class Header extends Component
      */
     public function render(): View
     {
-        return view('components.datatable.header');
+        return view('blade-essentials::datatable.header');
     }
 }

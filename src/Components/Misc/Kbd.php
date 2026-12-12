@@ -117,6 +117,6 @@ class Kbd extends Component
      */
     public function render(): View
     {
-        return view('components.misc.kbd');
+        return view('blade-essentials::misc.kbd');
     }
 }

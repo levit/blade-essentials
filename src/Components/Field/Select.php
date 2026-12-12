@@ -203,16 +203,13 @@ class Select extends BaseFieldComponent
             $rawSelected = ($this->selectedValue instanceof BackedEnum) ? $this->selectedValue->value : $this->selectedValue;
             if ($this->hasOptions) {
                 foreach ($this->options as $optVal => $optLabel) {
-                    $optKey = ($optVal instanceof BackedEnum) ? $optVal->value : $optVal;
-                    if ((string) $optKey === (string) $rawSelected) {
+                    if ((string) $optVal === (string) $rawSelected) {
                         $selectedText = (string) $optLabel;
                         break;
                     }
                 }
             } elseif ($this->selectedValue instanceof BackedEnum && method_exists($this->selectedValue, 'label')) {
-                /** @var object $enumObj */
-                $enumObj = $this->selectedValue;
-                $selectedText = (string) $enumObj->label();
+                $selectedText = (string) $this->selectedValue->label();
             }
             if ($selectedText === '' && StringSupport::hasValue($rawSelected)) {
                 $selectedText = (string) $rawSelected;
@@ -237,6 +234,6 @@ class Select extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.select');
+        return view('blade-essentials::field.select');
     }
 }

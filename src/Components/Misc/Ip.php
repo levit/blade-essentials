@@ -104,6 +104,6 @@ class Ip extends Component
      */
     public function render(): View
     {
-        return view('components.misc.ip');
+        return view('blade-essentials::misc.ip');
     }
 }

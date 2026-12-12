@@ -185,7 +185,7 @@ class SelectCheckbox extends BaseFieldComponent
         $this->selectedLabels = [];
 
         foreach ($this->options as $optVal => $optTxt) {
-            $strVal = (string) ($optVal instanceof BackedEnum ? $optVal->value : $optVal);
+            $strVal = (string) $optVal;
             if (in_array($strVal, $this->selectedStrings, true)) {
                 $this->selectedCount++;
                 $this->selectedLabels[] = (string) $optTxt;
@@ -221,6 +221,6 @@ class SelectCheckbox extends BaseFieldComponent
      */
     public function render(): View
     {
-        return view('components.field.select-checkbox');
+        return view('blade-essentials::field.select-checkbox');
     }
 }

@@ -206,6 +206,6 @@ class Badge extends Component
      */
     public function render(): View
     {
-        return view('components.misc.badge');
+        return view('blade-essentials::misc.badge');
     }
 }

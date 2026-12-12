@@ -147,7 +147,7 @@ class AssetsAndCspTest extends TestCase
         $this->assertStringNotContainsString('l10n/pt.js', $html);
         $this->assertStringNotContainsString('cdn.jsdelivr.net', $html);
         $this->assertStringContainsString('<script nonce="' . self::NONCE . '"', $html);
-        $this->assertStringContainsString('getCursorPositionAfterMask', $html);
+        $this->assertRendersScript($html, 'datepicker', ['getCursorPositionAfterMask']);
     }
 
     public function test_datepicker_sem_nonce_nao_emite_atributo_vazio(): void
@@ -223,5 +223,66 @@ class AssetsAndCspTest extends TestCase
 
         $this->assertStringContainsString('<style nonce="' . self::NONCE . '"', $html);
         $this->assertStringContainsString('<script nonce="' . self::NONCE . '"', $html);
+    }
+
+    // ── Cobertura de nonce em todos os componentes com script/style ────────
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function componentesComAssets(): array
+    {
+        return [
+            'phone' => ['<x-field.phone name="telefone" />'],
+            'tags' => ['<x-field.tags name="tags" value="a, b" />'],
+            'cep' => ['<x-field.cep name="cep" />'],
+            'file' => ['<x-field.file name="anexo" accept=".pdf" :allowRemove="true" />'],
+            'select-checkbox' => ['<x-field.select-checkbox name="perfis" :options="[\'a\' => \'A\']" />'],
+            'money' => ['<x-field.money name="valor" />'],
+            'select' => ['<x-field.select name="uf" :options="[\'SP\' => \'São Paulo\']" apiUrl="/api/:param" targetUpdate="cidade" />'],
+            'cpf-cnpj' => ['<x-field.cpf-cnpj name="documento" />'],
+            'email' => ['<x-field.email name="email" />'],
+            'maps' => ['<x-maps name="local" latitude="-23.5" longitude="-46.6" />'],
+            'markdown' => ['<x-field.markdown name="texto" placeholder="D\'Ávila" />'],
+            'datepicker' => ['<x-field.datepicker name="data" />'],
+            'datatable' => ['<x-datatable.table :headers="[\'Nome\']">x</x-datatable.table>'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('componentesComAssets')]
+    public function test_toda_tag_de_asset_recebe_nonce_e_nao_ha_handler_inline(string $template): void
+    {
+        View::share('cspNonce', self::NONCE);
+
+        $html = $this->renderWithStacks($template);
+
+        preg_match_all('/<(script|style|link)\b[^>]*>/i', $html, $tags);
+        $this->assertNotEmpty($tags[0], 'O componente deveria emitir ao menos um asset.');
+
+        foreach ($tags[0] as $tag) {
+            $this->assertStringContainsString('nonce="' . self::NONCE . '"', $tag, "Tag sem nonce: {$tag}");
+        }
+
+        $this->assertDoesNotMatchRegularExpression('/\son[a-z]+\s*=\s*["\']/i', $html, 'Handlers inline são bloqueados pelo CSP.');
+    }
+
+    public function test_diretiva_essentials_nonce_sem_nonce_nao_emite_atributo(): void
+    {
+        $this->assertSame('<script >', Blade::render('<script @essentialsNonce>'));
+    }
+
+    public function test_diretiva_essentials_nonce_aceita_nonce_explicito_e_escapa(): void
+    {
+        $this->assertSame('<script nonce="a&quot;b">', Blade::render('<script @essentialsNonce($n)>', ['n' => 'a"b']));
+    }
+
+    public function test_markdown_configura_editor_por_atributos_e_sanitiza_preview(): void
+    {
+        $html = $this->renderWithStacks('<x-field.markdown name="texto" placeholder="D\'Ávila" readonly />');
+
+        $this->assertStringContainsString('placeholder="D&#039;Ávila"', $html);
+        $this->assertStringContainsString('data-be-markdown-readonly="true"', $html);
+        $this->assertStringContainsString('dompurify@3.5.1/dist/purify.min.js', $html);
+        $this->assertRendersScript($html, 'markdown', ['sanitizerFunction: sanitize', 'DOMPurify.sanitize', 'return escapeHtml(item.math)']);
     }
 }

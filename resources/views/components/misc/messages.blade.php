@@ -75,7 +75,7 @@
 @push('scripts')
 <script @if(!empty($cspNonce))nonce="{{ $cspNonce }}"@endif>
     document.addEventListener('DOMContentLoaded', function() {
-        const timeoutMs = {{ (int)($timeoutMs ?? 7000) }};
+        const timeoutMs = @js((int) ($timeoutMs ?? 7000));
         const autoDismissAlerts = document.querySelectorAll('.alert-dismissible.auto-dismiss');
         
         autoDismissAlerts.forEach(function(alert) {

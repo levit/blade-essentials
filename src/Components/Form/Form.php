@@ -84,6 +84,6 @@ class Form extends Component
      */
     public function render(): View
     {
-        return view('components.form.form');
+        return view('blade-essentials::form.form');
     }
 }
