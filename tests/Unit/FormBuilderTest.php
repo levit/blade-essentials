@@ -4,77 +4,61 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Tests\Unit;
 
+use Error;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
+use Softtan\BladeEssentials\Support\Forms\ButtonBuilder;
 use Softtan\BladeEssentials\Support\Forms\FormBuilder;
 use Softtan\BladeEssentials\Tests\TestCase;
 
+/**
+ * APIs removidas na 2.0 (eram obsoletas): o acesso por propriedade e os aliases de modo do FormBuilder,
+ * ButtonBuilder::getObject() e o tamanho aleatório de ComponentIdPrefixEnum::generateId().
+ */
 class FormBuilderTest extends TestCase
 {
-    public function test_acesso_por_propriedade_esta_obsoleto_e_usa_o_getter(): void
+    public function test_acesso_por_propriedade_foi_removido(): void
     {
         $form = FormBuilder::create('Clientes', 'Novo cliente', 'clientes');
 
-        [$value, $messages] = $this->capture(E_USER_DEPRECATED, static fn (): mixed => $form->title);
+        $this->assertFalse(method_exists($form, '__get'));
+        $this->assertFalse(method_exists($form, '__isset'));
+        $this->assertFalse(isset($form->title), 'Propriedade privada não é exposta.');
 
-        $this->assertSame('Clientes', $value);
-        $this->assertSame([FormBuilder::class . '::$title está obsoleto desde blade-essentials 2.0 e será removido na 3.0; use getTitle().'], $messages);
+        $this->expectException(Error::class);
+        $this->expectExceptionMessage('Cannot access private property');
+
+        $form->title;
     }
 
-    public function test_propriedade_mode_continua_devolvendo_o_valor_do_enum(): void
+    public function test_getters_substituem_as_propriedades(): void
     {
         $form = FormBuilder::create('Clientes', 'Novo cliente', 'clientes');
 
-        [$value] = $this->capture(E_USER_DEPRECATED, static fn (): mixed => $form->mode);
-
-        $this->assertSame($form->getModeValue(), $value);
+        $this->assertSame('Clientes', $form->getTitle());
+        $this->assertSame('Novo cliente', $form->getCaption());
+        $this->assertSame('create', $form->getModeValue());
+        $this->assertSame('clientes', $form->getBaseRoute());
     }
 
-    public function test_isset_e_coerente_com_o_acesso_por_propriedade(): void
+    public function test_aliases_de_modo_foram_removidos(): void
     {
-        $form = FormBuilder::create('Clientes', 'Novo cliente', 'clientes');
-
-        $this->assertTrue(isset($form->title));
-        $this->assertFalse(isset($form->primaryKey), 'Sem chave primária no modo de criação.');
-        $this->assertFalse(isset($form->requestClass), 'Propriedade interna não é exposta.');
-        $this->assertFalse(isset($form->inexistente));
-    }
-
-    public function test_propriedade_desconhecida_avisa_em_vez_de_devolver_null_em_silencio(): void
-    {
-        $form = FormBuilder::create('Clientes', 'Novo cliente', 'clientes');
-
-        [$value, $warnings] = $this->capture(E_USER_WARNING, static fn (): mixed => $form->titel);
-
-        $this->assertNull($value);
-        $this->assertSame(['Undefined property: ' . FormBuilder::class . '::$titel'], $warnings);
-    }
-
-    public function test_aliases_de_modo_continuam_funcionando(): void
-    {
-        $form = FormBuilder::create('Clientes', 'Novo cliente', 'clientes');
-
-        $this->assertTrue($form->isCreate());
-        $this->assertSame($form->isCreateMode(), $form->isCreate());
-        $this->assertFalse($form->isEdit());
-    }
-
-    /**
-     * Executa $callback capturando as mensagens do nível $level (o handler do Laravel as desviaria para o log).
-     *
-     * @return array{0: mixed, 1: list<string>}
-     */
-    private function capture(int $level, callable $callback): array
-    {
-        $messages = [];
-        set_error_handler(static function (int $no, string $message) use (&$messages): bool {
-            $messages[] = $message;
-
-            return true;
-        }, $level);
-
-        try {
-            return [$callback(), $messages];
-        } finally {
-            restore_error_handler();
+        foreach (['isCreate', 'isEdit', 'isShow', 'isDelete', '__call'] as $method) {
+            $this->assertFalse(method_exists(FormBuilder::class, $method), "FormBuilder::{$method}() foi removido na 2.0.");
         }
+
+        $form = FormBuilder::create('Clientes', 'Novo cliente', 'clientes');
+        $this->assertTrue($form->isCreateMode());
+        $this->assertFalse($form->isEditMode());
+    }
+
+    public function test_button_builder_get_object_foi_removido(): void
+    {
+        $this->assertFalse(method_exists(ButtonBuilder::class, 'getObject'));
+        $this->assertSame('Salvar', (new ButtonBuilder('Salvar'))->toCollection()->get('label'));
+    }
+
+    public function test_generate_id_nao_aceita_mais_o_tamanho_aleatorio(): void
+    {
+        $this->assertSame(1, (new \ReflectionMethod(ComponentIdPrefixEnum::class, 'generateId'))->getNumberOfParameters());
     }
 }

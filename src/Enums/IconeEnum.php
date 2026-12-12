@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Enums;
 
-use Softtan\BladeEssentials\Support\Icons\IconActionTranslator;
-use Softtan\BladeEssentials\Support\Icons\IconAssetCatalog;
-
 /**
  * Bibliotecas de ícones suportadas: identidade (rótulo, site), apelidos de prefixo
  * ('bi', 'fa', 'fea'...) e resolução da biblioteca de um ícone.
@@ -48,46 +45,6 @@ enum IconeEnum: string
             self::REMIXICON => 'https://remixicon.com/',
             self::HEROICONS => 'https://heroicons.com/',
         };
-    }
-
-    /**
-     * @deprecated desde 2.0, será removido na 3.0. Use Support\Icons\IconAssetCatalog::cssFile($library).
-     */
-    public function cssFile(): string
-    {
-        return IconAssetCatalog::cssFile($this);
-    }
-
-    /**
-     * @deprecated desde 2.0, será removido na 3.0. Use Support\Icons\IconAssetCatalog::jsFile($library).
-     */
-    public function jsFile(): string
-    {
-        return IconAssetCatalog::jsFile($this);
-    }
-
-    /**
-     * @deprecated desde 2.0, será removido na 3.0. Use Support\Icons\IconAssetCatalog::version($library).
-     */
-    public function version(): string
-    {
-        return IconAssetCatalog::version($this);
-    }
-
-    /**
-     * @deprecated desde 2.0, será removido na 3.0. Use Support\Icons\IconAssetCatalog::integrity($library).
-     */
-    public function integrity(): string
-    {
-        return IconAssetCatalog::integrity($this);
-    }
-
-    /**
-     * @deprecated desde 2.0, será removido na 3.0. Use Support\Icons\IconAssetCatalog::mediaType($library).
-     */
-    public function mediaType(): string
-    {
-        return IconAssetCatalog::mediaType($this);
     }
 
     public static function options(): array
@@ -200,11 +157,4 @@ enum IconeEnum: string
         return self::default();
     }
 
-    /**
-     * @deprecated desde 2.0, será removido na 3.0. Use Support\Icons\IconActionTranslator::translate($iconName).
-     */
-    public static function translateAction(string $iconName): string
-    {
-        return IconActionTranslator::translate($iconName);
-    }
 }

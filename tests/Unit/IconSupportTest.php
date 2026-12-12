@@ -13,7 +13,7 @@ use Softtan\BladeEssentials\Tests\TestCase;
 class IconSupportTest extends TestCase
 {
     /**
-     * Dicionário original do IconeEnum::translateAction() (regressão da extração).
+     * Dicionário original da 1.x (regressão: os rótulos não mudaram com a extração para IconActionTranslator).
      *
      * @return array<string, array{string, string}>
      */
@@ -129,17 +129,11 @@ class IconSupportTest extends TestCase
         $this->assertStringContainsString('Importar', Blade::render('<x-field.button icon="bi-cloud-upload" />'));
     }
 
-    public function test_metodos_antigos_do_enum_delegam_para_os_novos_servicos(): void
+    public function test_metodos_removidos_do_enum_nao_existem_mais(): void
     {
-        foreach (IconeEnum::cases() as $biblioteca) {
-            $this->assertSame(IconAssetCatalog::cssFile($biblioteca), $biblioteca->cssFile());
-            $this->assertSame(IconAssetCatalog::jsFile($biblioteca), $biblioteca->jsFile());
-            $this->assertSame(IconAssetCatalog::version($biblioteca), $biblioteca->version());
-            $this->assertSame(IconAssetCatalog::integrity($biblioteca), $biblioteca->integrity());
-            $this->assertSame(IconAssetCatalog::mediaType($biblioteca), $biblioteca->mediaType());
+        foreach (['cssFile', 'jsFile', 'version', 'integrity', 'mediaType', 'translateAction'] as $method) {
+            $this->assertFalse(method_exists(IconeEnum::class, $method), "IconeEnum::{$method}() foi removido na 2.0.");
         }
-
-        $this->assertSame('Excluir', IconeEnum::translateAction('bi-trash'));
     }
 
     public function test_cada_biblioteca_tem_ao_menos_um_asset(): void

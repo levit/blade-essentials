@@ -127,16 +127,6 @@ class ButtonBuilder implements Arrayable
         return collect($this->toArray());
     }
 
-    /**
-     * @deprecated desde 1.x, será removido na 3.0. Use toCollection() ou toArray().
-     *
-     * @return Collection<string, mixed>
-     */
-    public function getObject(): Collection
-    {
-        return $this->toCollection();
-    }
-
     // ========================================
     // Setters Fluentes
     // ========================================

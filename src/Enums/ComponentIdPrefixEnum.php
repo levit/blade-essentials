@@ -57,10 +57,9 @@ enum ComponentIdPrefixEnum: string
      * HTML comparado pelo Livewire e permite cache e testes determinísticos.
      *
      * @param  string|null  $explicitId  ID explicitamente definido pelo desenvolvedor.
-     * @param  int|null  $randomLength  Obsoleto desde 2.0 e ignorado: os ids não são mais aleatórios.
      * @return string ID HTML resolvido.
      */
-    public function generateId(?string $explicitId = null, ?int $randomLength = null): string
+    public function generateId(?string $explicitId = null): string
     {
         if (StringSupport::hasValue($explicitId)) {
             return $explicitId;

@@ -457,46 +457,6 @@ class FormBuilder
     }
 
     /**
-     * Verifica se o formulário está em modo de criação (alias para isCreateMode)
-     *
-     * @deprecated desde 2.0, será removido na 3.0. Use isCreateMode().
-     */
-    public function isCreate(): bool
-    {
-        return $this->isCreateMode();
-    }
-
-    /**
-     * Verifica se o formulário está em modo de edição (alias para isEditMode)
-     *
-     * @deprecated desde 2.0, será removido na 3.0. Use isEditMode().
-     */
-    public function isEdit(): bool
-    {
-        return $this->isEditMode();
-    }
-
-    /**
-     * Verifica se o formulário está em modo de visualização (alias para isShowMode)
-     *
-     * @deprecated desde 2.0, será removido na 3.0. Use isShowMode().
-     */
-    public function isShow(): bool
-    {
-        return $this->isShowMode();
-    }
-
-    /**
-     * Verifica se o formulário está em modo de exclusão (alias para isDeleteMode)
-     *
-     * @deprecated desde 2.0, será removido na 3.0. Use isDeleteMode().
-     */
-    public function isDelete(): bool
-    {
-        return $this->isDeleteMode();
-    }
-
-    /**
      * Verifica se o formulário precisa de token CSRF (@csrf)
      *
      * Todos os métodos exceto GET precisam de proteção CSRF
@@ -697,59 +657,5 @@ class FormBuilder
             ButtonBuilder::delete('Excluir'),
             ButtonBuilder::cancel('Voltar')
         );
-    }
-
-    // ========================================
-    // Acesso legado por propriedade (obsoleto)
-    // ========================================
-
-    /** Propriedades legadas => getter correspondente. */
-    private const LEGACY_PROPERTIES = [
-        'title' => 'getTitle',
-        'caption' => 'getCaption',
-        'captionIcon' => 'getCaptionIcon',
-        'mode' => 'getModeValue',
-        'route' => 'getRoute',
-        'enctype' => 'getEnctype',
-        'buttons' => 'getButtons',
-        'modelClass' => 'getModelClass',
-        'baseRoute' => 'getBaseRoute',
-        'action' => 'getAction',
-        'primaryKey' => 'getPrimaryKey',
-    ];
-
-    /**
-     * Acesso somente leitura como propriedade (`$form->title`).
-     *
-     * @deprecated desde 2.0, será removido na 3.0. Use os getters (`getTitle()`, `getModeValue()`...):
-     *             o acesso mágico esconde erros de digitação e não é verificado pela análise estática.
-     */
-    public function __get(string $name): mixed
-    {
-        $getter = self::LEGACY_PROPERTIES[$name] ?? null;
-        if ($getter === null) {
-            trigger_error(sprintf('Undefined property: %s::$%s', static::class, $name), E_USER_WARNING);
-
-            return null;
-        }
-
-        trigger_error(
-            sprintf('%s::$%s está obsoleto desde blade-essentials 2.0 e será removido na 3.0; use %s().', static::class, $name, $getter),
-            E_USER_DEPRECATED,
-        );
-
-        return $this->{$getter}();
-    }
-
-    /**
-     * Coerente com __get: só as propriedades legadas existem, e só quando têm valor.
-     *
-     * @deprecated desde 2.0, será removido na 3.0, junto com __get.
-     */
-    public function __isset(string $name): bool
-    {
-        $getter = self::LEGACY_PROPERTIES[$name] ?? null;
-
-        return $getter !== null && $this->{$getter}() !== null;
     }
 }
