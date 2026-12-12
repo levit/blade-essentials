@@ -7,47 +7,20 @@
     <div class="row">
         <div class="col-12">
             
-            {{-- 1. Mensagens de Sessão (Flash) --}}
-            @if(isset($component) && is_object($component) && method_exists($component, 'flashMessages'))
-                @foreach ($component->flashMessages() as $flash)
-                    <div class="alert alert-{{ $flash['class'] }} alert-dismissible auto-dismiss fade show border-start-lg" role="alert">
-                        <div class="d-flex align-items-center">
-                            <div class="alert-icon-aside me-3 mt-2">
-                                <x-misc.icone :icon="$flash['icon']" :color="$flash['class']" class="me-1" />
-                            </div>
-                            <div>
-                                {{ $flash['message'] }}
-                            </div>
+            {{-- 1. Mensagens de Sessão (Flash), resolvidas pela classe (Messages::flashMessages). --}}
+            @foreach ($flashMessages() as $flash)
+                <div class="alert alert-{{ $flash['class'] }} alert-dismissible auto-dismiss fade show border-start-lg" role="alert">
+                    <div class="d-flex align-items-center">
+                        <div class="alert-icon-aside me-3 mt-2">
+                            <x-misc.icone :icon="$flash['icon']" :color="$flash['class']" class="me-1" />
                         </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ I18n::get('components.common.close') }}"></button>
+                        <div>
+                            {{ $flash['message'] }}
+                        </div>
                     </div>
-                @endforeach
-            @else
-                @foreach (Softtan\BladeEssentials\Enums\MessageTypeEnum::cases() as $type)
-                    @php
-                        $flashMessage = session($type->value);
-                        if (!$flashMessage && $type === Softtan\BladeEssentials\Enums\MessageTypeEnum::ERROR) {
-                            $flashMessage = session('error');
-                        }
-                        if (!$flashMessage && $type === Softtan\BladeEssentials\Enums\MessageTypeEnum::SUCCESS) {
-                            $flashMessage = session('status');
-                        }
-                    @endphp
-                    @if($flashMessage)
-                        <div class="alert alert-{{ $type->getClass() }} alert-dismissible auto-dismiss fade show border-start-lg" role="alert">
-                            <div class="d-flex align-items-center">
-                                <div class="alert-icon-aside me-3 mt-2">
-                                    <x-misc.icone :icon="$type->getIcon()" :color="$type->getClass()" class="me-1" />
-                                </div>
-                                <div>
-                                    {{ $flashMessage }}
-                                </div>
-                            </div>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ I18n::get('components.common.close') }}"></button>
-                        </div>
-                    @endif
-                @endforeach
-            @endif
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ I18n::get('components.common.close') }}"></button>
+                </div>
+            @endforeach
 
             {{-- 2. Erros de Validação do FormRequest ($errors) --}}
             @if (isset($errors) && $errors->any())

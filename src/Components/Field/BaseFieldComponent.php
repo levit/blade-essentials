@@ -7,6 +7,7 @@ namespace Softtan\BladeEssentials\Components\Field;
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Softtan\BladeEssentials\Support\Forms\FieldName;
 use Softtan\BladeEssentials\Support\Forms\Required\RequiredFieldResolver;
+use Softtan\BladeEssentials\Support\IdGenerator;
 use Softtan\BladeEssentials\Support\StringSupport;
 use Illuminate\Contracts\Support\MessageBag;
 use Illuminate\Support\Facades\View;
@@ -113,7 +114,7 @@ abstract class BaseFieldComponent extends Component
         } else {
             $prefix = $this->getIdPrefix();
             $cleanSlug = Str::slug(str_replace(['[', ']', '.', ' '], '_', $resolvedRawName));
-            $this->id = $cleanSlug !== '' ? "{$prefix}_{$cleanSlug}_id" : "{$prefix}_" . StringSupport::nameRandom() . '_id';
+            $this->id = $cleanSlug !== '' ? "{$prefix}_{$cleanSlug}_id" : app(IdGenerator::class)->id($prefix);
         }
 
         // Modo de visualização desabilita e torna somente leitura

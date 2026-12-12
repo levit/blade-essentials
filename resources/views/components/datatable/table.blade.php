@@ -1,6 +1,5 @@
 @use('Softtan\BladeEssentials\Support\I18n')
 @php
-    $headers = collect($headers)->all();
     $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
 @endphp
 
@@ -11,32 +10,12 @@
         <div class="{{ $responsiveClass }}" @if($responsiveStyle) style="{{ $responsiveStyle }}" @endif>
             <table id="{{ $id }}" {{ $attributes->class(['table table-bordered table-hover align-middle', $class]) }}>
 
-                @if(!empty($headers))
+                @if($columns !== [])
                     <thead @if($theadClass) class="{{ $theadClass }}" @endif>
                         <tr>
-                            @foreach($headers as $header)
-                                @php
-                                    $thClasses = array_filter([
-                                        is_array($header) ? ($header['class'] ?? null) : null,
-                                        is_array($header) && isset($header['align']) ? 'text-' . $header['align'] : null,
-                                    ]);
-                                    $thAttrs = [];
-                                    if (!empty($thClasses)) {
-                                        $thAttrs[] = 'class="' . e(implode(' ', $thClasses)) . '"';
-                                    }
-                                    if (is_array($header) && isset($header['width'])) {
-                                        $thAttrs[] = 'style="width: ' . e($header['width']) . ';"';
-                                    }
-                                    $thAttrString = !empty($thAttrs) ? ' ' . implode(' ', $thAttrs) : '';
-                                @endphp
-                                <th{!! $thAttrString !!}>
-                                    @if(is_array($header) && isset($header['html']))
-                                        {{-- Conteúdo confiável, sem escape. Para dados do usuário use 'label' ou Htmlable. --}}
-                                        {!! $header['html'] !!}
-                                    @else
-                                        {{ is_array($header) ? ($header['label'] ?? '') : $header }}
-                                    @endif
-                                </th>
+                            @foreach($columns as $column)
+                                {{-- Texto é escapado; Htmlable (ou a chave 'html' do array) sai como está. --}}
+                                <th {{ $column->attributes() }}>{{ $column->label() }}</th>
                             @endforeach
                         </tr>
                     </thead>
@@ -44,7 +23,7 @@
 
                 <tbody @if($tbodyId) id="{{ $tbodyId }}" @endif>
                     @if ($isEmpty)
-                        <x-datatable.empty :colspan="count($headers) ?: 1" :message="$emptyMessage" />
+                        <x-datatable.empty :colspan="count($columns) ?: 1" :message="$emptyMessage" />
                     @else
                         {{ $slot }}
                     @endif

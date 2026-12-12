@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Datatable;
 
+use Softtan\BladeEssentials\Support\Datatable\Column;
 use Softtan\BladeEssentials\Support\I18n;
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Illuminate\Contracts\View\View;
@@ -24,6 +25,13 @@ class Table extends Component
     public bool $isEmpty;
 
     /**
+     * Colunas normalizadas a partir de `headers` (texto, Htmlable, array ou Column).
+     *
+     * @var list<Column>
+     */
+    public array $columns = [];
+
+    /**
      * Configuração de colunas para o simple-datatables.
      *
      * @var array<int, array<string, mixed>>
@@ -41,7 +49,7 @@ class Table extends Component
      * Cria uma nova instância do componente Table.
      *
      * @param string|null $id Identificador HTML da tabela.
-     * @param array|Collection $headers Lista de cabeçalhos de coluna e suas configurações.
+     * @param array|Collection $headers Colunas: Column, texto, Htmlable ou array (chaves em Column::KEYS).
      * @param mixed $items Coleção ou paginador de itens exibidos na listagem.
      * @param int|null $qtdRegistros Quantidade explícita de registros (se nulo, computado).
      * @param string $emptyMessage Mensagem de feedback caso a tabela esteja vazia.
@@ -80,6 +88,7 @@ class Table extends Component
 
         $this->id = ComponentIdPrefixEnum::DATATABLE->generateId($this->id);
         $this->headers = $this->headers instanceof Collection ? $this->headers->all() : (array) $this->headers;
+        $this->columns = array_map(Column::from(...), array_values($this->headers));
 
         if ($this->qtdRegistros === null && $this->items !== null) {
             $this->qtdRegistros = is_countable($this->items) ? count($this->items) : 0;
@@ -98,22 +107,11 @@ class Table extends Component
      */
     protected function buildColumnsJs(): array
     {
-        $columns = [];
-
-        foreach ($this->headers as $index => $header) {
-            if (!is_array($header)) {
-                $header = ['label' => (string) $header];
-            }
-
-            $columns[] = [
-                'select' => $index,
-                'width' => $header['width'] ?? 'auto',
-                'type' => $header['type'] ?? 'string',
-                'sortable' => $this->ordenavel ? (isset($header['type']) && in_array($header['type'], ['string', 'number', 'date'], true)) : false,
-            ];
-        }
-
-        return $columns;
+        return array_map(
+            fn (Column $column, int $index): array => $column->toDatatable($index, $this->ordenavel),
+            $this->columns,
+            array_keys($this->columns),
+        );
     }
 
     /**
@@ -137,8 +135,6 @@ class Table extends Component
 
         return $options;
     }
-
-
 
     /**
      * Obter a visualização que representa o componente.

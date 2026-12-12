@@ -1,20 +1,4 @@
 @use('Softtan\BladeEssentials\Support\I18n')
-@php  
-    $hasSlotSearch = isset($slot) && str_contains((string)$slot, 'name="search"');
-    $deveExibirBusca = $mostrarBuscaTexto && !$hasSlotSearch;
-
-    if (!isset($statusOptions)) {
-        $statusOptions = [];
-        foreach ($statuses ?? [] as $status) {
-            if (is_object($status) && method_exists($status, 'label')) {
-                $statusOptions[$status->value ?? $status->name] = $status->label();
-            } elseif (is_string($status) || is_int($status)) {
-                $statusOptions[$status] = (string) $status;
-            }
-        }
-    }
-
-@endphp
 
 <x-box.content id="{{ $DivFilterId }}" class="mt-2" style="display: {{ $displayStyle }}" :hasRow="false" bodyClass="p-3" bottom_space="mb-3">
 
@@ -22,7 +6,7 @@
         
         <x-box.row class="align-items-end g-2 g-md-3" bottomSpace="mb-0">
         
-            @if($deveExibirBusca)
+            @if($showSearch($slot))
                 <x-box.col sizeMd="3">
                     <x-field.input nameField="search" :label="I18n::get('components.datatable.filters.search')" inputType="search" :value="request('search')" :useOldValue="false" />
                 </x-box.col>

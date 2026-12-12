@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Field;
 
+use Softtan\BladeEssentials\Support\Ui\Tokens;
 use Softtan\BladeEssentials\Support\I18n;
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Softtan\BladeEssentials\Support\StringSupport;
@@ -118,7 +119,7 @@ class Select extends BaseFieldComponent
         string $inputClass = 'form-select',
         public string $selectClass = 'form-select',
         public ?string $wrapperClass = null,
-        public ?string $size = null,
+        public string|BackedEnum|int|null $size = null,
         public mixed $selected = null,
         public ?string $placeholder = I18n::AUTO,
         public ?string $apiUrl = null,
@@ -178,6 +179,12 @@ class Select extends BaseFieldComponent
         $this->value = $this->selectedValue;
         $this->selected = $this->selectedValue;
 
+        // 'sm'/'lg' (ou SizeEnum) = tamanho visual; número = linhas visíveis (atributo HTML size).
+        if (is_int($this->size) || (is_string($this->size) && ctype_digit(trim($this->size)))) {
+            $this->size = trim((string) $this->size);
+        } else {
+            $this->size = Tokens::oneOf($this->size, 'size', ['sm', 'lg']);
+        }
         $this->isHtmlSize = $this->size !== null && !in_array($this->size, ['sm', 'lg'], true);
 
         $baseClasses = $this->selectClass;

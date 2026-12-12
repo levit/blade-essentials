@@ -1,17 +1,5 @@
+{{-- Slots só existem na renderização; as classes do cabeçalho vêm de Content::$headerClasses. --}}
 @php
-    $defaultHeaderClass = match ($color) {
-        'primary'   => 'bg-primary text-white border-bottom',
-        'danger'    => 'bg-danger text-white border-bottom',
-        'success'   => 'bg-success text-white border-bottom',
-        'info'      => 'bg-info text-white border-bottom',
-        'dark'      => 'bg-dark text-white border-bottom',
-        'secondary' => 'bg-secondary text-white border-bottom',
-        'warning'   => 'bg-warning text-dark border-bottom',
-        'light'     => 'bg-light text-dark border-bottom',
-        'white'     => 'bg-white text-dark border-bottom',
-        default     => $color ? "bg-{$color} text-white border-bottom" : 'border-bottom',
-    };
-
     $modalTitle = (isset($titleSlot) && $titleSlot->isNotEmpty()) ? $titleSlot : $title;
     $hasCustomFooter = isset($footer) && $footer->isNotEmpty();
 @endphp

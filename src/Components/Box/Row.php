@@ -35,7 +35,7 @@ class Row extends Component
         public ?string $bottomSpace = null,
         public ?string $class = null,
     ) {
-        $this->name = $name ?? StringSupport::nameRandom();
+        $this->name = $name ?? ComponentIdPrefixEnum::ROW->generateName();
         $this->id = StringSupport::hasValue($id)
             ? (string) $id
             : ($name !== null ? "row_{$this->name}_id" : ComponentIdPrefixEnum::ROW->generateId());

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Field;
 
+use Softtan\BladeEssentials\Support\Ui\Tokens;
+use BackedEnum;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -72,8 +74,11 @@ class SwitchField extends BaseFieldComponent
         bool $readonly = false,
         bool $disabled = false,
         bool $onlyView = false,
-        public ?string $size = null,
+        public string|BackedEnum|null $size = null,
     ) {
+        // Cores e tamanhos: texto ou enum, validados (Support\Ui\Tokens).
+        $this->size = Tokens::oneOf($this->size, 'size', ['sm', 'lg'], null);
+
         parent::__construct(
             nameField: $nameField,
             name: $name,

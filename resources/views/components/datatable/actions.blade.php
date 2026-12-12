@@ -1,12 +1,8 @@
-@php
-    $hasActions = (bool) ($resolvedRecordId || $urlView || $urlEdit || $urlDelete);
-@endphp
-
-@if($hasActions)
+@if($hasActions())
 <div class="d-flex gap-1 justify-content-end text-nowrap">
     @if($showView && $urlView)
         <x-field.button 
-            :nameButton="'showItemButton-' . \Softtan\BladeEssentials\Support\StringSupport::nameRandom()"
+            :nameButton="'showItemButton-' . $buttonSuffix"
             :icon="$iconView"
             :iconLibrary="$resolvedLib" 
             class="btn btn-sm border-0 btn-outline-secondary p-1"
@@ -20,7 +16,7 @@
 
     @if($showEdit && $urlEdit)
         <x-field.button 
-            :nameButton="'editItemButton-' . \Softtan\BladeEssentials\Support\StringSupport::nameRandom()"
+            :nameButton="'editItemButton-' . $buttonSuffix"
             :icon="$iconEdit"
             :iconLibrary="$resolvedLib"
             class="btn btn-sm border-0 btn-outline-secondary p-1"
@@ -34,7 +30,7 @@
 
     @if($showDelete && $urlDelete)
         <x-field.button 
-            :nameButton="'deleteItemButton-' . \Softtan\BladeEssentials\Support\StringSupport::nameRandom()"
+            :nameButton="'deleteItemButton-' . $buttonSuffix"
             :icon="$iconDelete"
             :iconLibrary="$resolvedLib"
             iconColor="danger"

@@ -42,7 +42,7 @@ class Link extends Component
         $this->href = UrlSupport::safeHref($this->href);
         $this->target = StringSupport::hasValue($this->target) ? (string) $this->target : '_self';
         $hasExplicitName = StringSupport::hasValue($this->name);
-        $this->name = $this->name ?? StringSupport::nameRandom();
+        $this->name = $this->name ?? ComponentIdPrefixEnum::LINK->generateName();
         $this->id = StringSupport::hasValue($id)
             ? (string) $id
             : ($hasExplicitName ? "link_{$this->name}_id" : ComponentIdPrefixEnum::LINK->generateId());

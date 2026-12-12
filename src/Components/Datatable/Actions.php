@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Softtan\BladeEssentials\Components\Datatable;
 
 use Softtan\BladeEssentials\Support\I18n;
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Softtan\BladeEssentials\Enums\IconeEnum;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
@@ -20,6 +21,9 @@ class Actions extends Component
     public string|int|null $resolvedRecordId;
 
     public string $resolvedLib;
+
+    /** Sufixo dos nomes dos botões: o id do registro ou, sem ele, um nome sequencial. */
+    public string $buttonSuffix;
 
     public ?string $urlView;
 
@@ -55,6 +59,9 @@ class Actions extends Component
         $this->tooltipDelete = (string) I18n::auto($this->tooltipDelete, 'components.datatable.delete');
 
         $this->resolvedRecordId = $this->recordId ?? $this->id;
+        $this->buttonSuffix = $this->resolvedRecordId !== null && $this->resolvedRecordId !== ''
+            ? (string) $this->resolvedRecordId
+            : ComponentIdPrefixEnum::BUTTON->generateName();
         $libEnum = IconeEnum::resolveLibrary('', $this->iconLibrary);
         $this->resolvedLib = $libEnum->value;
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Misc;
 
+use Softtan\BladeEssentials\Support\Ui\Tokens;
 use Softtan\BladeEssentials\Enums\BadgeVariantEnum;
 use BackedEnum;
 use Illuminate\Contracts\View\View;
@@ -72,7 +73,7 @@ class Badge extends Component
         public mixed $value = null,
         public mixed $status = null,
         public string|BackedEnum|null $color = 'secondary',
-        public string|BackedEnum $variant = 'soft',
+        public string|BackedEnum|null $variant = 'soft',
         public bool $soft = true,
         public bool $outline = false,
         public bool $pill = false,
@@ -88,6 +89,12 @@ class Badge extends Component
         public ?string $title = null,
         public ?string $role = null,
     ) {
+        // Cores e tamanhos: texto ou enum, validados (Support\Ui\Tokens).
+        $this->color = Tokens::color($this->color, 'color', 'secondary');
+        $this->dotColor = Tokens::color($this->dotColor, 'dotColor', null);
+        $this->variant = Tokens::oneOf($this->variant, 'variant', ['soft', 'solid', 'outline'], 'soft');
+        $this->size = Tokens::oneOf($this->size, 'size', ['sm', 'md', 'lg'], null);
+
         $this->resolveProperties();
     }
 

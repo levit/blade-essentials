@@ -1,13 +1,3 @@
-@php
-    if ($form === null) {
-        throw new \InvalidArgumentException("A variável 'form' deve ser fornecida para construção do formulário.");
-    }
-
-    if (!($form instanceof \Softtan\BladeEssentials\Support\Forms\FormBuilder)) {
-        throw new \InvalidArgumentException("A variável 'form' deve ser uma instância de Softtan\BladeEssentials\Support\Forms\FormBuilder.");
-    }
-@endphp
-
 @extends($layout ?? 'blade-essentials::layouts.app')
 
 @section('title', $form->getTitle())

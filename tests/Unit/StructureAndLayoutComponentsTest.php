@@ -483,7 +483,7 @@ class StructureAndLayoutComponentsTest extends TestCase
         $this->assertStringContainsString('height: 300px;', $html);
     }
 
-    public function test_component_id_prefix_enum_generates_random_id(): void
+    public function test_component_id_prefix_enum_generates_sequential_id(): void
     {
         $id1 = \Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum::INPUT->generateId();
         $id2 = \Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum::INPUT->generateId();
@@ -491,6 +491,8 @@ class StructureAndLayoutComponentsTest extends TestCase
         $this->assertStringStartsWith('input_', $id1);
         $this->assertStringEndsWith('_id', $id1);
         $this->assertNotSame($id1, $id2);
+        $this->assertSame('input_1_id', $id1);
+        $this->assertSame('input_2_id', $id2);
 
         $idCol = \Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum::COL->generateId();
         $this->assertStringStartsWith('col_', $idCol);

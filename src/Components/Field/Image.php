@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Field;
 
+use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 
@@ -85,7 +86,7 @@ class Image extends BaseFieldComponent
             onlyView: $onlyView,
         );
 
-        $target = $id ?? ($nameField ?? ($name ?? \Softtan\BladeEssentials\Support\StringSupport::nameRandom()));
+        $target = $id ?? ($nameField ?? ($name ?? ComponentIdPrefixEnum::PREVIEW_IMAGE->generateName()));
         $this->targetId = (string) $target;
         $this->id_image = 'preview_img_' . $this->targetId;
         $this->id_container = 'preview_container_' . $this->targetId;

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Misc;
 
+use Softtan\BladeEssentials\Support\Ui\Tokens;
+use BackedEnum;
 use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
@@ -46,10 +48,13 @@ class Ip extends Component
         public string $target = '_blank',
         public string $rel = 'noopener noreferrer',
         public ?string $title = null,
-        public string $badgeColor = 'secondary',
+        public string|BackedEnum|null $badgeColor = 'secondary',
         public bool|string $showServerLabel = true,
         public string $serverLabel = I18n::AUTO,
     ) {
+        // Cores e tamanhos: texto ou enum, validados (Support\Ui\Tokens).
+        $this->badgeColor = Tokens::color($this->badgeColor, 'badgeColor', 'secondary');
+
         // Textos padrão no idioma configurado (blade-essentials.locale).
         $this->serverLabel = (string) I18n::auto($this->serverLabel, 'components.ip.server');
 

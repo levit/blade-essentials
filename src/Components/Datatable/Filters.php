@@ -70,6 +70,14 @@ class Filters extends Component
     }
 
     /**
+     * Mostra a busca por texto, salvo quando o slot já traz o próprio campo name="search".
+     */
+    public function showSearch(mixed $slot = null): bool
+    {
+        return $this->mostrarBuscaTexto && ! str_contains((string) $slot, 'name="search"');
+    }
+
+    /**
      * Obter a visualização que representa o componente.
      */
     public function render(): View

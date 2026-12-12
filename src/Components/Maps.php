@@ -84,7 +84,7 @@ class Maps extends Component
         // Textos padrão no idioma configurado (blade-essentials.locale).
         $this->titulo = (string) I18n::auto($this->titulo, 'components.maps.title');
 
-        $this->name = $name ?? StringSupport::nameRandom();
+        $this->name = $name ?? ComponentIdPrefixEnum::MAPS->generateName();
         $this->id = StringSupport::hasValue($id)
             ? (string) $id
             : ($name !== null ? "maps_{$this->name}_id" : ComponentIdPrefixEnum::MAPS->generateId());

@@ -51,7 +51,7 @@ class Form extends Component
         public bool $needsCsrf = true,
         public ?bool $csrf = null,
     ) {
-        $this->name = $name ?? StringSupport::nameRandom();
+        $this->name = $name ?? ComponentIdPrefixEnum::FORM->generateName();
         $this->id = StringSupport::hasValue($id)
             ? (string) $id
             : ($name !== null ? "form_{$this->name}_id" : ComponentIdPrefixEnum::FORM->generateId());

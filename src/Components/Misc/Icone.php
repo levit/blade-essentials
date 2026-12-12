@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Misc;
 
+use Softtan\BladeEssentials\Support\Ui\Tokens;
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Softtan\BladeEssentials\Enums\IconeEnum;
 use Softtan\BladeEssentials\Support\Icons\IconActionTranslator;
@@ -79,12 +80,16 @@ class Icone extends Component
         public ?string $id = null,
         public string|BackedEnum|null $library = null,
         public string|BackedEnum $icon = '',
-        public ?string $color = null,
+        public string|BackedEnum|null $color = null,
         public string $class = '',
         public ?string $title = null,
         public ?string $alt = null,
-        public ?string $size = null,
+        public string|BackedEnum|null $size = null,
     ) {
+        // Cores e tamanhos: texto ou enum, validados (Support\Ui\Tokens).
+        $this->color = Tokens::color($this->color, 'color', null);
+        $this->size = Tokens::name($this->size, 'size', null);
+
         $rawIcon = $this->icon instanceof BackedEnum ? (string) $this->icon->value : (string) $this->icon;
         $this->enumLib = IconeEnum::resolveLibrary($rawIcon, $this->library);
         $this->hasIcon = ! empty(trim($rawIcon));
@@ -93,7 +98,7 @@ class Icone extends Component
         ['url' => $this->jsFile, 'integrity' => $this->jsIntegrity] = AssetSupport::icon($this->enumLib, 'js');
 
         $hasExplicitName = StringSupport::hasValue($this->name);
-        $resolvedName = $this->name ?? StringSupport::nameRandom();
+        $resolvedName = $this->name ?? ComponentIdPrefixEnum::ICON->generateName();
         $this->name = $resolvedName;
         $this->id = StringSupport::hasValue($this->id)
             ? (string) $this->id
