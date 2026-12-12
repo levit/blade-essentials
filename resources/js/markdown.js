@@ -1,6 +1,24 @@
 /*! Blade Essentials · markdown.js · componente <x-field.markdown> */
+// Textos no idioma configurado, vindos do atributo data-be-i18n da tag <script>.
+(function (script) {
+    const root = (window.BladeEssentials = window.BladeEssentials || {});
+    root.i18n = root.i18n || {};
+    try {
+        root.i18n['markdown'] = JSON.parse((script && script.dataset.beI18n) || '{}');
+    } catch (e) {
+        root.i18n['markdown'] = {};
+    }
+})(document.currentScript);
 (function () {
     'use strict';
+    // Texto traduzido; {nome} em 'vars' é substituído. Sem tradução, usa o padrão em português.
+    function t(key, fallback, vars) {
+        const texts = (window.BladeEssentials.i18n || {})['markdown'] || {};
+        let text = typeof texts[key] === 'string' ? texts[key] : fallback;
+        Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
+        return text;
+    }
+
 
     if (window.BladeEssentials && window.BladeEssentials.markdown) {
         return;
@@ -71,14 +89,14 @@
             'bold', 'italic', 'heading', '|',
             'quote', 'unordered-list', 'ordered-list', '|',
             'link', 'image',
-            { name: 'table-grid', action: EasyMDE.drawTable, className: 'fa fa-table', title: 'Inserir Tabela' },
+            { name: 'table-grid', action: EasyMDE.drawTable, className: 'fa fa-table', title: t('insert_table', 'Inserir Tabela') },
             'horizontal-rule', '|',
-            mathButton('math-block', 'btn-math-sqrt', 'Fórmula em Bloco / Equação ($$ ... $$)', '$$\n', 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}', '\n$$'),
-            mathButton('math-fraction', 'btn-math-fraction', 'Fração Matemática (\\frac{a}{b})', '\\frac{', 'a', '}{b}'),
-            mathButton('math-sigma', 'btn-math-sigma', 'Somatório / Expressão (\\sum)', '$$\n', '\\sum_{i=1}^{n} x_i', '\n$$'),
-            mathButton('math-integral', 'btn-math-integral', 'Integral Definida (\\int_{a}^{b} f(x) dx)', '$$\n', '\\int_{a}^{b} f(x) \\, dx = F(b) - F(a)', '\n$$'),
-            mathButton('math-matrix', 'btn-math-matrix', 'Matriz (\\begin{pmatrix} ... \\end{pmatrix})', '$$\n', 'A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}', '\n$$'),
-            mathButton('math-inline', 'fa fa-superscript', 'Fórmula em Linha ($ ... $)', '$', 'f(x) = y', '$'),
+            mathButton('math-block', 'btn-math-sqrt', t('math_block', 'Fórmula em Bloco / Equação ($$ ... $$)'), '$$\n', 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}', '\n$$'),
+            mathButton('math-fraction', 'btn-math-fraction', t('math_fraction', 'Fração Matemática (\\frac{a}{b})'), '\\frac{', 'a', '}{b}'),
+            mathButton('math-sigma', 'btn-math-sigma', t('math_sum', 'Somatório / Expressão (\\sum)'), '$$\n', '\\sum_{i=1}^{n} x_i', '\n$$'),
+            mathButton('math-integral', 'btn-math-integral', t('math_integral', 'Integral Definida (\\int_{a}^{b} f(x) dx)'), '$$\n', '\\int_{a}^{b} f(x) \\, dx = F(b) - F(a)', '\n$$'),
+            mathButton('math-matrix', 'btn-math-matrix', t('math_matrix', 'Matriz (\\begin{pmatrix} ... \\end{pmatrix})'), '$$\n', 'A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}', '\n$$'),
+            mathButton('math-inline', 'fa fa-superscript', t('math_inline', 'Fórmula em Linha ($ ... $)'), '$', 'f(x) = y', '$'),
             '|',
             'preview', 'side-by-side', 'fullscreen', '|',
             'guide',

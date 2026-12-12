@@ -1,5 +1,23 @@
 /*! Blade Essentials · tags.js · componente <x-field.tags> */
+// Textos no idioma configurado, vindos do atributo data-be-i18n da tag <script>.
+(function (script) {
+    const root = (window.BladeEssentials = window.BladeEssentials || {});
+    root.i18n = root.i18n || {};
+    try {
+        root.i18n['tags'] = JSON.parse((script && script.dataset.beI18n) || '{}');
+    } catch (e) {
+        root.i18n['tags'] = {};
+    }
+})(document.currentScript);
 document.addEventListener('DOMContentLoaded', function() {
+    // Texto traduzido; {nome} em 'vars' é substituído. Sem tradução, usa o padrão em português.
+    function t(key, fallback, vars) {
+        const texts = (window.BladeEssentials.i18n || {})['tags'] || {};
+        let text = typeof texts[key] === 'string' ? texts[key] : fallback;
+        Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
+        return text;
+    }
+
     initAllTagsContainers();
 });
 
@@ -87,7 +105,7 @@ function initAllTagsContainers() {
                     btn.className = 'btn-close btn-close-white p-0 ms-1 btn-remove-tag';
                     btn.style.fontSize = '0.55rem';
                     btn.style.cursor = 'pointer';
-                    btn.setAttribute('aria-label', 'Remover');
+                    btn.setAttribute('aria-label', t('remove', 'Remover'));
                     badge.appendChild(btn);
 
                     badgesList.appendChild(badge);

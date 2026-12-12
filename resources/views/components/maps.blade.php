@@ -1,34 +1,7 @@
+@use('Softtan\BladeEssentials\Support\I18n')
 @php
-    $name = $name ?? ($component->name ?? \Softtan\BladeEssentials\Support\StringSupport::nameRandom());
-    $id = $id ?? ($component->id ?? "maps_{$name}_id");
-
-    $containerId = $containerId ?? ($component->containerId ?? "container_{$id}");
-    $statusId = $statusId ?? ($component->statusId ?? "status_{$id}");
-    $addressInfoId = $addressInfoId ?? ($component->addressInfoId ?? "address_info_{$id}");
-    $externalLinkId = $externalLinkId ?? ($component->externalLinkId ?? "ext_link_{$id}");
-
-    $height = $height ?? ($component->height ?? '360px');
-    $width = $width ?? ($component->width ?? '100%');
-    $zoom = $zoom ?? ($component->zoom ?? 25);
-    $locked = $locked ?? ($component->locked ?? false);
-    $showToolbar = $showToolbar ?? ($component->showToolbar ?? true);
-    $showExternalLink = $showExternalLink ?? ($component->showExternalLink ?? true);
-    $class = $class ?? ($component->class ?? '');
-    $syncFields = $syncFields ?? ($component->syncFields ?? []);
-
-    $currentLat =
-        $component->numericLatitude ?? (!empty($latitude) && is_numeric($latitude) ? (float) $latitude : null);
-    $currentLng =
-        $component->numericLongitude ?? (!empty($longitude) && is_numeric($longitude) ? (float) $longitude : null);
-
-    $addressData = $component->addressData ?? [
-        'cep' => (string) ($cep ?? ''),
-        'logradouro' => (string) ($logradouro ?? ''),
-        'bairro' => (string) ($bairro ?? ''),
-        'cidade' => (string) ($cidade ?? ''),
-        'uf' => (string) ($uf ?? ''),
-        'titulo' => (string) ($titulo ?? 'Localização'),
-    ];
+    $currentLat = $numericLatitude;
+    $currentLng = $numericLongitude;
 @endphp
 
 {{-- Inclusão de Estilos do Leaflet (Open-Source e 100% Gratuito) --}}
@@ -91,7 +64,7 @@
         <div id="{{ $id }}_loader" class="position-absolute top-50 start-50 translate-middle text-center"
             style="z-index: 999; pointer-events: none;">
             <div class="spinner-border spinner-border-sm text-primary me-1" role="status"></div>
-            <span class="small text-muted fw-semibold">Carregando mapa...</span>
+            <span class="small text-muted fw-semibold">{{ I18n::get('components.maps.loading') }}</span>
         </div>
     </div>
 
@@ -100,20 +73,20 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between pt-2 px-1 gap-2 small">
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <x-misc.badge :id="$statusId" color="light" class="text-muted border py-1 px-2">
-                    <x-misc.icone icon="bi-geo-alt" color="primary" class="me-1" />Aguardando localização...
+                    <x-misc.icone icon="bi-geo-alt" color="primary" class="me-1" />{{ I18n::get('components.maps.waiting') }}
                 </x-misc.badge>
                 <span id="{{ $addressInfoId }}" class="text-muted small d-none d-md-inline"></span>
             </div>
 
             <div class="d-flex align-items-center gap-2">
                 <x-field.button type="button" color="secondary" class="py-0 px-2" icon="bi-arrow-clockwise"
-                    label="Atualizar" tooltip="Recarregar localização no mapa"
+                    :label="I18n::get('components.maps.reload')" :tooltip="I18n::get('components.maps.reload_tooltip')"
                     data-be-maps-reload="{{ $id }}" />
 
                 @if ($showExternalLink)
                     <x-misc.link id="{{ $externalLinkId }}" href="https://www.openstreetmap.org" target="_blank"
                         rel="noopener noreferrer" class="btn btn-sm btn-outline-primary py-0 px-2"
-                        title="Ver em tela cheia no OpenStreetMap">
+                        title="{{ I18n::get('components.maps.fullscreen') }}">
                         <x-misc.icone icon="bi-box-arrow-up-right" class="me-1" />OpenStreetMap
                     </x-misc.link>
                 @endif

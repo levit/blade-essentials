@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Softtan\BladeEssentials\Support\StringSupport;
 use Illuminate\Contracts\View\View;
@@ -73,13 +74,16 @@ class Maps extends Component
         public ?string $bairro = null,
         public ?string $cidade = null,
         public ?string $uf = null,
-        public string $titulo = 'Localização',
+        public string $titulo = I18n::AUTO,
         public bool $locked = false,
         public bool $showExternalLink = true,
         public bool $showToolbar = true,
         public array $syncFields = [],
         public string $class = '',
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->titulo = (string) I18n::auto($this->titulo, 'components.maps.title');
+
         $this->name = $name ?? StringSupport::nameRandom();
         $this->id = StringSupport::hasValue($id)
             ? (string) $id
@@ -99,7 +103,7 @@ class Maps extends Component
             'bairro' => (string) ($this->bairro ?? ''),
             'cidade' => (string) ($this->cidade ?? ''),
             'uf' => (string) ($this->uf ?? ''),
-            'titulo' => (string) ($this->titulo ?: 'Localização'),
+            'titulo' => (string) ($this->titulo ?: I18n::get('components.maps.title')),
         ];
     }
 

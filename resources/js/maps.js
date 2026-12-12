@@ -1,6 +1,24 @@
 /*! Blade Essentials · maps.js · componente <x-maps> */
+// Textos no idioma configurado, vindos do atributo data-be-i18n da tag <script>.
+(function (script) {
+    const root = (window.BladeEssentials = window.BladeEssentials || {});
+    root.i18n = root.i18n || {};
+    try {
+        root.i18n['maps'] = JSON.parse((script && script.dataset.beI18n) || '{}');
+    } catch (e) {
+        root.i18n['maps'] = {};
+    }
+})(document.currentScript);
 (function () {
     'use strict';
+    // Texto traduzido; {nome} em 'vars' é substituído. Sem tradução, usa o padrão em português.
+    function t(key, fallback, vars) {
+        const texts = (window.BladeEssentials.i18n || {})['maps'] || {};
+        let text = typeof texts[key] === 'string' ? texts[key] : fallback;
+        Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
+        return text;
+    }
+
 
     if (window.BladeEssentials && window.BladeEssentials.maps) {
         return;
@@ -68,7 +86,7 @@
         const statusBadge = byId(config.statusId);
         const addressInfo = byId(config.addressInfoId);
         const externalLink = byId(config.externalLinkId);
-        const address = Object.assign({ cep: '', logradouro: '', bairro: '', cidade: '', uf: '', titulo: 'Localização' }, config.address || {});
+        const address = Object.assign({ cep: '', logradouro: '', bairro: '', cidade: '', uf: '', titulo: t('title', 'Localização') }, config.address || {});
 
         let map = null;
         let marker = null;
@@ -102,7 +120,7 @@
 
             return `<div style="min-width: 180px; font-size: 13px;">`
                 + `<strong style="color: #0d6efd; display: block; margin-bottom: 3px;"><i class="bi bi-geo-alt-fill"></i> ${escapeHtml(address.titulo)}</strong>`
-                + row('CEP', cep) + row('Endereço', address.logradouro) + row('Bairro', address.bairro) + row('Cidade', city)
+                + row(t('cep', 'CEP'), cep) + row(t('street', 'Endereço'), address.logradouro) + row(t('district', 'Bairro'), address.bairro) + row(t('city', 'Cidade'), city)
                 + `<div style="margin-top: 6px; padding-top: 4px; border-top: 1px solid #eee; font-size: 11px; color: #6c757d;">`
                 + `${lat.toFixed(5)}, ${lng.toFixed(5)} (${escapeHtml(source)})</div></div>`;
         }
@@ -117,7 +135,7 @@
             marker.setLatLng([lat, lng]);
             marker.bindPopup(popupHtml(lat, lng, source)).openPopup();
 
-            setStatus(statusBadge, 'success', '<i class="bi bi-check-circle-fill me-1"></i>', `Localizado (${source})`);
+            setStatus(statusBadge, 'success', '<i class="bi bi-check-circle-fill me-1"></i>', t('located', 'Localizado ({source})', { source: source }));
 
             const infoText = info || addressLine();
             if (addressInfo) {
@@ -139,7 +157,7 @@
             const stale = () => ticket !== lookupId;
 
             if (current.lat !== null && current.lng !== null) {
-                placeOnMap(current.lat, current.lng, config.zoom, 'Coordenadas Fixas', 'Posição pré-definida');
+                placeOnMap(current.lat, current.lng, config.zoom, t('fixed_coordinates', 'Coordenadas Fixas'), t('preset_position', 'Posição pré-definida'));
                 return;
             }
 
@@ -149,7 +167,7 @@
             let brasilApiQueried = false;
 
             if ((!address.logradouro || !address.cidade) && hasCep) {
-                setStatus(statusBadge, 'info', SPINNER, 'Consultando CEP (BrasilAPI)...');
+                setStatus(statusBadge, 'info', SPINNER, t('looking_up_cep', 'Consultando CEP (BrasilAPI)...'));
                 const data = await brasilApiCep(cep);
                 brasilApiQueried = true;
                 if (stale()) return;
@@ -163,7 +181,7 @@
             }
 
             if (address.logradouro && (address.cidade || address.uf)) {
-                setStatus(statusBadge, 'warning', SPINNER, 'Localizando rua no mapa...');
+                setStatus(statusBadge, 'warning', SPINNER, t('locating_street', 'Localizando rua no mapa...'));
                 const attempts = [
                     [address.logradouro, address.bairro, address.cidade, address.uf, 'Brasil'],
                     address.bairro ? [address.logradouro, address.cidade, address.uf, 'Brasil'] : null,
@@ -188,7 +206,7 @@
                 const item = (await nominatim({ postalcode: formatted })) || (await nominatim({ postalcode: cep }));
                 if (stale()) return;
                 if (item) {
-                    placeOnMap(parseFloat(item.lat), parseFloat(item.lon), 16, 'OSM CEP', shortName(item));
+                    placeOnMap(parseFloat(item.lat), parseFloat(item.lon), 16, t('source_osm_cep', 'OSM CEP'), shortName(item));
                     return;
                 }
 
@@ -208,12 +226,12 @@
                 const item = await nominatim({ q: `${address.cidade}, ${address.uf}, Brasil` });
                 if (stale()) return;
                 if (item) {
-                    placeOnMap(parseFloat(item.lat), parseFloat(item.lon), 12, 'OSM Cidade', `${address.cidade}/${address.uf}`);
+                    placeOnMap(parseFloat(item.lat), parseFloat(item.lon), 12, t('source_osm_city', 'OSM Cidade'), `${address.cidade}/${address.uf}`);
                     return;
                 }
             }
 
-            setStatus(statusBadge, 'secondary', '<i class="bi bi-info-circle me-1"></i>', 'Localização não encontrada');
+            setStatus(statusBadge, 'secondary', '<i class="bi bi-info-circle me-1"></i>', t('not_found', 'Localização não encontrada'));
         }
 
         function reload(newAddress) {

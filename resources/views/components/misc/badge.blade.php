@@ -1,13 +1,4 @@
-@php
-    // Fallback defensivo para View::make direto
-    $resolvedLabel = $resolvedLabel ?? ($text ?? ($label ?? $value));
-    $badgeClasses = $badgeClasses ?? "badge bg-secondary-soft text-secondary border border-secondary-soft rounded px-2 py-1 fw-semibold d-inline-flex align-items-center";
-    $resolvedIcon = $resolvedIcon ?? $icon;
-    $resolvedDotColor = $resolvedDotColor ?? ($dotColor ?? 'secondary');
-    $iconPosition = $iconPosition ?? 'left';
-    $role = $role ?? null;
-@endphp
-
+@use('Softtan\BladeEssentials\Support\I18n')
 @if($href)
     <a href="{{ $href }}"
        @if($target) target="{{ $target }}" @endif
@@ -31,7 +22,7 @@
         @endif
 
         @if($dismissible)
-            <button type="button" class="btn-close ms-1 p-0" style="font-size: 0.5rem;" aria-label="Remover"></button>
+            <button type="button" class="btn-close ms-1 p-0" style="font-size: 0.5rem;" aria-label="{{ I18n::get('components.common.remove') }}"></button>
         @endif
     </a>
 @else
@@ -54,7 +45,7 @@
         @endif
 
         @if($dismissible)
-            <button type="button" class="btn-close ms-1 p-0" style="font-size: 0.5rem;" aria-label="Remover"></button>
+            <button type="button" class="btn-close ms-1 p-0" style="font-size: 0.5rem;" aria-label="{{ I18n::get('components.common.remove') }}"></button>
         @endif
     </span>
 @endif

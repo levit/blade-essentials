@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Modal;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -81,7 +82,7 @@ class Content extends Component
         public string $contentClass = 'border shadow-lg',
         public bool $showHeader = true,
         public bool $dismissible = true,
-        public string $closeLabel = 'Fechar',
+        public string $closeLabel = I18n::AUTO,
         public bool $rawBody = false,
         public ?string $formAction = null,
         public string $formMethod = 'POST',
@@ -93,6 +94,9 @@ class Content extends Component
         public string $submitColor = 'primary',
         public ?string $submitIcon = null,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->closeLabel = (string) I18n::auto($this->closeLabel, 'components.common.close');
+
         $this->id = $id ?? ($this->name ? "content_{$this->name}" : null);
         $this->labelId = $labelId ?? ($this->id ? "{$this->id}Label" : null);
 

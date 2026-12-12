@@ -1,13 +1,7 @@
+@use('Softtan\BladeEssentials\Support\I18n')
 @php  
-    $action = $action ?? '';
-    $DivFilterId = $DivFilterId ?? 'filterSectionId';
-    $ButtonToggleId = $ButtonToggleId ?? 'toggleFilterBtnId';
-    $iniciarOcultado = $iniciarOcultado ?? true;
-    $displayStyle = $displayStyle ?? ($iniciarOcultado ? 'none' : 'block');
     $hasSlotSearch = isset($slot) && str_contains((string)$slot, 'name="search"');
     $deveExibirBusca = $mostrarBuscaTexto && !$hasSlotSearch;
-    $mostrarDataInicial = $mostrarDataInicial ?? false;
-    $mostrarDataFinal = $mostrarDataFinal ?? false;
 
     if (!isset($statusOptions)) {
         $statusOptions = [];
@@ -20,7 +14,6 @@
         }
     }
 
-    $resolvedClearRoute = $resolvedClearRoute ?? ($clearRoute ?? (str_contains($action, '?') ? $action . '&limpar=1' : $action . '?limpar=1'));
 @endphp
 
 <x-box.content id="{{ $DivFilterId }}" class="mt-2" style="display: {{ $displayStyle }}" :hasRow="false" bodyClass="p-3" bottom_space="mb-3">
@@ -31,25 +24,25 @@
         
             @if($deveExibirBusca)
                 <x-box.col sizeMd="3">
-                    <x-field.input nameField="search" label="Buscar por texto" inputType="search" :value="request('search')" :useOldValue="false" />
+                    <x-field.input nameField="search" :label="I18n::get('components.datatable.filters.search')" inputType="search" :value="request('search')" :useOldValue="false" />
                 </x-box.col>
             @endif
 
             @if(!empty($statusOptions))
                 <x-box.col sizeMd="3">
-                    <x-field.select nameField="status" label="Status" placeholder="Todos os Status" :options="$statusOptions" :value="request('status')"/>
+                    <x-field.select nameField="status" :label="I18n::get('components.datatable.filters.status')" :placeholder="I18n::get('components.datatable.filters.all_status')" :options="$statusOptions" :value="request('status')"/>
                 </x-box.col>
             @endif
 
             @if($mostrarDataInicial)
                 <x-box.col sizeMd="2">
-                    <x-field.datepicker nameField="date_from" label="Data Início" :value="request('date_from')" :useOldValue="false" />
+                    <x-field.datepicker nameField="date_from" :label="I18n::get('components.datatable.filters.date_from')" :value="request('date_from')" :useOldValue="false" />
                 </x-box.col>
             @endif
 
             @if($mostrarDataFinal)
                 <x-box.col sizeMd="2">
-                    <x-field.datepicker nameField="date_to" label="Data Fim" :value="request('date_to')" :useOldValue="false" />
+                    <x-field.datepicker nameField="date_to" :label="I18n::get('components.datatable.filters.date_to')" :value="request('date_to')" :useOldValue="false" />
                 </x-box.col>
             @endif
 
@@ -58,24 +51,24 @@
             <x-box.col sizeMd="auto" class="ms-auto d-flex align-items-end gap-2 pb-0">
                 <x-field.button 
                     nameButton="applyFilters" 
-                    label="Filtrar"
+                    :label="I18n::get('components.datatable.filters.filter')"
                     type="submit" 
                     icon="filter" 
                     iconLibrary="bootstrap" 
                     color="primary" 
                     size="md"
-                    tooltip="Aplicar filtros"
+                    :tooltip="I18n::get('components.datatable.filters.filter_tooltip')"
                     class="me-0"
                 />
                 <x-field.button 
                     nameButton="clearFilters" 
-                    label="Limpar"
+                    :label="I18n::get('components.datatable.filters.clear')"
                     type="link" 
                     icon="x-circle" 
                     iconLibrary="bootstrap" 
                     color="secondary" 
                     size="md"
-                    tooltip="Limpar filtros"
+                    :tooltip="I18n::get('components.datatable.filters.clear_tooltip')"
                     :route="$resolvedClearRoute"
                     class="me-0"
                 />

@@ -1,6 +1,24 @@
 /*! Blade Essentials · datepicker.js · componente <x-field.datepicker> */
+// Textos no idioma configurado, vindos do atributo data-be-i18n da tag <script>.
+(function (script) {
+    const root = (window.BladeEssentials = window.BladeEssentials || {});
+    root.i18n = root.i18n || {};
+    try {
+        root.i18n['datepicker'] = JSON.parse((script && script.dataset.beI18n) || '{}');
+    } catch (e) {
+        root.i18n['datepicker'] = {};
+    }
+})(document.currentScript);
 (function() {
-    // Localização em Português autônoma (garante funcionamento mesmo se o pt.js externo falhar)
+    // Texto traduzido; {nome} em 'vars' é substituído. Sem tradução, usa o padrão em português.
+    function t(key, fallback, vars) {
+        const texts = (window.BladeEssentials.i18n || {})['datepicker'] || {};
+        let text = typeof texts[key] === 'string' ? texts[key] : fallback;
+        Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
+        return text;
+    }
+
+    // Calendário em português, usado quando a tradução não é entregue pelo pacote
     const ptLocaleInline = {
         weekdays: {
             shorthand: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"],
@@ -147,9 +165,10 @@
             // Inicialização do Flatpickr (se disponível no ambiente)
             let fp = null;
             if (typeof window.flatpickr !== 'undefined') {
-                const localeResolved = (window.flatpickr.l10ns && window.flatpickr.l10ns.pt) 
-                    ? window.flatpickr.l10ns.pt 
-                    : ptLocaleInline;
+                // Calendário no idioma configurado (lang/{idioma}/js.php → datepicker.locale);
+                // sem tradução, usa o português embutido.
+                const i18nLocale = ((window.BladeEssentials.i18n || {})['datepicker'] || {}).locale;
+                const localeResolved = (i18nLocale && i18nLocale.months) ? i18nLocale : ptLocaleInline;
 
                 fp = flatpickr(input, {
                     locale: localeResolved,

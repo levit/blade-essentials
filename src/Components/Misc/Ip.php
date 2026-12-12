@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Misc;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -47,8 +48,11 @@ class Ip extends Component
         public ?string $title = null,
         public string $badgeColor = 'secondary',
         public bool|string $showServerLabel = true,
-        public string $serverLabel = 'Servidor',
+        public string $serverLabel = I18n::AUTO,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->serverLabel = (string) I18n::auto($this->serverLabel, 'components.ip.server');
+
         $this->showIcon = filter_var($this->showIcon, FILTER_VALIDATE_BOOLEAN);
         $this->showServerLabel = filter_var($this->showServerLabel, FILTER_VALIDATE_BOOLEAN);
 
@@ -89,11 +93,11 @@ class Ip extends Component
         } elseif ($this->isEmpty) {
             $this->resolvedTitle = null;
         } elseif ($this->isLocal) {
-            $this->resolvedTitle = "Endereço Local / Servidor ({$this->resolvedIp})";
+            $this->resolvedTitle = I18n::get('components.ip.local', ['ip' => $this->resolvedIp]);
         } elseif ($this->isPrivate) {
-            $this->resolvedTitle = "IP de Rede Privada / Local ({$this->resolvedIp}) - Consultar detalhes no ipinfo.io";
+            $this->resolvedTitle = I18n::get('components.ip.private_details', ['ip' => $this->resolvedIp]);
         } else {
-            $this->resolvedTitle = "Consultar geolocalização do IP {$this->resolvedIp} (ipinfo.io)";
+            $this->resolvedTitle = I18n::get('components.ip.public_lookup', ['ip' => $this->resolvedIp]);
         }
 
         $this->serverSuffix = ($this->isLocal && $this->showServerLabel && ! empty($this->serverLabel)) ? "({$this->serverLabel})" : '';

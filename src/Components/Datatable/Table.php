@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Datatable;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -61,7 +62,7 @@ class Table extends Component
         public array|Collection $headers = [],
         public mixed $items = null,
         public ?int $qtdRegistros = null,
-        public string $emptyMessage = 'Nenhum registro encontrado.',
+        public string $emptyMessage = I18n::AUTO,
         public array $datatableOptions = [],
         public string $class = '',
         public bool $paginacao = false,
@@ -74,6 +75,9 @@ class Table extends Component
         public string $responsiveClass = 'd-inline-block w-100 table-responsive',
         public ?string $responsiveStyle = null,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->emptyMessage = (string) I18n::auto($this->emptyMessage, 'components.datatable.empty');
+
         $this->id = ComponentIdPrefixEnum::DATATABLE->generateId($this->id);
         $this->headers = $this->headers instanceof Collection ? $this->headers->all() : (array) $this->headers;
 
@@ -124,18 +128,7 @@ class Table extends Component
             'paging' => $this->paginacao,
             'perPage' => $this->paginacao ? $this->registrosPorPagina : 0,
             'sortable' => $this->ordenavel,
-            'labels' => [
-                'placeholder' => 'Pesquisar...',
-                'perPage' => 'registros por página',
-                'noRows' => 'Nenhum registro encontrado',
-                'info' => 'Mostrando {start} até {end} de {rows} registros',
-                'searchTitle' => 'Pesquisar registros',
-                'pageTitle' => 'Página {page}',
-                'noResults' => 'Nenhum resultado encontrado em sua pesquisa',
-                'sortBy' => 'Ordenar por',
-                'sortAsc' => 'Ordem crescente',
-                'sortDesc' => 'Ordem decrescente',
-            ],
+            'labels' => I18n::group('components.datatable.labels'),
         ];
 
         if (!empty($this->columnsJs)) {

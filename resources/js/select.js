@@ -1,6 +1,24 @@
 /*! Blade Essentials · select.js · componente <x-field.select> */
+// Textos no idioma configurado, vindos do atributo data-be-i18n da tag <script>.
+(function (script) {
+    const root = (window.BladeEssentials = window.BladeEssentials || {});
+    root.i18n = root.i18n || {};
+    try {
+        root.i18n['select'] = JSON.parse((script && script.dataset.beI18n) || '{}');
+    } catch (e) {
+        root.i18n['select'] = {};
+    }
+})(document.currentScript);
 (function() {
     'use strict';
+    // Texto traduzido; {nome} em 'vars' é substituído. Sem tradução, usa o padrão em português.
+    function t(key, fallback, vars) {
+        const texts = (window.BladeEssentials.i18n || {})['select'] || {};
+        let text = typeof texts[key] === 'string' ? texts[key] : fallback;
+        Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
+        return text;
+    }
+
 
     /**
      * Monta a URL da API substituindo :param, :id, :uf ou anexando ao final
@@ -49,7 +67,7 @@
         const targetSelect = document.getElementById(targetId);
         if (!targetSelect) return;
 
-        const placeholder = targetSelect.dataset.placeholder || 'Selecione uma opção';
+        const placeholder = targetSelect.dataset.placeholder || t('placeholder', 'Selecione uma opção');
         resetOptions(targetSelect, placeholder);
         targetSelect.value = '';
         targetSelect.dataset.selected = '';
@@ -62,9 +80,9 @@
      * Carrega as opções de um select via API
      */
     function loadOptions(select, url, selectedValue = null) {
-        const placeholder = select.dataset.placeholder || 'Selecione uma opção';
+        const placeholder = select.dataset.placeholder || t('placeholder', 'Selecione uma opção');
 
-        resetOptions(select, 'Carregando...');
+        resetOptions(select, t('loading', 'Carregando...'));
         select.disabled = true;
 
         const previous = pendingRequests.get(select);

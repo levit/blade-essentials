@@ -6,50 +6,58 @@ namespace Softtan\BladeEssentials\Support\Icons;
 
 use Softtan\BladeEssentials\Enums\IconeEnum;
 use Softtan\BladeEssentials\Support\AssetSupport;
+use Softtan\BladeEssentials\Support\I18n;
 use Softtan\BladeEssentials\Support\StringSupport;
 
 /**
- * Traduz o nome de um ícone de ação para um rótulo em português ('bi-trash' => 'Excluir').
+ * Traduz o nome de um ícone de ação para um rótulo no idioma configurado
+ * ('bi-trash' => 'Excluir' / 'Delete' / 'Eliminar').
  *
- * Usado como tooltip/texto acessível padrão de botões e ícones. A aplicação amplia ou
- * substitui o dicionário em config('blade-essentials.icon_action_labels') sem alterar
- * esta classe; nomes desconhecidos viram texto legível ('cloud-upload' => 'Cloud upload').
+ * Usado como tooltip/texto acessível padrão de botões e ícones. Cada ação tem uma
+ * chave (ex.: 'delete') com os nomes de ícone que a representam; o texto vem de
+ * lang/{idioma}/actions.php. A aplicação amplia ou substitui os rótulos em
+ * config('blade-essentials.icon_action_labels') sem alterar esta classe; nomes
+ * desconhecidos viram texto legível ('cloud-upload' => 'Cloud upload').
  */
 final class IconActionTranslator
 {
-    /** @var array<string, string> */
-    private const LABELS = [
-        'Visualizar' => 'eye eye-fill show view',
-        'Ocultar' => 'eye-slash eye-slash-fill hide',
-        'Editar' => 'pencil pencil-square pencil-fill edit edit-2 edit-3',
-        'Excluir' => 'trash trash-fill trash2 trash3 trash3-fill delete remove',
-        'Adicionar' => 'plus plus-lg plus-circle plus-circle-fill plus-square plus-square-fill add',
-        'Confirmar' => 'check check-lg check-circle check-circle-fill check-square check2 check2-circle',
-        'Fechar' => 'x x-lg x-circle x-circle-fill x-square close',
-        'Filtrar' => 'filter funnel funnel-fill',
-        'Pesquisar' => 'search magnifying-glass',
-        'Baixar' => 'download arrow-down-tray',
-        'Enviar' => 'upload arrow-up-tray',
-        'Voltar' => 'arrow-left arrow-return-left chevron-left',
-        'Avançar' => 'arrow-right chevron-right',
-        'Imprimir' => 'printer printer-fill',
-        'Copiar' => 'copy files',
-        'Compartilhar' => 'share share-fill',
-        'Redefinir Senha' => 'key key-fill',
-        'Bloquear' => 'lock lock-fill',
-        'Desbloquear' => 'unlock unlock-fill',
-        'Aprovar' => 'person-check person-check-fill',
-        'Reprovar' => 'person-x person-x-fill person-dash',
-        'Segurança' => 'shield-check shield-lock',
-        'Informação' => 'info-circle info',
-        'Ajuda' => 'question-circle question',
-        'Alerta' => 'exclamation-triangle exclamation-circle alert-triangle',
-        'Conferência' => 'card-checklist clipboard-check',
-        'Relatório' => 'file-earmark-bar-graph bar-chart bar-chart-2',
+    /**
+     * Ação => nomes de ícone (sem prefixo) que a representam.
+     *
+     * @var array<string, string>
+     */
+    private const ACTIONS = [
+        'view' => 'eye eye-fill show view',
+        'hide' => 'eye-slash eye-slash-fill hide',
+        'edit' => 'pencil pencil-square pencil-fill edit edit-2 edit-3',
+        'delete' => 'trash trash-fill trash2 trash3 trash3-fill delete remove',
+        'add' => 'plus plus-lg plus-circle plus-circle-fill plus-square plus-square-fill add',
+        'confirm' => 'check check-lg check-circle check-circle-fill check-square check2 check2-circle',
+        'close' => 'x x-lg x-circle x-circle-fill x-square close',
+        'filter' => 'filter funnel funnel-fill',
+        'search' => 'search magnifying-glass',
+        'download' => 'download arrow-down-tray',
+        'upload' => 'upload arrow-up-tray',
+        'back' => 'arrow-left arrow-return-left chevron-left',
+        'next' => 'arrow-right chevron-right',
+        'print' => 'printer printer-fill',
+        'copy' => 'copy files',
+        'share' => 'share share-fill',
+        'reset_password' => 'key key-fill',
+        'lock' => 'lock lock-fill',
+        'unlock' => 'unlock unlock-fill',
+        'approve' => 'person-check person-check-fill',
+        'reject' => 'person-x person-x-fill person-dash',
+        'security' => 'shield-check shield-lock',
+        'information' => 'info-circle info',
+        'help' => 'question-circle question',
+        'alert' => 'exclamation-triangle exclamation-circle alert-triangle',
+        'checklist' => 'card-checklist clipboard-check',
+        'report' => 'file-earmark-bar-graph bar-chart bar-chart-2',
     ];
 
     /**
-     * Índice nome-do-ícone => rótulo, montado uma vez por processo.
+     * Índice nome-do-ícone => ação, montado uma vez por processo.
      *
      * @var array<string, string>|null
      */
@@ -64,7 +72,9 @@ final class IconActionTranslator
             return $custom[$name];
         }
 
-        return self::index()[$name] ?? StringSupport::humanize($name);
+        $action = self::index()[$name] ?? null;
+
+        return $action !== null ? I18n::get("actions.{$action}") : StringSupport::humanize($name);
     }
 
     /**
@@ -74,9 +84,9 @@ final class IconActionTranslator
     {
         if (self::$index === null) {
             self::$index = [];
-            foreach (self::LABELS as $label => $names) {
+            foreach (self::ACTIONS as $action => $names) {
                 foreach (explode(' ', $names) as $name) {
-                    self::$index[$name] = $label;
+                    self::$index[$name] = $action;
                 }
             }
         }

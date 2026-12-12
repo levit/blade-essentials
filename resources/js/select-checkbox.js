@@ -1,8 +1,26 @@
 /*! Blade Essentials · select-checkbox.js · componente <x-field.select-checkbox> */
+// Textos no idioma configurado, vindos do atributo data-be-i18n da tag <script>.
+(function (script) {
+    const root = (window.BladeEssentials = window.BladeEssentials || {});
+    root.i18n = root.i18n || {};
+    try {
+        root.i18n['select-checkbox'] = JSON.parse((script && script.dataset.beI18n) || '{}');
+    } catch (e) {
+        root.i18n['select-checkbox'] = {};
+    }
+})(document.currentScript);
 document.addEventListener('DOMContentLoaded', function () {
+    // Texto traduzido; {nome} em 'vars' é substituído. Sem tradução, usa o padrão em português.
+    function t(key, fallback, vars) {
+        const texts = (window.BladeEssentials.i18n || {})['select-checkbox'] || {};
+        let text = typeof texts[key] === 'string' ? texts[key] : fallback;
+        Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
+        return text;
+    }
+
     function updateSelectCheckboxDropdown(wrapper) {
-        const placeholder = wrapper.getAttribute('data-placeholder') || 'Selecione...';
-        const allText = wrapper.getAttribute('data-all-selected-text') || 'Todos selecionados';
+        const placeholder = wrapper.getAttribute('data-placeholder') || t('placeholder', 'Selecione...');
+        const allText = wrapper.getAttribute('data-all-selected-text') || t('all_selected', 'Todos selecionados');
         const maxDisplay = parseInt(wrapper.getAttribute('data-max-display') || '2', 10);
         const totalOptions = parseInt(wrapper.getAttribute('data-total-options') || '0', 10);
 
@@ -24,7 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             textSpan.textContent = labels.join(', ');
         } else {
-            textSpan.textContent = `${count} selecionados`;
+            textSpan.textContent = t('count_selected', '{count} selecionados', { count: count });
         }
     }
 

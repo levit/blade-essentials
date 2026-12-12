@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Datatable;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Softtan\BladeEssentials\Enums\IconeEnum;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
@@ -38,9 +39,9 @@ class Actions extends Component
         public string $iconView = 'eye',
         public string $iconEdit = 'pencil-square',
         public string $iconDelete = 'trash',
-        public string $tooltipView = 'Visualizar',
-        public string $tooltipEdit = 'Editar',
-        public string $tooltipDelete = 'Excluir',
+        public string $tooltipView = I18n::AUTO,
+        public string $tooltipEdit = I18n::AUTO,
+        public string $tooltipDelete = I18n::AUTO,
         public bool $showView = true,
         public bool $showEdit = true,
         public bool $showDelete = true,
@@ -48,6 +49,11 @@ class Actions extends Component
         public ?string $editRoute = null,
         public ?string $deleteRoute = null,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->tooltipView = (string) I18n::auto($this->tooltipView, 'components.datatable.view');
+        $this->tooltipEdit = (string) I18n::auto($this->tooltipEdit, 'components.datatable.edit');
+        $this->tooltipDelete = (string) I18n::auto($this->tooltipDelete, 'components.datatable.delete');
+
         $this->resolvedRecordId = $this->recordId ?? $this->id;
         $libEnum = IconeEnum::resolveLibrary('', $this->iconLibrary);
         $this->resolvedLib = $libEnum->value;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Form;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Softtan\BladeEssentials\Support\Forms\ButtonBuilder;
 use Softtan\BladeEssentials\Support\Forms\FormBuilder;
 use Illuminate\Contracts\View\View;
@@ -27,9 +28,12 @@ class Actions extends Component
      */
     public function __construct(
         public ?FormBuilder $form = null,
-        public string $titulo = 'Opções',
+        public string $titulo = I18n::AUTO,
         public bool $useIconHeader = false,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->titulo = (string) I18n::auto($this->titulo, 'components.form.actions');
+
     }
 
     /**

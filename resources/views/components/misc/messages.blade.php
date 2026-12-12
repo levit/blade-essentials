@@ -1,3 +1,4 @@
+@use('Softtan\BladeEssentials\Support\I18n')
 @php
     $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
 @endphp
@@ -18,7 +19,7 @@
                                 {{ $flash['message'] }}
                             </div>
                         </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ I18n::get('components.common.close') }}"></button>
                     </div>
                 @endforeach
             @else
@@ -42,7 +43,7 @@
                                     {{ $flashMessage }}
                                 </div>
                             </div>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ I18n::get('components.common.close') }}"></button>
                         </div>
                     @endif
                 @endforeach
@@ -56,7 +57,7 @@
                             <x-misc.icone icon="alert-circle" color="danger" class="me-1 mt-1" />
                         </div>
                         <div>
-                            <div class="fw-700">Por favor, corrija os seguintes erros:</div>
+                            <div class="fw-700">{{ I18n::get('components.messages.errors_title') }}</div>
                             <ul class="mb-0 ps-3">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
@@ -64,7 +65,7 @@
                             </ul>
                         </div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ I18n::get('components.common.close') }}"></button>
                 </div>
             @endif
 

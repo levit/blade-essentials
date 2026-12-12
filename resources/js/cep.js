@@ -1,6 +1,24 @@
 /*! Blade Essentials · cep.js · componente <x-field.cep> */
+// Textos no idioma configurado, vindos do atributo data-be-i18n da tag <script>.
+(function (script) {
+    const root = (window.BladeEssentials = window.BladeEssentials || {});
+    root.i18n = root.i18n || {};
+    try {
+        root.i18n['cep'] = JSON.parse((script && script.dataset.beI18n) || '{}');
+    } catch (e) {
+        root.i18n['cep'] = {};
+    }
+})(document.currentScript);
 (function() {
     'use strict';
+    // Texto traduzido; {nome} em 'vars' é substituído. Sem tradução, usa o padrão em português.
+    function t(key, fallback, vars) {
+        const texts = (window.BladeEssentials.i18n || {})['cep'] || {};
+        let text = typeof texts[key] === 'string' ? texts[key] : fallback;
+        Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
+        return text;
+    }
+
 
     function formatCep(value) {
         if (!value) return '';
@@ -220,7 +238,7 @@
             .then(response => {
                 if (!response.ok) {
                     // CEP não localizado ou erro na busca: avisa amigavelmente mas deixa o usuário continuar
-                    showCepWarning(cepInput, 'Aviso: CEP não encontrado na base de dados. Você pode preencher o endereço manualmente.');
+                    showCepWarning(cepInput, t('not_found_database', 'Aviso: CEP não encontrado na base de dados. Você pode preencher o endereço manualmente.'));
                     return null;
                 }
                 return response.json();
@@ -231,13 +249,13 @@
                     clearCepWarning(cepInput);
                     fillAddressFields(cepInput, data);
                 } else if (data !== null) {
-                    showCepWarning(cepInput, 'Aviso: CEP não localizado. Você pode preencher o endereço manualmente.');
+                    showCepWarning(cepInput, t('not_found', 'Aviso: CEP não localizado. Você pode preencher o endereço manualmente.'));
                 }
             })
             .catch(error => {
                 // Em caso de falha de conexão: avisa, sem travar nem limpar outros campos
                 console.warn('Consulta de CEP não retornou dados para o CEP:', cleanCep, error.message);
-                showCepWarning(cepInput, 'Aviso: Não foi possível consultar o CEP automaticamente. Você pode preencher o endereço manualmente.');
+                showCepWarning(cepInput, t('lookup_failed', 'Aviso: Não foi possível consultar o CEP automaticamente. Você pode preencher o endereço manualmente.'));
             })
             .finally(() => {
                 cepInput.classList.remove('is-searching-cep');
@@ -283,7 +301,7 @@
 
             // Se preencheu valor incompleto ou CEP sabidamente inválido
             if (clean.length < 8 || isKnownInvalidCep(clean)) {
-                showCepWarning(this, 'Aviso: CEP inválido ou incompleto. Você pode preencher o endereço manualmente.');
+                showCepWarning(this, t('invalid', 'Aviso: CEP inválido ou incompleto. Você pode preencher o endereço manualmente.'));
                 return;
             }
 

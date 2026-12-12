@@ -6,6 +6,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Idioma dos textos dos componentes
+    |--------------------------------------------------------------------------
+    |
+    | Idiomas incluídos: 'pt_BR', 'en' e 'es'. Variações regionais usam o
+    | idioma base (ex.: 'es_AR' → 'es', 'en_US' → 'en', 'pt' → 'pt_BR').
+    | null: segue o idioma da aplicação (config('app.locale') / App::setLocale).
+    |
+    | fallback_locale: idioma usado quando o pedido não tem tradução no pacote.
+    |
+    | Para ajustar textos, publique as traduções e edite em lang/vendor/blade-essentials:
+    |   php artisan vendor:publish --tag=blade-essentials-lang
+    |
+    */
+    'locale' => env('BLADE_ESSENTIALS_LOCALE', 'pt_BR'),
+    'fallback_locale' => 'pt_BR',
+
+    /*
+    |--------------------------------------------------------------------------
     | Rótulos de ações por ícone
     |--------------------------------------------------------------------------
     |
@@ -124,7 +142,6 @@ return [
         'flatpickr' => [
             'css' => 'https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css',
             'js' => 'https://cdn.jsdelivr.net/npm/flatpickr',
-            'locale_pt' => 'https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js',
         ],
 
         'leaflet' => [

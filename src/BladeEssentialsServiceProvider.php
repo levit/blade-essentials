@@ -142,6 +142,10 @@ class BladeEssentialsServiceProvider extends ServiceProvider
             __DIR__ . '/../resources/views',
         ], 'blade-essentials');
 
+        // Traduções em lang/{pt_BR,en,es}; idioma escolhido em blade-essentials.locale (ver I18n).
+        // Overrides da aplicação em lang/vendor/blade-essentials têm precedência.
+        $this->loadTranslationsFrom(__DIR__ . '/../lang', 'blade-essentials');
+
         // 2. Registro explícito de aliases no Blade (<x-field.*>, <x-misc.*>, <x-badge>, etc.)
         foreach ($this->components as $alias => $class) {
             Blade::component($class, $alias);
@@ -183,6 +187,10 @@ class BladeEssentialsServiceProvider extends ServiceProvider
                 __DIR__ . '/../resources/views/components' => resource_path('views/vendor/blade-essentials'),
                 __DIR__ . '/../resources/views/layouts' => resource_path('views/vendor/blade-essentials/layouts'),
             ], 'blade-essentials-views');
+
+            $this->publishes([
+                __DIR__ . '/../lang' => $this->app->langPath('vendor/blade-essentials'),
+            ], 'blade-essentials-lang');
 
             // Para scripts.mode = 'published' (servidos pelo servidor web, sem passar pelo PHP).
             $this->publishes([

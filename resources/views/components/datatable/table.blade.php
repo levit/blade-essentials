@@ -1,18 +1,6 @@
+@use('Softtan\BladeEssentials\Support\I18n')
 @php
-    $id = $id ?? 'datatable_' . \Softtan\BladeEssentials\Support\StringSupport::nameRandom();
-    $headers = collect($headers ?? [])->all();
-    $isEmpty = $isEmpty ?? (isset($qtdRegistros) && $qtdRegistros === 0);
-    $emptyMessage = $emptyMessage ?? 'Nenhum registro encontrado.';
-    $card = $card ?? true;
-    $jsDatatable = $jsDatatable ?? true;
-    $tbodyId = $tbodyId ?? null;
-    $theadClass = $theadClass ?? null;
-    $responsiveClass = $responsiveClass ?? 'd-inline-block w-100 table-responsive';
-    $responsiveStyle = $responsiveStyle ?? null;
-    $items = $items ?? null;
-    $defaultOptions = $defaultOptions ?? [];
-    $datatableOptions = $datatableOptions ?? [];
-    $class = $class ?? '';
+    $headers = collect($headers)->all();
     $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
 @endphp
 
@@ -73,9 +61,10 @@
             <div class="card-footer bg-transparent border-top d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 py-3 px-3">
                 <div class="text-muted small">
                     @if ($items instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator)
-                        Mostrando <strong>{{ $items->firstItem() }}</strong> até <strong>{{ $items->lastItem() }}</strong> de <strong>{{ $items->total() }}</strong> registros
+                        {{-- Números escapados; só o texto da tradução (controlado pelo desenvolvedor) sai sem escape. --}}
+                        {!! I18n::get('components.datatable.pagination', ['first' => '<strong>'.e($items->firstItem()).'</strong>', 'last' => '<strong>'.e($items->lastItem()).'</strong>', 'total' => '<strong>'.e($items->total()).'</strong>']) !!}
                     @else
-                        Mostrando <strong>{{ $items->firstItem() }}</strong> até <strong>{{ $items->lastItem() }}</strong> registros
+                        {!! I18n::get('components.datatable.pagination_simple', ['first' => '<strong>'.e($items->firstItem()).'</strong>', 'last' => '<strong>'.e($items->lastItem()).'</strong>']) !!}
                     @endif
                 </div>
                 <div class="datatable-pagination">

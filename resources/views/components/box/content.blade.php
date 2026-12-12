@@ -1,31 +1,5 @@
+@use('Softtan\BladeEssentials\Support\I18n')
 @php
-    $name = $name ?? ($component->name ?? \Softtan\BladeEssentials\Support\StringSupport::nameRandom());
-    $id = $id ?? ($component->id ?? "box_{$name}_id");
-    $collapseId = $collapseId ?? ($component->collapseId ?? "collapse_{$name}_body_id");
-    $hasIcon = $hasIcon ?? ($component->hasIcon ?? (!empty($icon)));
-    $isLightHeader = $isLightHeader ?? ($component->isLightHeader ?? (!str_contains($bgTitleColor ?? '', 'gradient') && !str_contains($bgTitleColor ?? '', 'bg-primary') && !str_contains($bgTitleColor ?? '', 'bg-dark')));
-
-    $sizeXs = $sizeXs ?? ($component->sizeXs ?? null);
-    $sizeSm = $sizeSm ?? ($component->sizeSm ?? null);
-    $sizeMd = $sizeMd ?? ($component->sizeMd ?? null);
-    $sizeLg = $sizeLg ?? ($component->sizeLg ?? null);
-    $sizeXl = $sizeXl ?? ($component->sizeXl ?? null);
-    $sizeXxl = $sizeXxl ?? ($component->sizeXxl ?? null);
-
-    $hasCustomSizes = $hasCustomSizes ?? ($component->hasCustomSizes ?? (!empty($sizeXs) || !empty($sizeSm) || !empty($sizeMd) || !empty($sizeLg) || !empty($sizeXl) || !empty($sizeXxl)));
-    $renderRow = $renderRow ?? ($component->renderRow ?? ($hasRow ?? !$hasCustomSizes));
-    $resolvedIconColor = $resolvedIconColor ?? ($component->resolvedIconColor ?? ($iconColor ?? ($isLightHeader ? 'primary' : 'white')));
-    $collapseButtonClass = $collapseButtonClass ?? ($component->collapseButtonClass ?? ($isLightHeader ? 'btn-transparent-dark text-muted' : 'text-white'));
-    $collapseIconColor = $collapseIconColor ?? ($component->collapseIconColor ?? ($isLightHeader ? 'muted' : 'white'));
-    $titleColor = $titleColor ?? ($component->titleColor ?? 'dark');
-    $bgTitleColor = $bgTitleColor ?? ($component->bgTitleColor ?? 'bg-white border-bottom py-3');
-    $title = $title ?? ($component->title ?? '');
-    $bottom_space = $bottom_space ?? ($component->bottom_space ?? 'mb-3');
-    $collapse = $collapse ?? ($component->collapse ?? true);
-    $cardClass = $cardClass ?? ($component->cardClass ?? '');
-    $bodyClass = $bodyClass ?? ($component->bodyClass ?? '');
-    $style = $style ?? ($component->style ?? '');
-    $class = $class ?? ($component->class ?? '');
     $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
 @endphp
 
@@ -70,7 +44,7 @@
                                 data-bs-target="#{{ $collapseId }}"
                                 aria-expanded="true" 
                                 aria-controls="{{ $collapseId }}" 
-                                title="Minimizar / Expandir">
+                                title="{{ I18n::get('components.box.toggle') }}">
                                 <x-misc.icone icon="bi-dash-lg" class="me-0 collapse-icon-expanded" :color="$collapseIconColor" size="sm" />
                                 <x-misc.icone icon="bi-plus-lg" class="me-0 collapse-icon-collapsed" :color="$collapseIconColor" size="sm" />
                             </button>

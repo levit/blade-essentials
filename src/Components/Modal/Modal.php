@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Softtan\BladeEssentials\Components\Modal;
 
+use Softtan\BladeEssentials\Support\I18n;
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Softtan\BladeEssentials\Support\StringSupport;
 use Illuminate\Contracts\View\View;
@@ -97,7 +98,7 @@ class Modal extends Component
         public string $dialogClass = '',
         public bool $showHeader = true,
         public bool $dismissible = true,
-        public string $closeLabel = 'Fechar',
+        public string $closeLabel = I18n::AUTO,
         public bool $rawBody = false,
         public ?string $formAction = null,
         public string $formMethod = 'POST',
@@ -109,6 +110,9 @@ class Modal extends Component
         public string $submitColor = 'primary',
         public ?string $submitIcon = null,
     ) {
+        // Textos padrão no idioma configurado (blade-essentials.locale).
+        $this->closeLabel = (string) I18n::auto($this->closeLabel, 'components.common.close');
+
         $this->id = StringSupport::hasValue($id)
             ? (string) $id
             : ($this->name ? "modal_{$this->name}" : ComponentIdPrefixEnum::MODAL->generateId());

@@ -37,15 +37,17 @@ class UserAgentSupport
 
         // Tabelas de log repetem o mesmo User-Agent em muitas linhas: memoiza o resultado
         // (limitado, para não crescer sem fim em workers de longa duração).
-        if (array_key_exists($raw, self::$parsed)) {
-            return self::$parsed[$raw];
+        // A chave inclui o idioma: os nomes genéricos ('Desconhecido') são traduzidos.
+        $key = I18n::locale() . '|' . $raw;
+        if (array_key_exists($key, self::$parsed)) {
+            return self::$parsed[$key];
         }
 
         if (count(self::$parsed) >= self::CACHE_LIMIT) {
             self::$parsed = [];
         }
 
-        return self::$parsed[$raw] = self::parseUncached($raw);
+        return self::$parsed[$key] = self::parseUncached($raw);
     }
 
     /**
@@ -56,9 +58,9 @@ class UserAgentSupport
 
         if ($raw === '' || $raw === 'N/A' || $raw === '-') {
             return [
-                'os' => 'Desconhecido',
+                'os' => I18n::get('components.user_agent.unknown'),
                 'os_icon' => 'bi-pc',
-                'browser' => 'Desconhecido',
+                'browser' => I18n::get('components.user_agent.unknown'),
                 'browser_icon' => 'bi-globe',
                 'full' => $raw !== '' ? $raw : 'N/A',
                 'is_bot' => false,
@@ -310,7 +312,7 @@ class UserAgentSupport
         }
 
         return [
-            'name' => 'Navegador Web',
+            'name' => I18n::get('components.user_agent.web_browser'),
             'icon' => 'bi-globe',
             'is_bot' => false,
             'is_cli' => false,

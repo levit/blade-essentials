@@ -6,6 +6,7 @@ namespace Softtan\BladeEssentials\Support\Assets;
 
 use InvalidArgumentException;
 use Softtan\BladeEssentials\Support\Csp\NonceResolver;
+use Softtan\BladeEssentials\Support\I18n;
 
 /**
  * Catálogo dos scripts JavaScript próprios do pacote (resources/js).
@@ -84,7 +85,23 @@ final class ScriptRegistry
         $nonce = $nonce !== null && $nonce !== '' ? $nonce : $this->nonces->resolve();
         $nonceAttribute = $nonce !== null ? ' nonce="' . e($nonce) . '"' : '';
 
-        return '<script' . $nonceAttribute . ' src="' . e($this->url($name)) . '"></script>';
+        return '<script' . $nonceAttribute . ' src="' . e($this->url($name)) . '"' . $this->i18nAttribute($name) . '></script>';
+    }
+
+    /**
+     * Textos do script no idioma configurado (lang/{idioma}/js.php), entregues
+     * como JSON no atributo data-be-i18n. O script lê com document.currentScript;
+     * assim nenhum JavaScript inline é necessário (compatível com CSP estrita).
+     */
+    private function i18nAttribute(string $name): string
+    {
+        $texts = I18n::group("js.{$name}");
+
+        if ($texts === []) {
+            return '';
+        }
+
+        return " data-be-i18n=\"" . e((string) json_encode($texts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)) . "\"";
     }
 
     public function directory(): string

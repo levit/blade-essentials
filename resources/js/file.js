@@ -1,5 +1,23 @@
 /*! Blade Essentials · file.js · componente <x-field.file> */
+// Textos no idioma configurado, vindos do atributo data-be-i18n da tag <script>.
+(function (script) {
+    const root = (window.BladeEssentials = window.BladeEssentials || {});
+    root.i18n = root.i18n || {};
+    try {
+        root.i18n['file'] = JSON.parse((script && script.dataset.beI18n) || '{}');
+    } catch (e) {
+        root.i18n['file'] = {};
+    }
+})(document.currentScript);
 (function () {
+    // Texto traduzido; {nome} em 'vars' é substituído. Sem tradução, usa o padrão em português.
+    function t(key, fallback, vars) {
+        const texts = (window.BladeEssentials.i18n || {})['file'] || {};
+        let text = typeof texts[key] === 'string' ? texts[key] : fallback;
+        Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
+        return text;
+    }
+
     const byId = (id) => document.getElementById(id);
 
     function hideFileName(span) {
@@ -45,7 +63,7 @@
         const icon = document.createElement('i');
         icon.className = 'bi bi-file-earmark-check me-1';
         const label = document.createElement('strong');
-        label.textContent = 'Arquivo selecionado:';
+        label.textContent = t('selected', 'Arquivo selecionado:');
         const size = document.createElement('span');
         size.className = 'text-muted';
         size.textContent = '(' + (file.size / (1024 * 1024)).toFixed(2) + ' MB)';
@@ -68,14 +86,14 @@
 
         // Validação client-side de tipo de arquivo
         if (!isAccepted(file, input.accept)) {
-            rejectFile(input, span, 'Tipo de arquivo não permitido.');
+            rejectFile(input, span, t('invalid_type', 'Tipo de arquivo não permitido.'));
             return;
         }
 
         // Validação client-side de tamanho em MB
         const maxSize = parseFloat(input.dataset.maxSize || 0);
         if (maxSize > 0 && file.size / (1024 * 1024) > maxSize) {
-            rejectFile(input, span, `Arquivo muito grande. Tamanho máximo: ${maxSize} MB`);
+            rejectFile(input, span, t('too_large', 'Arquivo muito grande. Tamanho máximo: {size} MB', { size: maxSize }));
             return;
         }
 

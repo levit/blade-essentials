@@ -138,7 +138,6 @@ class AssetsAndCspTest extends TestCase
         config(['blade-essentials.assets.flatpickr' => [
             'css' => 'vendor/flatpickr/flatpickr.min.css',
             'js' => 'vendor/flatpickr/flatpickr.min.js',
-            'locale_pt' => null,
         ]]);
 
         $html = $this->renderWithStacks('<x-field.datepicker name="data_prova" />');
