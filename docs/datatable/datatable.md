@@ -21,7 +21,7 @@ Container principal da tabela. Pode ser utilizado em modo simples ou com pagina�
 
 | Atributo | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `headers` | `array\|Collection` | `[]` | Definição das colunas (array com `'label'`, `'html'`, `'width'`, `'align'`, `'sortable'`). Veja [HTML no cabeçalho](#html-no-cabeçalho). |
+| `headers` | `array\|Collection` | `[]` | Colunas: `Column`, texto, `Htmlable` ou array (`'label'`, `'html'`, `'width'`, `'align'`, `'class'`, `'type'`, `'sortable'`). Veja [Colunas com Column](#colunas-com-column) e [HTML no cabeçalho](#html-no-cabeçalho). |
 | `items` | `mixed` | `null` | Coleção de itens ou instância de `LengthAwarePaginator` do Laravel. |
 | `jsDatatable` | `bool` | `true` | Ativa a biblioteca interativa Simple-DataTables (ordenação, busca no cliente). |
 | `card` | `bool` | `true` | Envolve a tabela em um container estilo `.card`. |
@@ -30,6 +30,35 @@ Container principal da tabela. Pode ser utilizado em modo simples ou com pagina�
 | `emptyMessage` | `string` | `'Nenhum registro encontrado.'` | Mensagem caso `items` esteja vazio. |
 | `class` | `string` | `''` | Classes CSS aplicadas à tag `<table>`. |
 | `responsiveClass` | `string` | `'d-inline-block w-100 table-responsive'` | Classes do wrapper responsivo da tabela. |
+
+#### Colunas com `Column`
+
+Cada item de `headers` vira um objeto `Softtan\BladeEssentials\Support\Datatable\Column`. Ele valida os valores e gera os atributos do `<th>` com escape, sem a view montar HTML. Pode ser usado diretamente:
+
+```blade
+@use('Softtan\BladeEssentials\Support\Datatable\Column')
+
+<x-datatable.table :ordenavel="true" :headers="[
+    Column::make('Nome')->type('string'),
+    Column::make('Valor')->align('end')->width('120px')->type('number'),
+    Column::make('Situação')->class('text-nowrap'),
+    Column::make('Ações')->align('end')->sortable(false),
+]">
+    ...
+</x-datatable.table>
+```
+
+| Método / chave do array | Valores aceitos | Efeito |
+| :--- | :--- | :--- |
+| `make($label)` / `'label'` | texto ou `Htmlable` | Conteúdo do `<th>`. Texto é escapado; `Htmlable` sai como está. |
+| `'html'` | texto | Conteúdo **sem escape** (só para conteúdo fixo do código; veja abaixo). |
+| `width()` / `'width'` | `120px`, `25%`, `10rem`, `8ch`, `5vw`, `auto` | `style="width: ..."` no `<th>` e largura no Simple-DataTables. |
+| `align()` / `'align'` | `start`, `center`, `end` (`left`/`right` também) | Classe `text-start`, `text-center` ou `text-end`. |
+| `class()` / `'class'` | classes CSS | Classes extras do `<th>`. |
+| `type()` / `'type'` | `string`, `number`, `date`, `boolean`, `html`, `other` | Tipo para o Simple-DataTables. Com `:ordenavel="true"`, `string`, `number` e `date` são ordenáveis. |
+| `sortable()` / `'sortable'` | `true`/`false` | Força a coluna a ser (ou não) ordenável, independentemente do tipo. |
+
+Arrays continuam aceitos, mas **uma chave desconhecida gera `InvalidArgumentException`**: um erro de digitação como `'aling' => 'end'` não passa mais despercebido. Valores fora das listas acima também geram a exceção, com a lista aceita na mensagem.
 
 #### HTML no cabeçalho
 

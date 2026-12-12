@@ -18,6 +18,11 @@ Versão maior: muda o nome do pacote, os requisitos e alguns comportamentos. Sig
 - O bloco de erro dos campos ganhou `id` e passou a ser o partial `blade-essentials::field.partials.error`. Views publicadas na 1.x precisam ser publicadas de novo para receber ARIA e o partial.
 - Parâmetros de texto dos componentes (placeholders, rótulos, tooltips) têm como padrão o marcador `I18n::AUTO`, resolvido para a tradução do idioma configurado. Subclasses que comparavam esses valores com o texto em português devem usar `I18n::get()`.
 - `<x-field.select-checkbox>`: a mensagem de erro aparece uma vez, no grupo, e não mais repetida em cada opção.
+- **Ids previsíveis:** componentes sem `id`/`name` recebem ids sequenciais por requisição (`row_1_id`, `input_2_id`), e não mais aleatórios. A mesma página gera sempre o mesmo HTML, o que evita que o Livewire recrie os campos a cada atualização e permite cache e testes determinísticos. Os botões de `<x-datatable.actions>` usam o id do registro no nome.
+- **Cores e tamanhos validados:** os parâmetros de cor (`color`, `iconColor`, `submitColor`...) e de tamanho (`size`) aceitam texto ou enum (`ColorEnum`, `SizeEnum`, `BadgeColorEnum`...) e geram `InvalidArgumentException` para valores malformados ou fora da lista do componente. Antes, um tamanho inválido no `<x-misc.kbd>` virava `sm` em silêncio e no `<x-field.switch>` era ignorado.
+- **Colunas do datatable validadas:** uma chave desconhecida em `headers` (ex.: `aling`), uma largura que não é medida CSS ou um alinhamento/tipo inválido geram `InvalidArgumentException`. A chave `sortable`, documentada mas ignorada, passou a funcionar.
+- **API pública definida:** as classes utilitárias `AssetSupport`, `EmailValidator`, `FormSupport`, `StringSupport` e `UserAgentSupport` passaram a ser `final`. Classes de infraestrutura estão marcadas como `@internal` (lista em `docs/arquitetura.md`, "API pública"). Componentes, `FormBuilder` e `ButtonBuilder` continuam extensíveis.
+- `<x-window.crud>` sem `:form` falha ao renderizar, com a mesma mensagem; a verificação de que o model do formulário estende `Model`, que nunca podia falhar (o tipo já garante), foi removida.
 
 ### Adicionado
 
@@ -28,6 +33,11 @@ Versão maior: muda o nome do pacote, os requisitos e alguns comportamentos. Sig
 - Diretivas `@essentialsNonce` e `@essentialsScript`; nonce do CSP em todos os `<script>`, `<style>` e `<link>`.
 - Opção `security.allowed_url_schemes`: `href` com `javascript:`, `data:` e similares vira `#`.
 - Opção `icon_action_labels` e as classes `IconAssetCatalog` e `IconActionTranslator`.
+- **Documentação no projeto:** `php artisan blade-essentials:install` publica a configuração, copia README, CHANGELOG, UPGRADE e o manual de uso para `docs/blade-essentials` do projeto e registra no `composer.json` a atualização dessa pasta a cada `composer install`/`update` (`blade-essentials:docs --if-outdated`). Opção `docs.path`.
+- **Resolução de rotas dos botões configurável:** interface `ButtonRouteResolver` e opção `form.button_route_resolver`; a convenção padrão (`ConventionButtonRouteResolver`) ficou fora do componente. A chave de sessão dos filtros da listagem (`{route}_filtros`) passou a ser configurável em `form.list_filters_session_key` (`null` desliga). Novo `ButtonBuilder::url($form)`.
+- **Falhas toleradas visíveis:** as falhas que o pacote contorna (banco indisponível na inferência de `required`, `rules()` que depende da rota, cache fora do ar, nonce do CSP) vão para o `report()` da aplicação quando `report_tolerated_errors` está ativo (padrão: segue o `APP_DEBUG`), com o contexto de onde ocorreram.
+- **Colunas do datatable como objeto:** `Support\Datatable\Column` (`Column::make('Valor')->align('end')->width('120px')->type('number')`). Texto, `Htmlable` e arrays continuam aceitos.
+- Enums `ColorEnum` e `SizeEnum`; `ComponentIdPrefixEnum::generateName()`.
 - Ferramentas: Pint, PHPStan (Larastan nível 5), testes de JavaScript (jsdom), cobertura mínima de 70% e teste de mutação (Infection) no CI.
 
 ### Corrigido
@@ -37,14 +47,25 @@ Versão maior: muda o nome do pacote, os requisitos e alguns comportamentos. Sig
 - `<x-field.money>`: valor inicial vindo do banco com ponto decimal (`1234.50`) era exibido multiplicado (`123.450,00`); campos com `decimals="0"` usavam 2 casas.
 - `<x-form.actions>`: a resolução de rota dos botões pela classe nunca era usada.
 - Overrides de views publicadas não eram aplicados; o estado do formulário vazava entre requisições no Octane.
+- `<x-misc.messages>` usava uma cópia da lógica das mensagens flash na view, porque a classe nunca era alcançada; agora a view usa `Messages::flashMessages()`.
+- `FormBuilder::__isset()` dizia que propriedades internas existiam (ex.: `isset($form->requestClass)`) enquanto o acesso devolvia `null`; propriedades desconhecidas passam a gerar aviso em vez de `null` silencioso.
+- `FormBuilder::needsCsrf()` falhava em subclasses que não chamam o construtor; o `<x-window.crud>` escondia o erro com um `catch` genérico.
+- A documentação (`docs/`) não era incluída no pacote distribuído pelo Composer.
 
 ### Removido
 
+- `FormBuilder::__call()`: os aliases que ele atendia (`isShow()`, `isCreate()`...) já existiam como métodos.
+- Blocos `@php` que montavam HTML ou repetiam regras nas views de tabela, filtros, mensagens, botão, ações de formulário, CRUD e modal: a lógica foi para as classes dos componentes.
 - Carregamento do arquivo de idioma externo do Flatpickr (`assets.flatpickr.locale_pt`): o calendário usa as traduções do pacote.
 - Publicação de assets que apontava para pastas vazias.
 
 ### Obsoleto (removido na 3.0)
 
+> ⚠️ **Atenção:** os itens abaixo continuam funcionando na 2.0, mas serão removidos na 3.0. Troque-os antes de atualizar. O acesso por propriedade do `FormBuilder` também emite um aviso `E_USER_DEPRECATED`, que o Laravel grava no canal de log `deprecations` quando ele está configurado.
+
+- Acesso por propriedade no `FormBuilder` (`$form->title`, `$form->mode`...): use os getters (`getTitle()`, `getModeValue()`...).
+- `FormBuilder::isCreate()`, `isEdit()`, `isShow()` e `isDelete()`: use `isCreateMode()`, `isEditMode()`, `isShowMode()` e `isDeleteMode()`.
+- Parâmetro `$randomLength` de `ComponentIdPrefixEnum::generateId()`: é ignorado, os ids não são mais aleatórios.
 - `IconeEnum::cssFile()`, `jsFile()`, `version()`, `integrity()` e `mediaType()`: use `IconAssetCatalog`.
 - `IconeEnum::translateAction()`: use `IconActionTranslator::translate()`.
 - `ButtonBuilder::getObject()`: use `toCollection()` ou `toArray()`.

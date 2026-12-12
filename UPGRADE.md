@@ -89,14 +89,32 @@ A opção `assets.flatpickr.locale_pt` foi removida: o calendário usa as tradu�
 
 - **`<x-field.money>`:** valores iniciais com ponto decimal (`"1234.50"`, como vêm do banco) passam a ser exibidos corretamente (`1.234,50`). Se a aplicação compensava o erro antigo formatando o valor antes de passá-lo ao campo, remova essa formatação. `decimals="0"` agora funciona.
 - **`<x-field.select-checkbox>`:** a mensagem de erro aparece uma vez, abaixo do grupo.
-- **`<x-form.actions>`:** a rota dos botões é resolvida pela classe do componente. URLs absolutas ou iniciadas por `/` continuam sendo usadas como estão.
+- **`<x-form.actions>`:** a rota dos botões é resolvida pelo `ButtonRouteResolver` configurado (padrão: rotas nomeadas `{baseRoute}.{action}`). URLs absolutas ou iniciadas por `/` continuam sendo usadas como estão. Se a aplicação guarda os filtros da listagem em outra chave de sessão, ajuste `form.list_filters_session_key`; para outra convenção de rotas, implemente a interface e aponte `form.button_route_resolver` para ela.
+- **Ids dos componentes:** sem `id` ou `name`, os ids passam a ser sequenciais (`row_1_id`, `btn_2_id`) em vez de aleatórios. Nada muda para quem informa `id`/`name`. Se algum CSS, JavaScript ou teste dependia do formato aleatório, passe um `id` explícito.
+- **Cores e tamanhos:** valores malformados (`color="primary d-none"`) ou fora da lista do componente (`<x-modal size="gigante">`) passam a gerar `InvalidArgumentException` com a lista aceita. Cores próprias do tema (`brand`, `primary-subtle`) continuam aceitas. Rode as telas principais depois de atualizar para encontrar valores que antes eram ignorados em silêncio.
+- **Colunas do datatable:** chaves desconhecidas em `headers` geram `InvalidArgumentException` (as aceitas são `label`, `html`, `width`, `align`, `class`, `type` e `sortable`); `width` precisa ser uma medida simples (`120px`, `25%`, `10rem`, `auto`) e `align` aceita `start`, `center`, `end` (e `left`/`right`). Veja também `Column` em [datatable](docs/datatable/datatable.md#colunas-com-column).
+- **Classes `final`:** `AssetSupport`, `EmailValidator`, `FormSupport`, `StringSupport` e `UserAgentSupport` não podem mais ser estendidas; use composição. Classes marcadas `@internal` podem mudar entre versões menores: não dependa delas.
+- **Falhas toleradas:** com `APP_DEBUG=true`, falhas antes silenciosas (por exemplo, um `FormRequest::rules()` que depende da rota) passam a aparecer no log. É só informação: a tela continua funcionando. Para desligar, `BLADE_ESSENTIALS_REPORT_ERRORS=false`.
 
 ### 10. Métodos obsoletos (removidos na 3.0)
 
-Continuam funcionando na 2.0, mas troque quando puder:
+> ⚠️ **Atenção:** estes itens continuam funcionando na 2.0, mas **serão removidos na 3.0**. Troque-os antes da próxima versão maior. O acesso por propriedade do `FormBuilder` emite um aviso `E_USER_DEPRECATED` a cada uso; para encontrá-los, configure o canal `deprecations` do log (`LOG_DEPRECATIONS_CHANNEL`) e procure por `blade-essentials 2.0`.
 
 | Obsoleto | Use |
 | --- | --- |
 | `IconeEnum::X->cssFile()`, `jsFile()`, `version()`, `integrity()`, `mediaType()` | `IconAssetCatalog::cssFile(IconeEnum::X)` etc. |
 | `IconeEnum::translateAction($icone)` | `IconActionTranslator::translate($icone)` |
 | `ButtonBuilder::getObject()` | `toCollection()` ou `toArray()` |
+| `$form->title`, `$form->mode`, `$form->route`... (acesso por propriedade no `FormBuilder`) | `getTitle()`, `getModeValue()`, `getRoute()`... |
+| `FormBuilder::isCreate()`, `isEdit()`, `isShow()`, `isDelete()` | `isCreateMode()`, `isEditMode()`, `isShowMode()`, `isDeleteMode()` |
+| `ComponentIdPrefixEnum::X->generateId(null, $randomLength)` | `generateId()` (o tamanho é ignorado) |
+
+### 11. Documentação no projeto
+
+Depois de atualizar, rode uma vez:
+
+```bash
+php artisan blade-essentials:install
+```
+
+O comando publica a configuração (sem sobrescrever a existente), copia a documentação para `docs/blade-essentials` e registra no `composer.json` a atualização dessa pasta a cada `composer install`/`update`. Veja [Documentação no projeto](README.md#documentação-no-projeto).

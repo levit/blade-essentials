@@ -20,8 +20,8 @@ Container modal completo do Bootstrap 5.
 | `title` | `string` | `''` | Título do cabeçalho do modal. |
 | `icon` | `string\|null` | `null` | Ícone ao lado do título. |
 | `iconColor` | `string\|null` | `null` | Cor do ícone do cabeçalho. |
-| `color` | `string` | `'primary'` | Cor temática do cabeçalho (`'primary'`, `'danger'`, `'warning'`, etc.). |
-| `size` | `string\|null` | `null` | Tamanho do modal (`'sm'`, `'lg'`, `'xl'`, `'fullscreen'`). |
+| `color` | `string\|ColorEnum` | `'primary'` | Cor temática do cabeçalho (`'primary'`, `'danger'`, `'warning'`, etc.). |
+| `size` | `string\|SizeEnum\|null` | `null` | Tamanho do modal: `'sm'`, `'lg'`, `'xl'`, `'fullscreen'` ou `'fullscreen-{sm,md,lg,xl,xxl}-down'` (com ou sem o prefixo `modal-`). Outro valor gera `InvalidArgumentException`. |
 | `centered` | `bool` | `true` | Centraliza verticalmente na tela (`modal-dialog-centered`). |
 | `scrollable` | `bool` | `true` | Habilita rolagem interna no corpo do modal (`modal-dialog-scrollable`). |
 | `static` | `bool` | `false` | Se `true`, impede fechamento ao clicar fora (`data-bs-backdrop="static"`). |

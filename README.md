@@ -33,7 +33,31 @@ composer require softtan/blade-essentials
 
 O provider `Softtan\BladeEssentials\BladeEssentialsServiceProvider` é descoberto automaticamente pelo Laravel. Não é necessário registrá-lo manualmente em aplicações com package discovery habilitado.
 
-Para publicar a configuração:
+Em seguida, rode o instalador uma vez:
+
+```bash
+php artisan blade-essentials:install
+```
+
+Ele publica `config/blade-essentials.php` (sem sobrescrever um existente; use `--force` para isso), copia a documentação para `docs/blade-essentials` do projeto e registra no `composer.json` a atualização dessa pasta (veja [Documentação no projeto](#documentação-no-projeto)).
+
+### Documentação no projeto
+
+O instalador cria no projeto:
+
+```
+docs/blade-essentials/
+├── README.md       visão geral, instalação e configuração (este arquivo)
+├── CHANGELOG.md    histórico de versões
+├── UPGRADE.md      guia de atualização entre versões
+└── manual/         manual de uso, por grupo de componente
+```
+
+Os links entre os arquivos continuam funcionando na cópia. O comando `blade-essentials:docs --if-outdated` é incluído em `post-install-cmd` e `post-update-cmd` do `composer.json`, então a pasta acompanha a versão instalada a cada `composer install`/`update`. Para não mexer no `composer.json`, use `php artisan blade-essentials:install --no-composer-script` e atualize com `php artisan blade-essentials:docs` quando quiser. A pasta muda com `docs.path`.
+
+> A pasta é gerida pelo pacote e é sobrescrita a cada atualização: não edite esses arquivos. O Composer não executa código de pacotes na instalação, por isso o primeiro `blade-essentials:install` precisa ser feito à mão.
+
+Para publicar só a configuração:
 
 ```bash
 php artisan vendor:publish --tag=blade-essentials-config
@@ -50,6 +74,8 @@ As views publicadas ficam em `resources/views/vendor/blade-essentials` (ex.: `fi
 ### Atualizando da 1.x
 
 A 2.0 alinha os identificadores ao nome do pacote, exige PHP 8.6 e Laravel 13 e muda alguns comportamentos. O passo a passo está no [UPGRADE.md](UPGRADE.md), e a lista completa de mudanças, no [CHANGELOG.md](CHANGELOG.md).
+
+> ⚠️ **Itens obsoletos:** alguns métodos e o acesso por propriedade no `FormBuilder` (`$form->title`) continuam funcionando na 2.0, mas serão removidos na 3.0. A lista e o substituto de cada um estão em [UPGRADE.md, passo 10](UPGRADE.md#10-métodos-obsoletos-removidos-na-30).
 
 ---
 
@@ -89,10 +115,12 @@ Campos de formulário não substituem a validação no servidor: valide os dados
 ### 2. Tabelas e ações
 
 ```blade
+@use('Softtan\BladeEssentials\Support\Datatable\Column')
 @php
     $headers = [
-        ['label' => 'Código', 'width' => '10%'],
-        ['label' => 'Nome'],
+        Column::make('Código')->width('10%')->type('number'),
+        'Nome',                                   // texto simples
+        ['label' => 'Ações', 'align' => 'end'],   // array (chaves validadas)
     ];
 @endphp
 
@@ -179,6 +207,10 @@ O arquivo `config/blade-essentials.php` contém as opções abaixo. Ao publicá-
 | `scripts.middleware` | `[]` | Middlewares da rota dos scripts. Fica fora do grupo `web` (sem sessão nem cookies). |
 | `required.sources` | regras de validação, schema | Fontes consultadas em ordem para inferir `required`. Veja [Arquitetura](docs/arquitetura.md#adicionando-uma-fonte-de-required). |
 | `required.ignored_columns` | `id`, timestamps... | Colunas nunca inferidas como obrigatórias pelo schema do banco. |
+| `form.button_route_resolver` | `ConventionButtonRouteResolver` | Classe que decide a URL dos botões de `<x-form.actions>`. Veja [Arquitetura](docs/arquitetura.md#rotas-dos-botões-de-formulário). |
+| `form.list_filters_session_key` | `{route}_filtros` | Chave da sessão com os filtros da listagem, usada pelo botão `list`. `null` desliga. |
+| `report_tolerated_errors` | `null` (segue `APP_DEBUG`) | Envia ao `report()` da aplicação as falhas que o pacote contorna sem quebrar a tela. Env: `BLADE_ESSENTIALS_REPORT_ERRORS`. |
+| `docs.path` | `docs/blade-essentials` | Pasta do projeto onde `blade-essentials:install`/`:docs` copiam a documentação. |
 | `security.allowed_url_schemes` | `http`, `https`, `mailto`, `tel`, `sms` | Esquemas aceitos em `href` de `<x-misc.link>` e `<x-field.button>`; os demais viram `#`. |
 | `assets.*` | CDNs | URLs de Flatpickr, Leaflet (CSS, JS, imagens e tiles), Simple-DataTables, EasyMDE, DOMPurify e KaTeX. |
 | `assets.icons.<lib>` | padrão do `IconeEnum` | Sobrescreve `css`/`js` de uma biblioteca de ícones (chave = `value` do enum). |
@@ -219,6 +251,7 @@ Em views próprias, carregue um script do pacote com `@essentialsScript('nome')`
 - **Markdown:** o preview é sanitizado com DOMPurify (ou, sem ele, por um filtro interno). Fórmulas são escapadas quando o KaTeX não está disponível.
 - **Mapa:** os dados de endereço exibidos no popup e na barra de status são escapados.
 - **Selects dependentes:** placeholders são inseridos como texto, e uma nova seleção cancela a requisição anterior.
+- **Cores, tamanhos e colunas:** valores que entram em classes CSS ou em `style` são validados (`InvalidArgumentException`), então não é possível injetar outra classe (`color="primary d-none"`) ou outra regra CSS pela largura de uma coluna.
 - **Valores em JavaScript:** quando a view precisa passar dados ao script, usa `@js()`/JSON em atributos `data-*`, nunca `{{ }}` dentro de `<script>`.
 
 ### Idiomas
