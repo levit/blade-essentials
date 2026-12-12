@@ -11,7 +11,7 @@
     $jsIntegrity = $jsIntegrity ?? null;
     $name = $name ?? \Softtan\BladeEssentials\Support\StringSupport::nameRandom();
     $id = $id ?? "ico_{$name}_id";
-    $tooltipText = $tooltipText ?? ($title ?? \Softtan\BladeEssentials\Enums\IconeEnum::translateAction($iconName));
+    $tooltipText = $tooltipText ?? ($title ?? \Softtan\BladeEssentials\Support\Icons\IconActionTranslator::translate($iconName));
     $altText = $altText ?? ($alt ?? $tooltipText);
     $computedClasses = $computedClasses ?? trim((empty($color) ? '' : "text-{$color}") . ' ' . ($size ? "icon-{$size}" : '') . ' ' . ($class ?? ''));
     $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();

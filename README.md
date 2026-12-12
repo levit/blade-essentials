@@ -181,6 +181,7 @@ O arquivo `config/blade-essentials.php` contém as opções abaixo. Ao publicá-
 | Opção | Padrão | Descrição |
 | --- | --- | --- |
 | `default_icon_library` | `bootstrap` | Opção declarada no arquivo; não altera atualmente o fallback de ícones, que é Feather. |
+| `icon_action_labels` | `[]` | Amplia ou substitui os rótulos padrão das ações de ícone (tooltip e texto acessível). Ex.: `'cloud-upload' => 'Importar'`. |
 | `enable_interactive_email_suggestion` | `true` | Opção declarada no arquivo; use `enableSuggestion` no campo de e-mail para controlar as sugestões. |
 | `csp.view_share_key` | `cspNonce` | Variável compartilhada com o Blade (`View::share`) que contém o nonce do CSP. |
 | `csp.request_attribute` | `csp_nonce` | Atributo da requisição consultado quando a variável compartilhada estiver vazia. |

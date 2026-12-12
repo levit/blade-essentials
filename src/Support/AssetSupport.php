@@ -7,6 +7,7 @@ namespace Softtan\BladeEssentials\Support;
 use Illuminate\Support\Arr;
 use Softtan\BladeEssentials\Enums\IconeEnum;
 use Softtan\BladeEssentials\Support\Csp\NonceResolver;
+use Softtan\BladeEssentials\Support\Icons\IconAssetCatalog;
 
 /**
  * Fachada estática para os assets de terceiros (URLs, SRI) e o nonce do CSP.
@@ -96,8 +97,8 @@ class AssetSupport
             return self::normalize($override[$type]);
         }
 
-        $url = $type === 'css' ? $library->cssFile() : $library->jsFile();
-        $integrity = $library->integrity();
+        $url = $type === 'css' ? IconAssetCatalog::cssFile($library) : IconAssetCatalog::jsFile($library);
+        $integrity = IconAssetCatalog::integrity($library);
 
         return [
             'url' => $url !== '' ? $url : null,

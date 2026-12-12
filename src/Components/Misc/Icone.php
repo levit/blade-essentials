@@ -6,6 +6,7 @@ namespace Softtan\BladeEssentials\Components\Misc;
 
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
 use Softtan\BladeEssentials\Enums\IconeEnum;
+use Softtan\BladeEssentials\Support\Icons\IconActionTranslator;
 use Softtan\BladeEssentials\Support\AssetSupport;
 use Softtan\BladeEssentials\Support\StringSupport;
 use BackedEnum;
@@ -98,7 +99,7 @@ class Icone extends Component
             ? (string) $this->id
             : ($hasExplicitName ? "ico_{$resolvedName}_id" : ComponentIdPrefixEnum::ICON->generateId());
 
-        $defaultLabel = IconeEnum::translateAction($this->iconName);
+        $defaultLabel = IconActionTranslator::translate($this->iconName);
         $this->tooltipText = $this->title ?? $defaultLabel;
         $this->altText = $this->alt ?? $this->tooltipText;
 

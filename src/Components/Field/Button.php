@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Softtan\BladeEssentials\Components\Field;
 
 use Softtan\BladeEssentials\Enums\ComponentIdPrefixEnum;
-use Softtan\BladeEssentials\Enums\IconeEnum;
+use Softtan\BladeEssentials\Support\Icons\IconActionTranslator;
 use Softtan\BladeEssentials\Support\StringSupport;
 use Softtan\BladeEssentials\Support\UrlSupport;
 use Illuminate\Contracts\View\View;
@@ -175,7 +175,7 @@ class Button extends Component
         $this->route = $this->route !== '' ? $this->route : ((string) ($this->href ?: ($this->link ?: '')));
 
         // Resolução unificada de tooltip e texto acessível em português
-        $this->tooltipText = $this->tooltip ?: ($this->title ?: ($this->label ?: ($this->icon ? IconeEnum::translateAction($this->icon) : '')));
+        $this->tooltipText = $this->tooltip ?: ($this->title ?: ($this->label ?: ($this->icon ? IconActionTranslator::translate($this->icon) : '')));
         $this->altText = $this->alt ?: $this->tooltipText;
 
         $hasExplicitBtnClose = (bool) preg_match('/(^|\s)btn-close(\s|$)/', $this->class);

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\ViewErrorBag;
 use Softtan\BladeEssentials\Enums\IconeEnum;
 use Softtan\BladeEssentials\Support\AssetSupport;
+use Softtan\BladeEssentials\Support\Icons\IconAssetCatalog;
 use Softtan\BladeEssentials\Tests\TestCase;
 
 class AssetsAndCspTest extends TestCase
@@ -91,8 +92,8 @@ class AssetsAndCspTest extends TestCase
     public function test_icon_usa_padrao_do_enum_com_sri_e_respeita_sobrescrita(): void
     {
         $padrao = AssetSupport::icon(IconeEnum::FEATHER, 'js');
-        $this->assertSame(IconeEnum::FEATHER->jsFile(), $padrao['url']);
-        $this->assertSame(IconeEnum::FEATHER->integrity(), $padrao['integrity']);
+        $this->assertSame(IconAssetCatalog::jsFile(IconeEnum::FEATHER), $padrao['url']);
+        $this->assertSame(IconAssetCatalog::integrity(IconeEnum::FEATHER), $padrao['integrity']);
         $this->assertSame(['url' => null, 'integrity' => null], AssetSupport::icon(IconeEnum::FEATHER, 'css'));
 
         config(['blade-essentials.assets.icons' => [
@@ -117,8 +118,8 @@ class AssetsAndCspTest extends TestCase
         $html = $this->renderWithStacks('<x-misc.icone icon="fea-user" />');
 
         $this->assertStringContainsString('nonce="' . self::NONCE . '"', $html);
-        $this->assertStringContainsString('src="' . IconeEnum::FEATHER->jsFile() . '"', $html);
-        $this->assertStringContainsString('integrity="' . IconeEnum::FEATHER->integrity() . '"', $html);
+        $this->assertStringContainsString('src="' . IconAssetCatalog::jsFile(IconeEnum::FEATHER) . '"', $html);
+        $this->assertStringContainsString('integrity="' . IconAssetCatalog::integrity(IconeEnum::FEATHER) . '"', $html);
     }
 
     public function test_icone_nao_carrega_asset_desativado_na_config(): void

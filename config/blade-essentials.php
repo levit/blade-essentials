@@ -6,6 +6,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Rótulos de ações por ícone
+    |--------------------------------------------------------------------------
+    |
+    | Tooltip/texto acessível padrão de botões e ícones sem rótulo explícito.
+    | Amplia ou substitui o dicionário do pacote (nome do ícone, sem prefixo,
+    | em minúsculas => rótulo). Ex.: 'cloud-upload' => 'Importar'.
+    |
+    */
+    'icon_action_labels' => [],
+
+    /*
+    |--------------------------------------------------------------------------
     | Layout das telas CRUD (<x-window.crud>)
     |--------------------------------------------------------------------------
     |

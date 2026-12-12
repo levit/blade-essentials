@@ -30,6 +30,9 @@ Este documento descreve como o pacote se organiza internamente e onde estendê-l
 | `Support\Assets\ScriptRegistry` | SRP · *Creator* | Catálogo dos scripts do pacote: caminho, versão (hash do conteúdo), URL e tag `<script>`. |
 | `Http\Controllers\ScriptController` | SRP | Entrega os scripts com cache HTTP. Só serve arquivos do catálogo. |
 | `Support\UrlSupport` | *Pure Fabrication* | Sanitiza `href` (bloqueia `javascript:`, `data:` etc.). |
+| `Enums\IconeEnum` | SRP | Só a identidade das bibliotecas de ícones: rótulo, site, apelidos de prefixo e resolução da biblioteca de um ícone. |
+| `Support\Icons\IconAssetCatalog` | SRP · *Information Expert* | Arquivos CSS/JS, versão, SRI e tipo de cada biblioteca de ícones (sobrescritos por `assets.icons.<lib>`). |
+| `Support\Icons\IconActionTranslator` | SRP · OCP | Rótulo em português da ação de um ícone (`bi-trash` → "Excluir"). O dicionário é ampliado por `icon_action_labels`, sem alterar o código. |
 | `Components\Modal\Modal::sizeClassFor()` / `bootstrapOption()` | *Information Expert* · DRY | Regras de tamanho e backdrop do modal, usadas pela classe e pelas views. |
 
 ---
