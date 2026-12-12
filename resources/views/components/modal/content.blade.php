@@ -1,20 +1,4 @@
 @php
-    $id = $id ?? ($component->id ?? ($name ? "content_{$name}" : null));
-    $labelId = $labelId ?? ($component->labelId ?? ($id ? "{$id}Label" : null));
-    $hasIcon = $hasIcon ?? ($component->hasIcon ?? (!empty($icon) && trim((string)$icon) !== ''));
-
-    $color = $color ?? ($component->color ?? 'primary');
-    $customHeader = (string) ($headerClass ?? ($component->headerClass ?? ''));
-    $isDarkHeader = $isDarkHeader ?? ($component->isDarkHeader ?? (
-        in_array($color, ['primary', 'danger', 'success', 'dark', 'info', 'secondary'], true)
-        || str_contains($customHeader, 'text-white')
-        || str_contains($customHeader, 'bg-primary')
-        || str_contains($customHeader, 'bg-dark')
-        || str_contains($customHeader, 'bg-danger')
-        || str_contains($customHeader, 'bg-success')
-        || str_contains($customHeader, 'bg-info')
-    ));
-
     $defaultHeaderClass = match ($color) {
         'primary'   => 'bg-primary text-white border-bottom',
         'danger'    => 'bg-danger text-white border-bottom',
@@ -27,34 +11,6 @@
         'white'     => 'bg-white text-dark border-bottom',
         default     => $color ? "bg-{$color} text-white border-bottom" : 'border-bottom',
     };
-
-    $headerClasses = $headerClasses ?? ($component->headerClasses ?? trim(($customHeader ? "{$defaultHeaderClass} {$customHeader}" : $defaultHeaderClass)));
-    $titleColorClass = $titleColorClass ?? ($component->titleColorClass ?? ($isDarkHeader ? 'text-white' : 'text-dark'));
-    $resolvedIconColor = $resolvedIconColor ?? ($component->resolvedIconColor ?? ($iconColor ?? ($isDarkHeader ? 'white' : ($color === 'warning' ? 'dark' : 'primary'))));
-    $closeButtonClass = $closeButtonClass ?? ($component->closeButtonClass ?? ($isDarkHeader ? 'btn-close-white' : ''));
-    $isForm = $isForm ?? ($component->isForm ?? !empty($formAction));
-    $hasAutoButtons = $hasAutoButtons ?? ($component->hasAutoButtons ?? (!empty($submitLabel) || !empty($cancelLabel)));
-
-    $title = $title ?? ($component->title ?? '');
-    $titleClass = $titleClass ?? ($component->titleClass ?? '');
-    $icon = $icon ?? ($component->icon ?? null);
-    $iconClass = $iconClass ?? ($component->iconClass ?? 'me-2 fs-5');
-    $bodyClass = $bodyClass ?? ($component->bodyClass ?? '');
-    $footerClass = $footerClass ?? ($component->footerClass ?? 'bg-light border-top');
-    $contentClass = $contentClass ?? ($component->contentClass ?? 'border shadow-lg');
-    $showHeader = $showHeader ?? ($component->showHeader ?? true);
-    $dismissible = $dismissible ?? ($component->dismissible ?? true);
-    $closeLabel = $closeLabel ?? ($component->closeLabel ?? 'Fechar');
-    $rawBody = $rawBody ?? ($component->rawBody ?? false);
-    $formAction = $formAction ?? ($component->formAction ?? null);
-    $formMethod = $formMethod ?? ($component->formMethod ?? 'POST');
-    $formEnctype = $formEnctype ?? ($component->formEnctype ?? null);
-    $cancelLabel = $cancelLabel ?? ($component->cancelLabel ?? null);
-    $cancelColor = $cancelColor ?? ($component->cancelColor ?? 'secondary');
-    $cancelIcon = $cancelIcon ?? ($component->cancelIcon ?? null);
-    $submitLabel = $submitLabel ?? ($component->submitLabel ?? null);
-    $submitColor = $submitColor ?? ($component->submitColor ?? 'primary');
-    $submitIcon = $submitIcon ?? ($component->submitIcon ?? null);
 
     $modalTitle = (isset($titleSlot) && $titleSlot->isNotEmpty()) ? $titleSlot : $title;
     $hasCustomFooter = isset($footer) && $footer->isNotEmpty();

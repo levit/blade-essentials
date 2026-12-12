@@ -53,15 +53,9 @@ class FieldGroup1ComponentsTest extends TestCase
         $this->assertStringContainsString('Aceito os termos', $html);
     }
 
-    public function test_checkbox_direct_view_rendering(): void
+    public function test_checkbox_without_name_renders_custom_classes(): void
     {
-        $html = view('blade-essentials::field.checkbox', [
-            'id' => 'checkTodosModal',
-            'checkboxClass' => 'form-check-input m-0',
-            'wrapperClass' => 'd-flex justify-content-center',
-            'label' => 'Selecionar todos os listados',
-            'useOldValue' => false,
-        ])->render();
+        $html = Blade::render('<x-field.checkbox id="checkTodosModal" checkboxClass="form-check-input m-0" wrapperClass="d-flex justify-content-center" label="Selecionar todos os listados" :useOldValue="false" />');
 
         $this->assertStringContainsString('id="checkTodosModal"', $html);
         $this->assertStringContainsString('d-flex justify-content-center', $html);

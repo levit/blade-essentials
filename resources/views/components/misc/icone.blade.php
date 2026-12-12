@@ -1,19 +1,4 @@
 @php
-    $enumLib = $enumLib ?? \Softtan\BladeEssentials\Enums\IconeEnum::resolveLibrary($icon ?? '', $library ?? null);
-    $hasIcon = $hasIcon ?? (!empty($icon) && trim((string)$icon) !== '');
-    $iconName = $iconName ?? \Softtan\BladeEssentials\Enums\IconeEnum::getNameWithoutPrefix($icon ?? '');
-    if (!isset($cssFile, $jsFile)) {
-        // Fallback para View::make direto (sem a classe): resolve pela config do pacote
-        ['url' => $cssFile, 'integrity' => $cssIntegrity] = \Softtan\BladeEssentials\Support\AssetSupport::icon($enumLib, 'css');
-        ['url' => $jsFile, 'integrity' => $jsIntegrity] = \Softtan\BladeEssentials\Support\AssetSupport::icon($enumLib, 'js');
-    }
-    $cssIntegrity = $cssIntegrity ?? null;
-    $jsIntegrity = $jsIntegrity ?? null;
-    $name = $name ?? \Softtan\BladeEssentials\Support\StringSupport::nameRandom();
-    $id = $id ?? "ico_{$name}_id";
-    $tooltipText = $tooltipText ?? ($title ?? \Softtan\BladeEssentials\Support\Icons\IconActionTranslator::translate($iconName));
-    $altText = $altText ?? ($alt ?? $tooltipText);
-    $computedClasses = $computedClasses ?? trim((empty($color) ? '' : "text-{$color}") . ' ' . ($size ? "icon-{$size}" : '') . ' ' . ($class ?? ''));
     $cspNonce = ($cspNonce ?? null) ?: \Softtan\BladeEssentials\Support\AssetSupport::nonce();
 @endphp
 

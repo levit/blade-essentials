@@ -70,14 +70,9 @@ class StructureAndLayoutComponentsTest extends TestCase
         $this->assertStringContainsString('Slot Interno', $html);
     }
 
-    public function test_box_content_direct_view_rendering(): void
+    public function test_box_content_renders_custom_id_and_title(): void
     {
-        $html = view('blade-essentials::box.content', [
-            'name' => 'direto',
-            'id' => 'box_direto_id',
-            'title' => 'Box Direta',
-            'slot' => 'Conteúdo Direto',
-        ])->render();
+        $html = Blade::render('<x-box.content name="direto" id="box_direto_id" title="Box Direta">Conteúdo Direto</x-box.content>');
 
         $this->assertStringContainsString('id="box_direto_id"', $html);
         $this->assertStringContainsString('Box Direta', $html);
@@ -98,14 +93,9 @@ class StructureAndLayoutComponentsTest extends TestCase
         $this->assertStringContainsString('Linha interna', $html);
     }
 
-    public function test_box_row_direct_view_rendering(): void
+    public function test_box_row_renders_custom_id_and_spacing(): void
     {
-        $html = view('blade-essentials::box.row', [
-            'name' => 'row_teste',
-            'id' => 'row_custom_id',
-            'bottom_space' => 'mb-2',
-            'slot' => 'Linha Direta',
-        ])->render();
+        $html = Blade::render('<x-box.row name="row_teste" id="row_custom_id" bottom_space="mb-2">Linha Direta</x-box.row>');
 
         $this->assertStringContainsString('id="row_custom_id"', $html);
         $this->assertStringContainsString('mb-2', $html);
@@ -204,14 +194,9 @@ class StructureAndLayoutComponentsTest extends TestCase
         $this->assertStringContainsString('data-bs-keyboard="false"', $html);
     }
 
-    public function test_modal_content_component_direct_rendering(): void
+    public function test_modal_content_renders_custom_id_and_color(): void
     {
-        $html = view('blade-essentials::modal.content', [
-            'id' => 'customModalContent',
-            'title' => 'Conteúdo Parcial',
-            'color' => 'danger',
-            'slot' => 'Corpo do modal em perigo',
-        ])->render();
+        $html = Blade::render('<x-modal.content id="customModalContent" title="Conteúdo Parcial" color="danger">Corpo do modal em perigo</x-modal.content>');
 
         $this->assertStringContainsString('id="customModalContent"', $html);
         $this->assertStringContainsString('bg-danger text-white', $html);
@@ -304,7 +289,7 @@ class StructureAndLayoutComponentsTest extends TestCase
         $this->expectException(\Throwable::class);
         $this->expectExceptionMessage("A variável 'form' deve ser fornecida para construção do formulário.");
 
-        view('blade-essentials::window.crud')->render();
+        Blade::render('<x-window.crud />');
     }
 
     public function test_window_crud_initializes_active_form_and_getters(): void
@@ -490,14 +475,9 @@ class StructureAndLayoutComponentsTest extends TestCase
         $this->assertSame('Polo Central', $addressData['titulo']);
     }
 
-    public function test_maps_direct_view_rendering(): void
+    public function test_maps_renders_custom_id_and_height(): void
     {
-        $html = view('blade-essentials::maps', [
-            'name' => 'direto_mapa',
-            'id' => 'maps_direto_id',
-            'height' => '300px',
-            'showToolbar' => true,
-        ])->render();
+        $html = Blade::render('<x-maps name="direto_mapa" id="maps_direto_id" height="300px" :showToolbar="true" />');
 
         $this->assertStringContainsString('id="container_maps_direto_id"', $html);
         $this->assertStringContainsString('height: 300px;', $html);

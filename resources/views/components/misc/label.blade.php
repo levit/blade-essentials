@@ -1,7 +1,5 @@
 @php
-    $labelText = $labelText ?? ($label ?? $value);
-    $defaultClass = $defaultClass ?? ($labelClass ?? 'small mb-1');
-    $hasContent = \Softtan\BladeEssentials\Support\StringSupport::hasValue($labelText) || (isset($slot) && $slot->isNotEmpty());
+    $hasContent = \Softtan\BladeEssentials\Support\StringSupport::hasValue($labelText) || $slot->isNotEmpty();
 @endphp
 
 @if ($hasContent)

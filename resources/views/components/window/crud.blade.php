@@ -1,12 +1,10 @@
 @php
-    $form = $form ?? ($component->form ?? null);
-
-    if (!isset($form)) {
+    if ($form === null) {
         throw new \InvalidArgumentException("A variável 'form' deve ser fornecida para construção do formulário.");
     }
 
     if (!($form instanceof \Softtan\BladeEssentials\Support\Forms\FormBuilder)) {
-        throw new \InvalidArgumentException("A variável 'form' deve ter uma instância de uma classe do tipo Softtan\BladeEssentials\Support\Forms\FormBuilder.");
+        throw new \InvalidArgumentException("A variável 'form' deve ser uma instância de Softtan\BladeEssentials\Support\Forms\FormBuilder.");
     }
 @endphp
 

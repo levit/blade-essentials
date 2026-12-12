@@ -1,21 +1,4 @@
 @php
-    $resolvedRecordId = $resolvedRecordId ?? ($recordId ?? $id ?? null);
-    $resolvedLib = $resolvedLib ?? (\Softtan\BladeEssentials\Enums\IconeEnum::resolveLibrary('', $iconLibrary ?? 'bootstrap')->value);
-    $showView = $showView ?? true;
-    $showEdit = $showEdit ?? true;
-    $showDelete = $showDelete ?? true;
-    $isDisabled = $isDisabled ?? false;
-    $iconView = $iconView ?? 'eye';
-    $iconEdit = $iconEdit ?? 'pencil-square';
-    $iconDelete = $iconDelete ?? 'trash';
-    $tooltipView = $tooltipView ?? 'Visualizar';
-    $tooltipEdit = $tooltipEdit ?? 'Editar';
-    $tooltipDelete = $tooltipDelete ?? 'Excluir';
-
-    $hasPrefixAndId = (!empty($routePrefix)) && $resolvedRecordId !== null;
-    $urlView = $urlView ?? ($viewRoute ?: ($hasPrefixAndId ? route($routePrefix . '.show', $resolvedRecordId) : null));
-    $urlEdit = $urlEdit ?? ($editRoute ?: ($hasPrefixAndId ? route($routePrefix . '.edit', $resolvedRecordId) : null));
-    $urlDelete = $urlDelete ?? ($deleteRoute ?: ($hasPrefixAndId ? route($routePrefix . '.delete', $resolvedRecordId) : null));
     $hasActions = (bool) ($resolvedRecordId || $urlView || $urlEdit || $urlDelete);
 @endphp
 

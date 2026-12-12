@@ -1,8 +1,3 @@
-@php
-    $resolvedSrc = $resolvedSrc ?? $src;
-    $inlineStyle = $inlineStyle ?? '';
-@endphp
-
 <img src="{{ $resolvedSrc }}"
      alt="{{ $alt }}"
      @if($width) width="{{ $width }}" @endif
