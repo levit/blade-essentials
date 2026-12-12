@@ -12,6 +12,7 @@
         "illuminate/view": "^13.0"
     },
     "require-dev": {
+        "infection/infection": "^0.35.15",
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.0",
         "mockery/mockery": "^1.6",
@@ -39,10 +40,18 @@
         }
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "infection/extension-installer": false
+        }
     },
     "scripts": {
         "test": "phpunit",
+        "test:coverage": [
+            "@php -d pcov.enabled=1 vendor/bin/phpunit --coverage-text --only-summary-for-coverage-text --coverage-clover build/coverage/clover.xml",
+            "@php tests/tools/coverage-check.php build/coverage/clover.xml 70"
+        ],
+        "mutation": "@php -d pcov.enabled=1 vendor/bin/infection --threads=max --no-progress --filter=src/Support/Forms/Required/,src/Support/Forms/FieldName.php,src/Support/UrlSupport.php,src/Support/I18n.php",
         "analyse": "phpstan analyse --memory-limit=1G",
         "format": "pint",
         "format:check": "pint --test",

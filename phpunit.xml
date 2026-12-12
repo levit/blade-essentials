@@ -11,6 +11,11 @@
             <directory>tests/Unit</directory>
         </testsuite>
     </testsuites>
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+    </source>
     <php>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_KEY" value="base64:m+Pjl13q9Vw2k9p1sF4G8H8L1a3M5N7Q9U1V3W5Y7Z0="/>

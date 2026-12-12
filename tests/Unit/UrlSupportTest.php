@@ -55,4 +55,42 @@ class UrlSupportTest extends TestCase
         $this->assertStringContainsString('href="#"', $link);
         $this->assertStringNotContainsString('javascript:', $button);
     }
+
+    public function test_esquema_so_e_lido_no_inicio_da_url(): void
+    {
+        // "javascript:" no meio de um link relativo não é esquema: o link é mantido.
+        $this->assertSame('/busca?volta=javascript:x', UrlSupport::safeHref('/busca?volta=javascript:x'));
+        $this->assertSame('#secao:2', UrlSupport::safeHref('#secao:2'));
+    }
+
+    public function test_espacos_nas_pontas_sao_removidos(): void
+    {
+        $this->assertSame('/painel', UrlSupport::safeHref("  /painel\n"));
+        $this->assertSame('#', UrlSupport::safeHref('   '));
+    }
+
+    public function test_esquemas_configurados_ignoram_maiusculas(): void
+    {
+        config(['blade-essentials.security.allowed_url_schemes' => ['HTTPS', 'Zoommtg']]);
+
+        $this->assertSame(['https', 'zoommtg'], UrlSupport::allowedSchemes());
+        $this->assertSame('zoommtg://join', UrlSupport::safeHref('zoommtg://join'));
+        $this->assertSame('#', UrlSupport::safeHref('mailto:a@b.c'));
+    }
+
+    public function test_configuracao_vazia_ou_invalida_usa_os_esquemas_padrao(): void
+    {
+        foreach ([[], null, 'https'] as $invalid) {
+            config(['blade-essentials.security.allowed_url_schemes' => $invalid]);
+
+            $this->assertSame(['http', 'https', 'mailto', 'tel', 'sms'], UrlSupport::allowedSchemes());
+        }
+    }
+
+    public function test_lista_configurada_e_reindexada(): void
+    {
+        config(['blade-essentials.security.allowed_url_schemes' => [3 => 'https', 7 => 'tel']]);
+
+        $this->assertSame(['https', 'tel'], UrlSupport::allowedSchemes());
+    }
 }
