@@ -56,6 +56,7 @@ Card completo (`.card`). Inclui cabeçalho customizável, ícones, ações later
 | `titleColor` | `string` | `'dark'` | Cor do texto do título. |
 | `bgTitleColor` | `string` | `'bg-white border-bottom py-3'` | Classes de fundo e borda do cabeçalho. |
 | `collapse` | `bool` | `true` | Se `true`, exibe botão para expandir/recolher o conteúdo do card. |
+| `collapsed` | `bool` | `false` | Estado inicial: se `true`, o card nasce recolhido. Ignorado quando `collapse` é `false` ou não há `title`, pois não haveria botão para abrir. |
 | `actions` | `mixed` | `null` | Conteúdo ou botões injetados no lado direito do cabeçalho. |
 | `cardClass` | `string\|null` | `null` | Classes adicionais aplicadas ao card container. |
 | `bodyClass` | `string\|null` | `null` | Classes adicionais aplicadas ao corpo do card (`.card-body`). |

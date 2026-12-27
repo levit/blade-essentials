@@ -41,6 +41,8 @@ class Content extends Component
 
     public string $collapseIconColor;
 
+    public bool $startsCollapsed;
+
     /**
      * Cria uma nova instância do componente Content.
      *
@@ -60,6 +62,7 @@ class Content extends Component
      * @param string|int|null $sizeXxl Largura da coluna no breakpoint Extra Extra Large.
      * @param bool|null $hasRow Se deve envelopar a box em um elemento div.row.
      * @param bool $collapse Se deve habilitar botão para colapsar/expandir o conteúdo.
+     * @param bool $collapsed Estado inicial: se `true`, a box nasce recolhida.
      * @param mixed $actions Slot ou conteúdo de ações no lado direito do cabeçalho.
      * @param string|null $class Classes CSS adicionais para o elemento de coluna.
      * @param string|null $cardClass Classes adicionais para o elemento card interno.
@@ -88,6 +91,7 @@ class Content extends Component
         public ?string $cardClass = null,
         public ?string $bodyClass = null,
         public ?string $style = null,
+        public bool $collapsed = false,
     ) {
         // Cores e tamanhos: texto ou enum, validados (Support\Ui\Tokens).
         $this->titleColor = Tokens::color($this->titleColor, 'titleColor', 'dark');
@@ -117,6 +121,8 @@ class Content extends Component
         $this->resolvedIconColor = $this->iconColor ?? ($this->isLightHeader ? 'primary' : 'white');
         $this->collapseButtonClass = $this->isLightHeader ? 'btn-transparent-dark text-muted' : 'text-white';
         $this->collapseIconColor = $this->isLightHeader ? 'muted' : 'white';
+        // Sem o botão (collapse desligado ou box sem título) não haveria como abrir
+        $this->startsCollapsed = $this->collapsed && $this->collapse && $this->title !== '';
     }
 
     /**

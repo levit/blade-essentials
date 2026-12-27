@@ -4,6 +4,12 @@ Todas as mudanças relevantes do pacote. O formato segue [Keep a Changelog](http
 
 Para atualizar uma aplicação entre versões maiores, veja o [UPGRADE.md](UPGRADE.md).
 
+## [2.1.0] - 2026-12-27
+
+### Adicionado
+
+- `<x-box.content :collapsed="true">`: define o estado inicial da box, que passa a poder nascer recolhida.
+
 ## [2.0.0] - não lançada
 
 Versão maior: muda o nome do pacote, os requisitos e alguns comportamentos. Siga o [UPGRADE.md](UPGRADE.md).
