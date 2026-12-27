@@ -512,4 +512,20 @@ class StructureAndLayoutComponentsTest extends TestCase
         $htmlRow = Blade::render('<x-box.row id="linha_especifica"><span>Teste</span></x-box.row>');
         $this->assertStringContainsString('id="linha_especifica"', $htmlRow);
     }
+
+    public function test_box_content_estado_inicial(): void
+    {
+        $aberta = Blade::render('<x-box.content name="a" title="Aberta">x</x-box.content>');
+        $this->assertStringContainsString('collapse flex-grow-1 show', $aberta);
+        $this->assertStringContainsString('aria-expanded="true"', $aberta);
+
+        $fechada = Blade::render('<x-box.content name="f" title="Fechada" :collapsed="true">x</x-box.content>');
+        $this->assertStringNotContainsString('collapse flex-grow-1 show', $fechada);
+        $this->assertStringContainsString('box-collapse-btn btn-transparent-dark text-muted collapsed', $fechada);
+        $this->assertStringContainsString('aria-expanded="false"', $fechada);
+
+        // Sem botão de colapso o conteúdo ficaria inacessível
+        $semBotao = Blade::render('<x-box.content name="s" title="S" :collapse="false" :collapsed="true">x</x-box.content>');
+        $this->assertStringContainsString('collapse flex-grow-1 show', $semBotao);
+    }
 }

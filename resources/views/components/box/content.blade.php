@@ -38,11 +38,11 @@
                         @endif
 
                         @if ($collapse)
-                            <button class="btn btn-sm btn-icon box-collapse-btn {{ $collapseButtonClass }}" 
+                            <button @class(['btn btn-sm btn-icon box-collapse-btn', $collapseButtonClass, 'collapsed' => $startsCollapsed])
                                 type="button" 
                                 data-bs-toggle="collapse"
                                 data-bs-target="#{{ $collapseId }}"
-                                aria-expanded="true" 
+                                aria-expanded="{{ $startsCollapsed ? 'false' : 'true' }}" 
                                 aria-controls="{{ $collapseId }}" 
                                 title="{{ I18n::get('components.box.toggle') }}">
                                 <x-misc.icone icon="bi-dash-lg" class="me-0 collapse-icon-expanded" :color="$collapseIconColor" size="sm" />
@@ -52,7 +52,7 @@
                     </div>
                 </div>
             @endif
-            <div id="{{ $collapseId }}" class="collapse show flex-grow-1">
+            <div id="{{ $collapseId }}" @class(['collapse flex-grow-1', 'show' => !$startsCollapsed])>
                 <div @class([
                     'card-body',
                     $bodyClass => !empty($bodyClass),
