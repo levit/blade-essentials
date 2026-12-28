@@ -4,6 +4,12 @@ Todas as mudanças relevantes do pacote. O formato segue [Keep a Changelog](http
 
 Para atualizar uma aplicação entre versões maiores, veja o [UPGRADE.md](UPGRADE.md).
 
+## [2.2.0] - 2026-12-28
+
+### Adicionado
+
+- `<x-dialog>`: diálogo único para avisos, confirmações, perguntas com botões próprios e um campo de preenchimento, no lugar de `alert()`, `confirm()` e `prompt()` do navegador. Funciona por atributos (`data-confirm`, `data-prompt`) ou por `window.Dialog`.
+
 ## [2.1.1] - 2026-12-27
 
 ### Alterado

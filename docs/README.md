@@ -9,6 +9,9 @@ Esta documentação detalha a finalidade, a lista completa de atributos (com tip
 
 A documentação está organizada por domínios de componentes:
 
+### Diálogo
+* [`<x-dialog>`](dialog/dialog.md) - Avisos, perguntas e um campo de preenchimento.
+
 ### 1. [Campos de Formulário (`<x-field.*>`)](fields/overview.md)
 * **[BaseFieldComponent (Atributos Comuns)](fields/overview.md)**: Atributos herdados por todos os campos (`nameField`, `label`, `required`, `value`, `model`, `form`, `readonly`, `disabled`, `onlyView`, etc.).
 * **[Campos de Texto e Conteúdo](fields/inputs.md)**:

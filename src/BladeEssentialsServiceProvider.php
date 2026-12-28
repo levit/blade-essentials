@@ -48,6 +48,9 @@ class BladeEssentialsServiceProvider extends ServiceProvider
         'datatable.row' => \Softtan\BladeEssentials\Components\Datatable\Row::class,
         'datatable.table' => \Softtan\BladeEssentials\Components\Datatable\Table::class,
 
+        // Dialog
+        'dialog' => \Softtan\BladeEssentials\Components\Dialog::class,
+
         // Field
         'field.button' => \Softtan\BladeEssentials\Components\Field\Button::class,
         'field.cep' => \Softtan\BladeEssentials\Components\Field\Cep::class,
