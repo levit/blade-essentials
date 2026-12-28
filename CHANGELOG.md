@@ -4,6 +4,12 @@ Todas as mudanças relevantes do pacote. O formato segue [Keep a Changelog](http
 
 Para atualizar uma aplicação entre versões maiores, veja o [UPGRADE.md](UPGRADE.md).
 
+## [2.1.1] - 2026-12-27
+
+### Alterado
+
+- `<x-datatable.actions>`: os botões visualizar, editar e excluir passam a ser preenchidos (`primary`, `secondary` e `danger`), no mesmo padrão dos demais botões de ação da linha, em vez de ícones sem fundo.
+
 ## [2.1.0] - 2026-12-27
 
 ### Adicionado
