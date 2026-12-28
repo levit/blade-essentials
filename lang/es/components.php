@@ -123,4 +123,11 @@ return [
     'form' => [
         'actions' => 'Opciones',
     ],
+    'dialog' => [
+        'alert_title' => 'Aviso',
+        'confirm_title' => 'Confirmación',
+        'prompt_title' => 'Complete',
+        'ok' => 'Aceptar',
+        'cancel' => 'Cancelar',
+    ],
 ];
